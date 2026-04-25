@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { fetchPositions, fetchTransactions, fetchDividends, testConnection } from '@/lib/trading212/api-client';
+import { decrypt } from '@/lib/crypto';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -12,16 +13,16 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { account_id, api_key } = body as { account_id: string; api_key: string };
+    const { account_id, api_key } = body as { account_id: string; api_key?: string };
 
-    if (!account_id || !api_key) {
-      return NextResponse.json({ error: 'Missing account_id or api_key' }, { status: 400 });
+    if (!account_id) {
+      return NextResponse.json({ error: 'Missing account_id' }, { status: 400 });
     }
 
-    // Verify account belongs to user
+    // Verify account belongs to user and get stored key
     const { data: account } = await supabase
       .from('accounts')
-      .select('id')
+      .select('id, broker_api_key_encrypted')
       .eq('id', account_id)
       .eq('user_id', user.id)
       .single();
@@ -30,8 +31,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Account not found' }, { status: 404 });
     }
 
+    // Use provided key, or fall back to stored encrypted key
+    let resolvedApiKey = api_key;
+    if (!resolvedApiKey && account.broker_api_key_encrypted) {
+      try {
+        resolvedApiKey = decrypt(account.broker_api_key_encrypted);
+      } catch {
+        return NextResponse.json({ error: 'Failed to decrypt stored API key' }, { status: 500 });
+      }
+    }
+
+    if (!resolvedApiKey) {
+      return NextResponse.json({ error: 'No API key provided or stored' }, { status: 400 });
+    }
+
     // Test connection first
-    const connected = await testConnection(api_key);
+    const connected = await testConnection(resolvedApiKey);
     if (!connected) {
       return NextResponse.json({ error: 'Invalid Trading 212 API key' }, { status: 401 });
     }
@@ -43,7 +58,7 @@ export async function POST(request: NextRequest) {
 
     // Sync positions
     try {
-      const positions = await fetchPositions(api_key);
+      const positions = await fetchPositions(resolvedApiKey);
       totalProcessed += positions.length;
 
       for (const pos of positions) {
@@ -90,7 +105,7 @@ export async function POST(request: NextRequest) {
 
     // Sync transactions
     try {
-      const transactions = await fetchTransactions(api_key);
+      const transactions = await fetchTransactions(resolvedApiKey);
       totalProcessed += transactions.length;
 
       for (const tx of transactions) {
@@ -125,7 +140,7 @@ export async function POST(request: NextRequest) {
 
     // Sync dividends
     try {
-      const dividends = await fetchDividends(api_key);
+      const dividends = await fetchDividends(resolvedApiKey);
       totalProcessed += dividends.length;
 
       for (const div of dividends) {
