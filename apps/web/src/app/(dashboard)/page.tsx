@@ -90,7 +90,7 @@ export default async function DashboardPage() {
           title={locale === 'de' ? 'Gesamtvermögen' : 'Total Net Worth'}
           value={formatCurrency(netWorth, currency, locale)}
           trend={netWorthChange !== null ? `${netWorthChange >= 0 ? '↑' : '↓'} ${Math.abs(netWorthChange).toFixed(1)}% ${locale === 'de' ? 'diesen Monat' : 'this month'}` : undefined}
-          accentColor="teal"
+          trendDirection={netWorthChange !== null ? (netWorthChange >= 0 ? 'up' : 'down') : 'neutral'}
         />
         <MetricCard
           title={locale === 'de' ? 'Monatlicher Cashflow' : 'Monthly Cash Flow'}
@@ -98,7 +98,7 @@ export default async function DashboardPage() {
           subtitle={locale === 'de'
             ? `Einnahmen ${formatCurrency(income, currency, locale)} · Ausgaben ${formatCurrency(expenses, currency, locale)}`
             : `Income ${formatCurrency(income, currency, locale)} · Expenses ${formatCurrency(expenses, currency, locale)}`}
-          accentColor="amber"
+          trendDirection={cashFlow >= 0 ? 'up' : 'down'}
         />
         <MetricCard
           title={locale === 'de' ? 'Versicherungslücke' : 'Insurance Coverage Gap'}
@@ -106,7 +106,7 @@ export default async function DashboardPage() {
           subtitle={locale === 'de'
             ? `Deckung: ${formatCurrency(totalCoverage, currency, locale)} · Empfohlen: ${formatCurrency(netWorth * 0.5, currency, locale)}`
             : `Coverage: ${formatCurrency(totalCoverage, currency, locale)} · Recommended: ${formatCurrency(netWorth * 0.5, currency, locale)}`}
-          accentColor={coverageGap > 0 ? 'red' : 'teal'}
+          trendDirection={coverageGap > 0 ? 'down' : 'neutral'}
         />
       </div>
 
