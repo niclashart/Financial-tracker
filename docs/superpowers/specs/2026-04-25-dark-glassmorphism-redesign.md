@@ -228,7 +228,8 @@ All pages get the new treatment:
 ### Core styling
 - `apps/web/src/app/globals.css` — new CSS variables, remove light mode, add grid/glow utilities
 - `apps/web/tailwind.config.ts` — new colors, fonts, remove dark mode
-- `apps/web/src/app/layout.tsx` — add fonts, remove ThemeProvider
+- `apps/web/src/app/layout.tsx` — add fonts, remove ThemeProvider, uninstall next-themes
+- `apps/web/src/app/auth/layout.tsx` (if exists) — dark glass background for auth pages
 
 ### Layouts & shared
 - `apps/web/src/app/(dashboard)/layout.tsx` — add grid overlay, radial glow, new nav styling

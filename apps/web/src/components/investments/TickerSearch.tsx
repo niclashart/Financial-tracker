@@ -7,9 +7,10 @@ interface TickerSearchProps {
   onSelect: (result: TickerSearchResult) => void;
 }
 
-function TickerLogo({ ticker, thumbnail, size = 'sm' }: { ticker: string; thumbnail: string | null; size?: 'sm' | 'md' }) {
+function TickerLogo({ ticker, thumbnail, size = 'sm' }: { ticker: string | undefined; thumbnail: string | null | undefined; size?: 'sm' | 'md' }) {
   const px = size === 'sm' ? 24 : 32;
   const [imgError, setImgError] = useState(false);
+  const safeTicker = ticker ?? '?';
 
   if (thumbnail && !imgError) {
     return (
@@ -28,14 +29,14 @@ function TickerLogo({ ticker, thumbnail, size = 'sm' }: { ticker: string; thumbn
     'bg-teal-500', 'bg-blue-500', 'bg-purple-500', 'bg-amber-500',
     'bg-rose-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-cyan-500',
   ];
-  const colorIndex = ticker.charCodeAt(0) % colors.length;
+  const colorIndex = safeTicker.charCodeAt(0) % colors.length;
 
   return (
     <div
       className={`${colors[colorIndex]} flex items-center justify-center rounded text-xs font-bold text-white`}
       style={{ width: px, height: px }}
     >
-      {ticker.charAt(0).toUpperCase()}
+      {safeTicker.charAt(0).toUpperCase()}
     </div>
   );
 }
@@ -137,9 +138,9 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
 
       {open && results.length > 0 && (
         <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
-          {results.map((r) => (
+          {results.map((r, i) => (
             <button
-              key={r.symbol}
+              key={`${r.symbol ?? i}`}
               type="button"
               onClick={() => handleSelect(r)}
               className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
