@@ -1,8 +1,12 @@
+import { formatCurrency } from '@/lib/format';
+
 interface PortfolioSummaryProps {
   totalValue: number;
   totalCost: number;
   dailyChange: number;
   dailyChangePercent: number;
+  currency?: string;
+  locale?: string;
 }
 
 function MetricCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
@@ -15,7 +19,7 @@ function MetricCard({ label, value, sub, color }: { label: string; value: string
   );
 }
 
-export function PortfolioSummary({ totalValue, totalCost, dailyChange, dailyChangePercent }: PortfolioSummaryProps) {
+export function PortfolioSummary({ totalValue, totalCost, dailyChange, dailyChangePercent, currency = 'USD', locale = 'en' }: PortfolioSummaryProps) {
   const totalPL = totalValue - totalCost;
   const plPercent = totalCost > 0 ? (totalPL / totalCost) * 100 : 0;
   const plColor = totalPL >= 0 ? 'text-emerald-600' : 'text-red-600';
@@ -24,18 +28,18 @@ export function PortfolioSummary({ totalValue, totalCost, dailyChange, dailyChan
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <MetricCard
-        label="Portfolio Value"
-        value={`$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+        label={locale === 'de' ? 'Portfoliowert' : 'Portfolio Value'}
+        value={formatCurrency(totalValue, currency, locale)}
       />
       <MetricCard
-        label="Total Gain/Loss"
-        value={`${totalPL >= 0 ? '+' : ''}$${totalPL.toFixed(2)}`}
+        label={locale === 'de' ? 'Gesamtgewinn/-verlust' : 'Total Gain/Loss'}
+        value={`${totalPL >= 0 ? '+' : ''}${formatCurrency(totalPL, currency, locale)}`}
         sub={totalCost > 0 ? `${plPercent >= 0 ? '+' : ''}${plPercent.toFixed(1)}%` : undefined}
         color={plColor}
       />
       <MetricCard
-        label="Daily Change"
-        value={`${dailyChange >= 0 ? '+' : ''}$${dailyChange.toFixed(2)}`}
+        label={locale === 'de' ? 'Tägliche Änderung' : 'Daily Change'}
+        value={`${dailyChange >= 0 ? '+' : ''}${formatCurrency(dailyChange, currency, locale)}`}
         sub={`${dailyChangePercent >= 0 ? '+' : ''}${dailyChangePercent.toFixed(2)}%`}
         color={dailyColor}
       />

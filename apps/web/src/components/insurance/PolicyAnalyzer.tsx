@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { PolicyAnalyzerOutput } from '@financeos/ai';
 import { formatCurrency } from '@/lib/format';
 
-export function PolicyAnalyzer({ locale = 'en' }: { locale?: string }) {
+export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: string; currency?: string }) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,9 +94,9 @@ export function PolicyAnalyzer({ locale = 'en' }: { locale?: string }) {
           <div className="space-y-2 text-xs">
             <div><span className="text-teal-600">{locale === 'de' ? 'Anbieter' : 'Provider'}:</span> <span className="font-medium text-slate-900">{result.provider}</span></div>
             <div><span className="text-teal-600">{locale === 'de' ? 'Typ' : 'Type'}:</span> <span className="font-medium text-slate-900 capitalize">{result.type}</span></div>
-            <div><span className="text-teal-600">{locale === 'de' ? 'Deckungssumme' : 'Coverage Limit'}:</span> <span className="font-medium text-slate-900">{result.coverage_limit != null ? formatCurrency(result.coverage_limit) : 'N/A'}</span></div>
-            <div><span className="text-teal-600">{locale === 'de' ? 'Monatliche Prämie' : 'Monthly Premium'}:</span> <span className="font-medium text-slate-900">{result.premium_monthly != null ? formatCurrency(result.premium_monthly) : 'N/A'}</span></div>
-            <div><span className="text-teal-600">{locale === 'de' ? 'Selbstbehalt' : 'Deductible'}:</span> <span className="font-medium text-slate-900">{result.deductible != null ? formatCurrency(result.deductible) : 'N/A'}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Deckungssumme' : 'Coverage Limit'}:</span> <span className="font-medium text-slate-900">{result.coverage_limit != null ? formatCurrency(result.coverage_limit, currency, locale) : 'N/A'}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Monatliche Prämie' : 'Monthly Premium'}:</span> <span className="font-medium text-slate-900">{result.premium_monthly != null ? formatCurrency(result.premium_monthly, currency, locale) : 'N/A'}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Selbstbehalt' : 'Deductible'}:</span> <span className="font-medium text-slate-900">{result.deductible != null ? formatCurrency(result.deductible, currency, locale) : 'N/A'}</span></div>
             {result.exclusions.length > 0 && (
               <div>
                 <span className="text-teal-600">{locale === 'de' ? 'Ausschlüsse' : 'Exclusions'}:</span>

@@ -6,20 +6,31 @@ import type { Account, AssetType } from '@financeos/core';
 import type { TickerSearchResult } from '@financeos/core';
 import { TickerSearch } from './TickerSearch';
 
-const ASSET_TYPES: { value: AssetType; label: string }[] = [
-  { value: 'stock', label: 'Stock' },
-  { value: 'etf', label: 'ETF' },
-  { value: 'bond', label: 'Bond' },
-  { value: 'crypto', label: 'Crypto' },
-  { value: 'mutual_fund', label: 'Mutual Fund' },
-  { value: 'other', label: 'Other' },
-];
+const ASSET_TYPES: Record<string, { value: AssetType; label: string }[]> = {
+  de: [
+    { value: 'stock', label: 'Aktie' },
+    { value: 'etf', label: 'ETF' },
+    { value: 'bond', label: 'Anleihe' },
+    { value: 'crypto', label: 'Krypto' },
+    { value: 'mutual_fund', label: 'Fonds' },
+    { value: 'other', label: 'Sonstiges' },
+  ],
+  en: [
+    { value: 'stock', label: 'Stock' },
+    { value: 'etf', label: 'ETF' },
+    { value: 'bond', label: 'Bond' },
+    { value: 'crypto', label: 'Crypto' },
+    { value: 'mutual_fund', label: 'Mutual Fund' },
+    { value: 'other', label: 'Other' },
+  ],
+};
 
 interface AddHoldingFormProps {
   accounts: Account[];
+  locale?: string;
 }
 
-export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProps) {
+export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: AddHoldingFormProps) {
   const router = useRouter();
   const [accounts, setAccounts] = useState(initialAccounts);
   const [open, setOpen] = useState(false);
@@ -116,13 +127,13 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
         <p className="mb-3 text-sm text-amber-800">
-          You need an investment account to add holdings.
+          {locale === 'de' ? 'Du benötigst ein Investmentkonto, um Wertpapiere hinzuzufügen.' : 'You need an investment account to add holdings.'}
         </p>
         <button
           onClick={() => setCreatingAccount(true)}
           className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
         >
-          + Create Investment Account
+          + {locale === 'de' ? 'Investmentkonto erstellen' : 'Create Investment Account'}
         </button>
       </div>
     );
@@ -131,16 +142,16 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
   if (accounts.length === 0 && creatingAccount) {
     return (
       <form onSubmit={handleCreateAccount} className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-        <p className="mb-3 text-sm text-amber-800">Create your investment account:</p>
+        <p className="mb-3 text-sm text-amber-800">{locale === 'de' ? 'Erstelle dein Investmentkonto:' : 'Create your investment account:'}</p>
         <div className="flex items-end gap-3">
           <div className="flex-1">
-            <label className="block text-xs font-medium text-slate-600">Account Name</label>
+            <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Kontoname' : 'Account Name'}</label>
             <input
               type="text"
               value={newAccountName}
               onChange={(e) => setNewAccountName(e.target.value)}
               required
-              placeholder="e.g. Brokerage, IRA"
+              placeholder={locale === 'de' ? 'z.B. Depot, IRA' : 'e.g. Brokerage, IRA'}
               autoFocus
               className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
@@ -149,14 +160,14 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
             type="submit"
             className="rounded-md bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700"
           >
-            Create
+            {locale === 'de' ? 'Erstellen' : 'Create'}
           </button>
           <button
             type="button"
             onClick={() => { setCreatingAccount(false); setAccountError(null); }}
             className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
           >
-            Cancel
+            {locale === 'de' ? 'Abbrechen' : 'Cancel'}
           </button>
         </div>
         {accountError && (
@@ -172,7 +183,7 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
         onClick={() => setOpen(true)}
         className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
       >
-        + Add Holding
+        + {locale === 'de' ? 'Wertpapier hinzufügen' : 'Add Holding'}
       </button>
     );
   }
@@ -180,15 +191,15 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
   return (
     <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-900">Add Holding</h3>
+        <h3 className="text-sm font-semibold text-slate-900">{locale === 'de' ? 'Wertpapier hinzufügen' : 'Add Holding'}</h3>
         <button type="button" onClick={() => setOpen(false)} className="text-xs text-slate-500 hover:text-slate-700">
-          Cancel
+          {locale === 'de' ? 'Abbrechen' : 'Cancel'}
         </button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-slate-600">Ticker</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Ticker' : 'Ticker'}</label>
           <TickerSearch
             onSelect={(result) => {
               setTicker(result);
@@ -201,7 +212,7 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Account</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Konto' : 'Account'}</label>
           <select
             value={accountId}
             onChange={(e) => setAccountId(e.target.value)}
@@ -214,19 +225,19 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Asset Type</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Anlageart' : 'Asset Type'}</label>
           <select
             value={assetType}
             onChange={(e) => setAssetType(e.target.value as AssetType)}
             className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
           >
-            {ASSET_TYPES.map((t) => (
+            {(ASSET_TYPES[locale] ?? ASSET_TYPES.en).map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Shares</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Anteile' : 'Shares'}</label>
           <input
             type="number"
             step="any"
@@ -238,7 +249,7 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Avg Cost Basis</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Durchschn. Kaufpreis' : 'Avg Cost Basis'}</label>
           <input
             type="number"
             step="0.01"
@@ -249,7 +260,7 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Purchase Date</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Kaufdatum' : 'Purchase Date'}</label>
           <input
             type="date"
             value={purchaseDate}
@@ -258,12 +269,12 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Notes</label>
+          <label className="block text-xs font-medium text-slate-600">{locale === 'de' ? 'Notizen' : 'Notes'}</label>
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Optional"
+            placeholder={locale === 'de' ? 'Optional' : 'Optional'}
             className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
           />
         </div>
@@ -278,7 +289,7 @@ export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProp
         disabled={loading || !ticker}
         className="mt-4 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
       >
-        {loading ? 'Adding...' : 'Add Holding'}
+        {loading ? (locale === 'de' ? 'Wird hinzugefügt…' : 'Adding...') : (locale === 'de' ? 'Hinzufügen' : 'Add Holding')}
       </button>
     </form>
   );

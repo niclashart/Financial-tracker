@@ -95,8 +95,8 @@ export default async function InvestmentsPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-slate-900">Investments</h1>
-          <AddHoldingForm accounts={accounts} />
+          <h1 className="text-xl font-bold text-slate-900">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
+          <AddHoldingForm accounts={accounts} locale={locale} />
         </div>
 
         <PortfolioSummary
@@ -104,6 +104,8 @@ export default async function InvestmentsPage() {
           totalCost={totalCost}
           dailyChange={dailyChange}
           dailyChangePercent={dailyChangePercent}
+          currency={currency}
+          locale={locale}
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -111,7 +113,7 @@ export default async function InvestmentsPage() {
             <HoldingsTable holdings={holdings} quotes={quotes} logos={logos} currency={currency} locale={locale} />
           </div>
           <div>
-            <AllocationChart holdings={holdings} />
+            <AllocationChart holdings={holdings} currency={currency} locale={locale} />
           </div>
         </div>
 

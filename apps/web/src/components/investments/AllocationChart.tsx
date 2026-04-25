@@ -2,14 +2,17 @@
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import type { InvestmentHolding } from '@financeos/core';
+import { formatCurrency } from '@/lib/format';
 
 const COLORS = ['#0d9488', '#f59e0b', '#8b5cf6', '#ef4444', '#3b82f6', '#94a3b8'];
 
 interface AllocationChartProps {
   holdings: InvestmentHolding[];
+  currency?: string;
+  locale?: string;
 }
 
-export function AllocationChart({ holdings }: AllocationChartProps) {
+export function AllocationChart({ holdings, currency = 'USD', locale = 'en' }: AllocationChartProps) {
   if (holdings.length === 0) return null;
 
   const byType = holdings.reduce<Record<string, number>>((acc, h) => {
@@ -24,7 +27,9 @@ export function AllocationChart({ holdings }: AllocationChartProps) {
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">Allocation</h3>
+      <h3 className="mb-3 text-sm font-semibold text-slate-900">
+        {locale === 'de' ? 'Allokation' : 'Allocation'}
+      </h3>
       <div className="flex items-center gap-4">
         <div className="h-40 w-40 flex-shrink-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -35,7 +40,7 @@ export function AllocationChart({ holdings }: AllocationChartProps) {
                 ))}
               </Pie>
               <Tooltip
-                formatter={(value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
+                formatter={(value: number) => formatCurrency(value, currency, locale)}
               />
             </PieChart>
           </ResponsiveContainer>

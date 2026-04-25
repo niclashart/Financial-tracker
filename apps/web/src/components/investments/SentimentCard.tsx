@@ -70,7 +70,9 @@ export function SentimentCard({ holdings, locale = 'en' }: SentimentCardProps) {
             <div className="text-3xl font-bold text-slate-900">{result.stress_score}</div>
             <div>
               <span className={`text-sm font-semibold capitalize ${severityColors[result.severity].text}`}>
-                {result.severity} stress
+                {locale === 'de'
+                  ? `${result.severity === 'low' ? 'Niedriges' : result.severity === 'medium' ? 'Mittleres' : 'Hohes'} Risiko`
+                  : `${result.severity} stress`}
               </span>
               <p className="text-xs text-slate-600">{result.summary}</p>
             </div>
@@ -78,7 +80,7 @@ export function SentimentCard({ holdings, locale = 'en' }: SentimentCardProps) {
 
           {Object.keys(result.sector_breakdown).length > 0 && (
             <div className="mt-3 space-y-1">
-              <p className="text-xs font-medium text-slate-700">Sector Breakdown:</p>
+              <p className="text-xs font-medium text-slate-700">{locale === 'de' ? 'Sektoraufteilung:' : 'Sector Breakdown:'}</p>
               {Object.entries(result.sector_breakdown).map(([sector, data]) => (
                 <div key={sector} className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">{sector} ({data.percentage.toFixed(0)}%)</span>

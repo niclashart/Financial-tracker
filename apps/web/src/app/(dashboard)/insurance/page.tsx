@@ -88,7 +88,7 @@ export default async function InsurancePage() {
           currency={currency}
           locale={locale}
         />
-        <PolicyAnalyzer locale={locale} />
+        <PolicyAnalyzer locale={locale} currency={currency} />
       </div>
 
       <PolicyList policies={policies} currency={currency} locale={locale} />

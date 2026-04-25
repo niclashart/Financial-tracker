@@ -277,6 +277,7 @@ export async function searchTickers(query: string): Promise<TickerSearchResult[]
       name: q.shortname ?? q.longname ?? q.symbol,
       exchange: q.exchange ?? '',
       type: q.quoteType ?? '',
+      thumbnail: q.thumbnail?.url ?? null,
     }));
 }
 

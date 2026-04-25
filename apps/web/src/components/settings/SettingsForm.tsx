@@ -18,11 +18,18 @@ const CURRENCIES = [
   { value: 'JPY', label: 'JPY (¥)' },
 ];
 
-const RISK_PROFILES = [
-  { value: 'conservative', label: 'Konservativ' },
-  { value: 'moderate', label: 'Moderat' },
-  { value: 'aggressive', label: 'Aggressiv' },
-];
+const RISK_PROFILES: Record<string, { value: string; label: string }[]> = {
+  de: [
+    { value: 'conservative', label: 'Konservativ' },
+    { value: 'moderate', label: 'Moderat' },
+    { value: 'aggressive', label: 'Aggressiv' },
+  ],
+  en: [
+    { value: 'conservative', label: 'Conservative' },
+    { value: 'moderate', label: 'Moderate' },
+    { value: 'aggressive', label: 'Aggressive' },
+  ],
+};
 
 const LOCALES = [
   { value: 'de', label: 'Deutsch' },
@@ -32,10 +39,12 @@ const LOCALES = [
 export function SettingsForm({
   userId,
   email,
+  locale = 'en',
   defaultValues,
 }: {
   userId: string;
   email: string;
+  locale?: string;
   defaultValues: ProfileValues;
 }) {
   const [form, setForm] = useState<ProfileValues>(defaultValues);
@@ -64,9 +73,9 @@ export function SettingsForm({
       .eq('id', userId);
 
     if (error) {
-      setMessage({ type: 'err', text: 'Fehler beim Speichern.' });
+      setMessage({ type: 'err', text: locale === 'de' ? 'Fehler beim Speichern.' : 'Failed to save.' });
     } else {
-      setMessage({ type: 'ok', text: 'Gespeichert.' });
+      setMessage({ type: 'ok', text: locale === 'de' ? 'Gespeichert.' : 'Saved.' });
     }
     setSaving(false);
   }
@@ -75,7 +84,7 @@ export function SettingsForm({
     <form onSubmit={handleSave} className="space-y-4">
       <div>
         <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
-          Anzeigename
+          {locale === 'de' ? 'Anzeigename' : 'Display Name'}
         </label>
         <input
           type="text"
@@ -88,7 +97,7 @@ export function SettingsForm({
 
       <div>
         <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
-          Währung
+          {locale === 'de' ? 'Währung' : 'Currency'}
         </label>
         <select
           value={form.currency}
@@ -103,14 +112,14 @@ export function SettingsForm({
 
       <div>
         <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
-          Risikoprofil
+          {locale === 'de' ? 'Risikoprofil' : 'Risk Profile'}
         </label>
         <select
           value={form.risk_profile}
           onChange={(e) => update('risk_profile', e.target.value)}
           className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
         >
-          {RISK_PROFILES.map((r) => (
+          {(RISK_PROFILES[locale] ?? RISK_PROFILES.en).map((r) => (
             <option key={r.value} value={r.value}>{r.label}</option>
           ))}
         </select>
@@ -118,7 +127,7 @@ export function SettingsForm({
 
       <div>
         <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
-          Sprache
+          {locale === 'de' ? 'Sprache' : 'Language'}
         </label>
         <select
           value={form.locale}
@@ -137,7 +146,7 @@ export function SettingsForm({
           disabled={saving}
           className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
         >
-          {saving ? 'Speichert…' : 'Speichern'}
+          {saving ? (locale === 'de' ? 'Speichert…' : 'Saving…') : (locale === 'de' ? 'Speichern' : 'Save')}
         </button>
         {message && (
           <span className={`text-sm ${message.type === 'ok' ? 'text-teal-600' : 'text-red-600'}`}>

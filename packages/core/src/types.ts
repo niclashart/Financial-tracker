@@ -123,6 +123,7 @@ export interface TickerSearchResult {
   name: string;
   exchange: string;
   type: string;
+  thumbnail: string | null;
 }
 
 export interface DividendData {
