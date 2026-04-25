@@ -3,36 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-border: #e2e8f0;
-  --muted: #64748b;
-  --brand: #14b8a6;
-  --brand-light: #f0fdfa;
-  --warning: #f59e0b;
-  --warning-light: #fffbeb;
-  --danger: #ef4444;
-  --danger-light: #fef2f2;
-  --success: #22c55e;
-  --success-light: #f0fdf4;
-}
-
-.dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-border: #334155;
-  --muted: #94a3b8;
-  --brand: #2dd4bf;
-  --brand-light: #042f2e;
-  --warning-light: #451a03;
-  --danger-light: #450a0a;
-  --success-light: #052e16;
+  --background: #0f0f0f;
+  --foreground: rgba(255, 255, 255, 0.9);
+  --card: rgba(255, 255, 255, 0.03);
+  --card-foreground: rgba(255, 255, 255, 0.9);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hover: rgba(255, 255, 255, 0.14);
+  --card-hover: rgba(255, 255, 255, 0.06);
+  --muted: rgba(255, 255, 255, 0.35);
+  --muted-foreground: rgba(255, 255, 255, 0.6);
+  --accent: #DA5427;
+  --accent-hover: #f26b42;
+  --accent-foreground: #ffffff;
+  --positive: #4ADE80;
+  --negative: #ef4444;
+  --border: rgba(255, 255, 255, 0.06);
+  --ring: rgba(255, 255, 255, 0.2);
+  --input: rgba(255, 255, 255, 0.03);
+  --input-border: rgba(255, 255, 255, 0.08);
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: system-ui, -apple-system, sans-serif;
 }
