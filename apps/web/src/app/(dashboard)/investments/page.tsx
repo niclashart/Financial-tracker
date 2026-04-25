@@ -6,6 +6,7 @@ import { AddHoldingForm } from '@/components/investments/AddHoldingForm';
 import { PortfolioSummary } from '@/components/investments/PortfolioSummary';
 import { AllocationChart } from '@/components/investments/AllocationChart';
 import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
+import { PortfolioValueChart } from '@/components/investments/PortfolioValueChart';
 import type { StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -93,6 +94,11 @@ export default async function InvestmentsPage() {
       asset_type: h.asset_type,
     }));
 
+    const chartHoldings = holdings.map((h: any) => ({
+      ticker: h.ticker,
+      shares: Number(h.shares),
+    }));
+
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -110,6 +116,8 @@ export default async function InvestmentsPage() {
           currency={currency}
           locale={locale}
         />
+
+        <PortfolioValueChart holdings={chartHoldings} currency={currency} locale={locale} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
