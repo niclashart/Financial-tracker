@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Account, AssetType } from '@financeos/core';
 import type { TickerSearchResult } from '@financeos/core';
 import { TickerSearch } from './TickerSearch';
+import { GlassSelect } from '../shared/GlassSelect';
 
 const ASSET_TYPES: Record<string, { value: AssetType; label: string }[]> = {
   de: [
@@ -213,28 +214,19 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
         </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Konto' : 'Account'}</label>
-          <select
+          <GlassSelect
             value={accountId}
-            onChange={(e) => setAccountId(e.target.value)}
-            required
-            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm"
-          >
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
-          </select>
+            onChange={setAccountId}
+            options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+          />
         </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Anlageart' : 'Asset Type'}</label>
-          <select
+          <GlassSelect
             value={assetType}
-            onChange={(e) => setAssetType(e.target.value as AssetType)}
-            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm"
-          >
-            {(ASSET_TYPES[locale] ?? ASSET_TYPES.en).map((t) => (
-              <option key={t.value} value={t.value}>{t.label}</option>
-            ))}
-          </select>
+            onChange={(v) => setAssetType(v as AssetType)}
+            options={(ASSET_TYPES[locale] ?? ASSET_TYPES.en)}
+          />
         </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Anteile' : 'Shares'}</label>
