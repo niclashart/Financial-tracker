@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import {
   AreaChart,
   Area,
@@ -25,16 +25,18 @@ interface PortfolioValueChartProps {
   locale?: string;
 }
 
-function formatDate(ts: number, range: ChartRange) {
+function formatDate(ts: number, range: ChartRange, locale: string) {
   const d = new Date(ts);
+  const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
   if (range === '1M' || range === '3M') {
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' });
   }
-  return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+  return d.toLocaleDateString(dateLocale, { month: 'short', year: '2-digit' });
 }
 
 export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' }: PortfolioValueChartProps) {
   const [range, setRange] = useState<ChartRange>('1Y');
+  const gradientId = `portfolioGradient-${useId()}`;
   const [data, setData] = useState<{ timestamp: number; value: number }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +71,7 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
         for (const result of results) {
           for (const point of result.prices) {
             const day = new Date(point.timestamp).setHours(0, 0, 0, 0);
+            if (point.close == null) continue;
             const contribution = result.shares * point.close;
             dateMap.set(day, (dateMap.get(day) ?? 0) + contribution);
           }
@@ -129,14 +132,14 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
         <ResponsiveContainer width="100%" height={300}>
           <AreaChart data={data}>
             <defs>
-              <linearGradient id="portfolioGradient" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#DA5427" stopOpacity={0.2} />
                 <stop offset="95%" stopColor="#DA5427" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis
               dataKey="timestamp"
-              tickFormatter={(ts) => formatDate(ts, range)}
+              tickFormatter={(ts) => formatDate(ts, range, locale)}
               tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
               axisLine={false}
               tickLine={false}
@@ -174,7 +177,7 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
               dataKey="value"
               stroke="#DA5427"
               strokeWidth={1.5}
-              fill="url(#portfolioGradient)"
+              fill={`url(#${gradientId})`}
             />
           </AreaChart>
         </ResponsiveContainer>
