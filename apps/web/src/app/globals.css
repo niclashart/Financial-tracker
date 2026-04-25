@@ -18,6 +18,19 @@
   --success-light: #f0fdf4;
 }
 
+.dark {
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+  --card: #1e293b;
+  --card-border: #334155;
+  --muted: #94a3b8;
+  --brand: #2dd4bf;
+  --brand-light: #042f2e;
+  --warning-light: #451a03;
+  --danger-light: #450a0a;
+  --success-light: #052e16;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
