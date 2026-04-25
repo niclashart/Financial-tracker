@@ -5,6 +5,7 @@ import { SentimentCard } from '@/components/investments/SentimentCard';
 import { AddHoldingForm } from '@/components/investments/AddHoldingForm';
 import { PortfolioSummary } from '@/components/investments/PortfolioSummary';
 import { AllocationChart } from '@/components/investments/AllocationChart';
+import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 import type { StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -99,20 +100,7 @@ export default async function InvestmentsPage() {
           <AddHoldingForm accounts={accounts} locale={locale} />
         </div>
 
-        <div className="flex gap-4 border-b border-white/[0.06]">
-          <a
-            href="/investments"
-            className="border-b-2 border-[#DA5427] px-1 pb-2 text-sm font-medium text-[#DA5427]"
-          >
-            {locale === 'de' ? 'Portfolio' : 'Portfolio'}
-          </a>
-          <a
-            href="/investments/import"
-            className="border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-white/[0.35] hover:border-white/[0.14] hover:text-white/[0.9]"
-          >
-            {locale === 'de' ? 'Import' : 'Import'}
-          </a>
-        </div>
+        <InvestmentTabs active="portfolio" locale={locale} />
 
         <PortfolioSummary
           totalValue={totalValue}

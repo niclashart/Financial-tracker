@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { CSVImportClient } from './CSVImportClient';
+import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,20 +27,7 @@ export default async function ImportPage() {
         </h1>
       </div>
 
-      <div className="flex gap-4 border-b border-white/[0.06]">
-        <a
-          href="/investments"
-          className="border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-white/[0.35] hover:border-white/[0.14] hover:text-white/[0.9]"
-        >
-          {locale === 'de' ? 'Portfolio' : 'Portfolio'}
-        </a>
-        <a
-          href="/investments/import"
-          className="border-b-2 border-[#DA5427] px-1 pb-2 text-sm font-medium text-[#DA5427]"
-        >
-          {locale === 'de' ? 'Import' : 'Import'}
-        </a>
-      </div>
+      <InvestmentTabs active="import" locale={locale} />
 
       <CSVImportClient locale={locale} />
     </div>
