@@ -117,23 +117,25 @@ export async function getChart(
     MAX: '1mo',
   };
 
-  const periodMap: Record<ChartRange, string> = {
-    '1D': '1d',
-    '5D': '5d',
-    '1M': '1mo',
-    '3M': '3mo',
-    '6M': '6mo',
-    '1Y': '1y',
-    '5Y': '5y',
-    MAX: 'max',
+  const now = new Date();
+  const period1Map: Record<ChartRange, Date> = {
+    '1D': new Date(now.getTime() - 24 * 60 * 60 * 1000),
+    '5D': new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+    '1M': new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()),
+    '3M': new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()),
+    '6M': new Date(now.getFullYear(), now.getMonth() - 6, now.getDate()),
+    '1Y': new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()),
+    '5Y': new Date(now.getFullYear() - 5, now.getMonth(), now.getDate()),
+    MAX: new Date(1970, 0, 1),
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const result = (await withRetry(() =>
     yahooFinance.chart(ticker, {
-      period1: periodMap[range] as any,
+      period1: period1Map[range],
+      period2: now,
       interval: intervalMap[range] as any,
-    } as any),
+    }),
   )) as any;
 
   const data: StockChartData[] = (result.quotes ?? [])
