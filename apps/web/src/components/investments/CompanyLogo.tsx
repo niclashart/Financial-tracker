@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 const COLORS = [
   'bg-[#DA5427]', 'bg-[#3b82f6]', 'bg-[#8b5cf6]', 'bg-[#f59e0b]',
@@ -8,6 +8,40 @@ const COLORS = [
 ];
 
 const SIZES = { sm: 24, md: 32, lg: 48 };
+
+function hostFromLogoUrl(src: string): string | null {
+  try {
+    const url = new URL(src);
+    if (url.hostname === 'logo.clearbit.com') {
+      return url.pathname.replace(/^\/+/, '').split('/')[0] || null;
+    }
+
+    if (url.hostname === 'www.google.com' && url.pathname === '/s2/favicons') {
+      return url.searchParams.get('domain');
+    }
+
+    if (url.hostname === 'icons.duckduckgo.com') {
+      return url.pathname.replace(/^\/ip3\//, '').replace(/\.ico$/, '') || null;
+    }
+
+    return url.hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+function logoCandidates(src: string | null | undefined, size: number): string[] {
+  const urls = new Set<string>();
+  if (src) urls.add(src);
+
+  const host = src ? hostFromLogoUrl(src) : null;
+  if (host) {
+    urls.add(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=${size * 2}`);
+    urls.add(`https://icons.duckduckgo.com/ip3/${host}.ico`);
+  }
+
+  return Array.from(urls);
+}
 
 interface CompanyLogoProps {
   src: string | null | undefined;
@@ -17,20 +51,26 @@ interface CompanyLogoProps {
 }
 
 export function CompanyLogo({ src, ticker, alt, size = 'sm' }: CompanyLogoProps) {
-  const [failed, setFailed] = useState(false);
   const px = SIZES[size];
+  const sources = useMemo(() => logoCandidates(src, px), [src, px]);
+  const [sourceIndex, setSourceIndex] = useState(0);
   const fontSize = size === 'lg' ? 'text-lg' : size === 'md' ? 'text-xs' : 'text-[10px]';
   const radius = size === 'lg' ? 'rounded-lg' : 'rounded-sm';
+  const currentSrc = sources[sourceIndex];
 
-  if (src && !failed) {
+  useEffect(() => {
+    setSourceIndex(0);
+  }, [src]);
+
+  if (currentSrc) {
     return (
       <img
-        src={src}
+        src={currentSrc}
         alt={alt ?? ticker}
         width={px}
         height={px}
-        className={radius}
-        onError={() => setFailed(true)}
+        className={`${radius} bg-white object-contain`}
+        onError={() => setSourceIndex((index) => index + 1)}
       />
     );
   }

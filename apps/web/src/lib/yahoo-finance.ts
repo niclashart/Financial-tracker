@@ -9,6 +9,7 @@ import type {
   TickerSearchResult,
   DividendData,
   CalendarEvent,
+  NewsArticle,
   ChartRange,
 } from '@financeos/core';
 
@@ -18,7 +19,14 @@ const CACHE_TTL: Record<string, number> = {
   profile: 24 * 60 * 60 * 1000,
   dividends: 60 * 60 * 1000,
   events: 60 * 60 * 1000,
+  news: 30 * 60 * 1000,
 };
+
+function logoFromWebsite(website: string | null | undefined): string | null {
+  if (!website) return null;
+  const host = website.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+  return host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=96` : null;
+}
 
 async function getCached<T>(ticker: string, dataType: string): Promise<T | null> {
   const supabase = await createClient();
@@ -167,9 +175,7 @@ export async function getProfile(ticker: string): Promise<CompanyProfile> {
   )) as any;
 
   const website: string | null = s.assetProfile?.website ?? null;
-  const logo = website
-    ? `https://logo.clearbit.com/${website.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`
-    : null;
+  const logo = logoFromWebsite(website);
 
   const result: CompanyProfile = {
     ticker,
@@ -270,18 +276,79 @@ export async function getEvents(ticker: string): Promise<CalendarEvent[]> {
   return events;
 }
 
+export async function getNews(ticker: string, count = 6): Promise<NewsArticle[]> {
+  const cached = await getCached<NewsArticle[]>(ticker, 'news');
+  if (cached) return cached.slice(0, count);
+
+  const fetchCount = Math.max(count, 10);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const result = (await withRetry(() =>
+    yahooFinance.search(
+      ticker,
+      { quotesCount: 0, newsCount: fetchCount },
+      { validateResult: false },
+    ),
+  )) as any;
+
+  const news: NewsArticle[] = (result.news ?? [])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .filter((n: any) => n?.title && n?.link)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((n: any) => {
+      const publishedAt = n.providerPublishTime instanceof Date
+        ? n.providerPublishTime.toISOString()
+        : new Date(n.providerPublishTime ?? Date.now()).toISOString();
+
+      return {
+        id: n.uuid ?? `${ticker}-${n.link}`,
+        ticker,
+        title: n.title,
+        publisher: n.publisher ?? 'Yahoo Finance',
+        url: n.link,
+        publishedAt,
+        imageUrl: n.thumbnail?.resolutions?.[0]?.url ?? null,
+        relatedTickers: n.relatedTickers ?? [],
+      };
+    });
+
+  await setCache(ticker, 'news', news);
+  return news.slice(0, count);
+}
+
 export async function searchTickers(query: string): Promise<TickerSearchResult[]> {
   if (!query || query.length < 1) return [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const result = (await yahooFinance.search(query)) as any;
-  return (result.quotes ?? []).slice(0, 10)
+
+  const quotes = (result.quotes ?? []).slice(0, 10);
+  const logos = await Promise.all(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .map((q: any) => ({
+    quotes.map(async (q: any) => {
+      try {
+        const searchLogo = logoFromWebsite(q.website);
+        if (searchLogo) return searchLogo;
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const summary = (await yahooFinance.quoteSummary(q.symbol, {
+          modules: ['assetProfile'],
+        })) as any;
+        return logoFromWebsite(summary.assetProfile?.website);
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  return quotes
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((q: any, index: number) => ({
       symbol: q.symbol,
       name: q.shortname ?? q.longname ?? q.symbol,
       exchange: q.exchange ?? '',
       type: q.quoteType ?? '',
       thumbnail: q.thumbnail?.url ?? null,
+      logo: logos[index],
     }));
 }
 

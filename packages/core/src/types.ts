@@ -124,6 +124,7 @@ export interface TickerSearchResult {
   exchange: string;
   type: string;
   thumbnail: string | null;
+  logo: string | null;
 }
 
 export interface DividendData {
@@ -139,6 +140,17 @@ export interface CalendarEvent {
   type: 'earnings' | 'ex_dividend' | 'dividend_payment';
   date: string;
   description: string;
+}
+
+export interface NewsArticle {
+  id: string;
+  ticker: string;
+  title: string;
+  publisher: string;
+  url: string;
+  publishedAt: string;
+  imageUrl: string | null;
+  relatedTickers: string[];
 }
 
 export type ChartRange = '1D' | '5D' | '1M' | '3M' | '6M' | '1Y' | '5Y' | 'MAX';

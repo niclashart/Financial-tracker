@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { getQuote, getProfile } from '@/lib/yahoo-finance';
+import { getQuote, getProfile, getNews } from '@/lib/yahoo-finance';
 import { HoldingsTable } from '@/components/investments/HoldingsTable';
 import { SentimentCard } from '@/components/investments/SentimentCard';
 import { AddHoldingForm } from '@/components/investments/AddHoldingForm';
@@ -7,7 +7,8 @@ import { PortfolioSummary } from '@/components/investments/PortfolioSummary';
 import { AllocationChart } from '@/components/investments/AllocationChart';
 import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 import { PortfolioValueChart } from '@/components/investments/PortfolioValueChart';
-import type { StockQuote } from '@financeos/core';
+import { PortfolioNews } from '@/components/investments/PortfolioNews';
+import type { NewsArticle, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,19 +45,27 @@ export default async function InvestmentsPage() {
 
     // Background: refresh prices and fetch quotes/logos for all tickers
     const uniqueTickers = [...new Set(holdings.map((h: any) => h.ticker))];
-    const quoteResults = await Promise.allSettled(
-      uniqueTickers.map(async (ticker) => {
-        const [quote, profile] = await Promise.allSettled([
-          getQuote(ticker),
-          getProfile(ticker),
-        ]);
-        return {
+    const [quoteResults, newsResults] = await Promise.all([
+      Promise.allSettled(
+        uniqueTickers.map(async (ticker) => {
+          const [quote, profile] = await Promise.allSettled([
+            getQuote(ticker),
+            getProfile(ticker),
+          ]);
+          return {
+            ticker,
+            quote: quote.status === 'fulfilled' ? quote.value : null,
+            logo: profile.status === 'fulfilled' ? profile.value.logo : null,
+          };
+        }),
+      ),
+      Promise.allSettled(
+        uniqueTickers.map(async (ticker) => ({
           ticker,
-          quote: quote.status === 'fulfilled' ? quote.value : null,
-          logo: profile.status === 'fulfilled' ? profile.value.logo : null,
-        };
-      }),
-    );
+          news: await getNews(ticker, 4),
+        })),
+      ),
+    ]);
 
     const quotes: Record<string, StockQuote> = {};
     const logos: Record<string, string | null> = {};
@@ -67,6 +76,18 @@ export default async function InvestmentsPage() {
         logos[r.value.ticker] = r.value.logo ?? null;
       }
     }
+
+    const articleMap = new Map<string, NewsArticle>();
+    for (const r of newsResults) {
+      if (r.status === 'fulfilled') {
+        for (const article of r.value.news) {
+          articleMap.set(article.id || article.url, article);
+        }
+      }
+    }
+    const newsArticles = [...articleMap.values()]
+      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+      .slice(0, 10);
 
     // Compute portfolio metrics
     let totalValue = 0;
@@ -129,6 +150,8 @@ export default async function InvestmentsPage() {
         </div>
 
         <SentimentCard holdings={holdingsForSentiment} locale={locale} />
+
+        <PortfolioNews articles={newsArticles} locale={locale} />
       </div>
     );
   } catch (e) {

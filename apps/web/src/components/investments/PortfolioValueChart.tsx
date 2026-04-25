@@ -52,8 +52,8 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
     setLoading(true);
     setError(null);
 
-    Promise.all(
-      holdings.map(async (h) => {
+    Promise.allSettled(
+      holdings.filter((h) => h.ticker).map(async (h) => {
         const res = await fetch(
           `/api/stock/chart?ticker=${encodeURIComponent(h.ticker)}&range=${range}`
         );
@@ -65,10 +65,26 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
       .then((results) => {
         if (cancelled) return;
 
+        const successfulResults = results
+          .filter((result): result is PromiseFulfilledResult<{ ticker: string; shares: number; prices: { timestamp: number; close: number | null }[] }> => result.status === 'fulfilled')
+          .map((result) => result.value);
+
+        if (successfulResults.length === 0) {
+          const failedTickers = results
+            .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+            .map((result) => result.reason instanceof Error ? result.reason.message.replace('Failed to fetch ', '') : null)
+            .filter(Boolean)
+            .join(', ');
+          setError(failedTickers ? `Failed to fetch ${failedTickers}` : 'Failed to fetch chart data');
+          setData([]);
+          setLoading(false);
+          return;
+        }
+
         // Build a map of date -> sum(shares * close) across all holdings
         const dateMap = new Map<number, number>();
 
-        for (const result of results) {
+        for (const result of successfulResults) {
           for (const point of result.prices) {
             const day = new Date(point.timestamp).setHours(0, 0, 0, 0);
             if (point.close == null) continue;

@@ -1,12 +1,13 @@
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getQuote, getProfile, getDividends, getEvents } from '@/lib/yahoo-finance';
+import { getQuote, getProfile, getDividends, getEvents, getNews } from '@/lib/yahoo-finance';
 import { StockPriceChart } from '@/components/investments/StockPriceChart';
 import { CompanyOverview } from '@/components/investments/CompanyOverview';
 import { KeyStatistics } from '@/components/investments/KeyStatistics';
 import { DividendInfo } from '@/components/investments/DividendInfo';
 import { UpcomingEvents } from '@/components/investments/UpcomingEvents';
 import { CompanyLogo } from '@/components/investments/CompanyLogo';
+import { PortfolioNews } from '@/components/investments/PortfolioNews';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,12 +21,13 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
   if (!user) return notFound();
 
   // Fetch all data in parallel
-  const [quoteResult, profileResult, dividendsResult, eventsResult, holdingResult] =
+  const [quoteResult, profileResult, dividendsResult, eventsResult, newsResult, holdingResult] =
     await Promise.allSettled([
       getQuote(ticker),
       getProfile(ticker),
       getDividends(ticker),
       getEvents(ticker),
+      getNews(ticker, 8),
       (async () => {
         // Get user's investment accounts
         const { data: invAccounts } = await supabase
@@ -49,6 +51,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
   const profile = profileResult.status === 'fulfilled' ? profileResult.value : null;
   const dividends = dividendsResult.status === 'fulfilled' ? dividendsResult.value : { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] };
   const events = eventsResult.status === 'fulfilled' ? eventsResult.value : [];
+  const newsArticles = newsResult.status === 'fulfilled' ? newsResult.value : [];
   const userHoldings = holdingResult.status === 'fulfilled' ? holdingResult.value : [];
 
   if (!quote && !profile) return notFound();
@@ -135,6 +138,8 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
         <DividendInfo data={dividends} />
         <UpcomingEvents events={events} />
       </div>
+
+      <PortfolioNews articles={newsArticles} title={`${ticker} News`} showTicker={false} />
     </div>
   );
 }

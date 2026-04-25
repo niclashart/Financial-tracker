@@ -61,13 +61,43 @@ export interface ImportPreview {
 
 // T212 API response types
 export interface T212ApiPosition {
-  ticker: string;
-  quantity: number;
-  averagePrice: number;
+  averagePricePaid: number;
   currentPrice: number;
-  ppl: number;
-  value: number;
-  frontendPpl: number;
+  quantity: number;
+  instrument?: {
+    currency?: string;
+    name?: string;
+    ticker?: string;
+  };
+}
+
+export interface T212ApiOrder {
+  fill?: {
+    filledAt?: string;
+    id?: number;
+    price?: number;
+    quantity?: number;
+    walletImpact?: {
+      currency?: string;
+      netValue?: number;
+    };
+  };
+  order: {
+    createdAt: string;
+    currency?: string;
+    filledQuantity?: number;
+    filledValue?: number;
+    id: number;
+    instrument?: {
+      currency?: string;
+      name?: string;
+      ticker?: string;
+    };
+    quantity?: number;
+    side: 'BUY' | 'SELL';
+    ticker?: string;
+    value?: number;
+  };
 }
 
 export interface T212ApiTransaction {
@@ -84,14 +114,19 @@ export interface T212ApiTransaction {
 }
 
 export interface T212ApiDividend {
-  id: number;
-  dateModified: string;
-  ticker: string;
+  amount: number;
+  currency: string;
+  grossAmountPerShare?: number;
+  instrument?: {
+    currency?: string;
+    name?: string;
+    ticker?: string;
+  };
+  paidOn: string;
   quantity: number;
-  pricePerShare: number;
-  grossDividend: number;
-  withholdingTax: number;
-  netDividend: number;
+  reference: string;
+  ticker?: string;
+  tickerCurrency?: string;
 }
 
 export interface BrokerSyncResult {
@@ -99,4 +134,12 @@ export interface BrokerSyncResult {
   imported: number;
   skipped: number;
   errors: string[];
+}
+
+export type T212Environment = 'live' | 'demo';
+
+export interface T212Credentials {
+  apiKey: string;
+  apiSecret: string;
+  environment?: T212Environment;
 }

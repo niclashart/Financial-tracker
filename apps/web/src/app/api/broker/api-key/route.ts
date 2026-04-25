@@ -1,6 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { encrypt, decrypt } from '@/lib/crypto';
+import type { T212Credentials, T212Environment } from '@/lib/trading212/types';
+
+function parseStoredCredentials(value: string): T212Credentials | null {
+  try {
+    const parsed = JSON.parse(value) as Partial<T212Credentials>;
+    if (typeof parsed.apiKey === 'string' && typeof parsed.apiSecret === 'string') {
+      return {
+        apiKey: parsed.apiKey,
+        apiSecret: parsed.apiSecret,
+        environment: parsed.environment === 'demo' ? 'demo' : 'live',
+      };
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -12,10 +30,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { account_id, api_key } = body as { account_id: string; api_key: string };
+    const { account_id, api_key, api_secret, environment } = body as {
+      account_id: string;
+      api_key: string;
+      api_secret: string;
+      environment?: T212Environment;
+    };
 
-    if (!account_id || !api_key) {
-      return NextResponse.json({ error: 'Missing account_id or api_key' }, { status: 400 });
+    if (!account_id || !api_key || !api_secret) {
+      return NextResponse.json({ error: 'Missing account_id, api_key, or api_secret' }, { status: 400 });
     }
 
     // Verify account belongs to user
@@ -30,7 +53,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Account not found' }, { status: 404 });
     }
 
-    const encrypted = encrypt(api_key);
+    const encrypted = encrypt(JSON.stringify({
+      apiKey: api_key.trim(),
+      apiSecret: api_secret.trim(),
+      environment: environment === 'demo' ? 'demo' : 'live',
+    } satisfies T212Credentials));
 
     const { error } = await supabase
       .from('accounts')
@@ -74,10 +101,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const apiKey = decrypt(account.broker_api_key_encrypted);
-    // Only return last 4 chars for display
+    const decrypted = decrypt(account.broker_api_key_encrypted);
+    const credentials = parseStoredCredentials(decrypted);
+    const apiKey = credentials?.apiKey ?? decrypted;
     const masked = `****${apiKey.slice(-4)}`;
-    return NextResponse.json({ has_key: true, masked });
+    return NextResponse.json({ has_key: true, masked, environment: credentials?.environment ?? 'live' });
   } catch {
     return NextResponse.json({ has_key: false, error: 'Failed to decrypt key' });
   }

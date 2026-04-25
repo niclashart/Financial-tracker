@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { BrokerSyncResult } from '@/lib/trading212/types';
+import type { BrokerSyncResult, T212Environment } from '@/lib/trading212/types';
+import { GlassSelect } from '@/components/shared/GlassSelect';
 
 interface SyncLogEntry {
   id: string;
@@ -20,6 +21,8 @@ interface BrokerSettingsProps {
 
 export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps) {
   const [apiKey, setApiKey] = useState('');
+  const [apiSecret, setApiSecret] = useState('');
+  const [environment, setEnvironment] = useState<T212Environment>('live');
   const [selectedAccountId, setSelectedAccountId] = useState(accounts[0]?.id ?? '');
   const [hasStoredKey, setHasStoredKey] = useState(false);
   const [maskedKey, setMaskedKey] = useState('');
@@ -39,30 +42,38 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
       .then((data) => {
         setHasStoredKey(data.has_key ?? false);
         setMaskedKey(data.masked ?? '');
-        if (!data.has_key) setApiKey('');
+        setEnvironment(data.environment === 'demo' ? 'demo' : 'live');
+        if (!data.has_key) {
+          setApiKey('');
+          setApiSecret('');
+        }
       })
       .catch(() => {});
   }, [selectedAccountId]);
 
   async function handleSaveKey() {
-    if (!apiKey.trim() || !selectedAccountId) return;
+    if (!apiKey.trim() || !apiSecret.trim() || !selectedAccountId) return;
     setSaving(true);
     try {
       const res = await fetch('/api/broker/api-key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ account_id: selectedAccountId, api_key: apiKey }),
+        body: JSON.stringify({
+          account_id: selectedAccountId,
+          api_key: apiKey,
+          api_secret: apiSecret,
+          environment,
+        }),
       });
       if (res.ok) {
         setHasStoredKey(true);
-        const data = await res.json();
-        // Re-fetch to get masked key
         const check = await fetch(`/api/broker/api-key?account_id=${selectedAccountId}`);
         if (check.ok) {
           const d = await check.json();
           setMaskedKey(d.masked ?? '');
         }
         setApiKey('');
+        setApiSecret('');
       }
     } finally {
       setSaving(false);
@@ -78,6 +89,8 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
     });
     setHasStoredKey(false);
     setMaskedKey('');
+    setApiKey('');
+    setApiSecret('');
   }
 
   async function handleSync() {
@@ -91,7 +104,7 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           account_id: selectedAccountId,
-          ...(apiKey.trim() ? { api_key: apiKey } : {}),
+          ...(apiKey.trim() && apiSecret.trim() ? { api_key: apiKey, api_secret: apiSecret, environment } : {}),
         }),
       });
       const data = await res.json();
@@ -141,10 +154,10 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
         </select>
       </div>
 
-      {/* API Key */}
+      {/* API credentials */}
       <div>
         <label className="block text-xs font-medium text-white/[0.6]">
-          API Key
+          {locale === 'de' ? 'API-Schlüssel' : 'API Key'}
         </label>
         {hasStoredKey ? (
           <div className="mt-1 space-y-2">
@@ -164,17 +177,36 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
             </div>
           </div>
         ) : (
-          <div className="mt-1 flex gap-2">
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={locale === 'de' ? 'Dein Trading 212 API Key' : 'Your Trading 212 API Key'}
-              className="block w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm text-white/[0.9] backdrop-blur-xl focus:border-white/[0.14] focus:outline-none"
-            />
+          <div className="mt-1 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <div>
+              <label className="sr-only" htmlFor="t212-api-key">
+                {locale === 'de' ? 'API-Schlüssel ID' : 'API Key ID'}
+              </label>
+              <input
+                id="t212-api-key"
+                type="password"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                placeholder={locale === 'de' ? 'API-Schlüssel ID' : 'API Key ID'}
+                className="block w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm text-white/[0.9] backdrop-blur-xl focus:border-white/[0.14] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="sr-only" htmlFor="t212-api-secret">
+                {locale === 'de' ? 'Secret Key' : 'Secret Key'}
+              </label>
+              <input
+                id="t212-api-secret"
+                type="password"
+                value={apiSecret}
+                onChange={(e) => setApiSecret(e.target.value)}
+                placeholder={locale === 'de' ? 'Secret Key' : 'Secret Key'}
+                className="block w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm text-white/[0.9] backdrop-blur-xl focus:border-white/[0.14] focus:outline-none"
+              />
+            </div>
             <button
               onClick={handleSaveKey}
-              disabled={saving || !apiKey.trim()}
+              disabled={saving || !apiKey.trim() || !apiSecret.trim()}
               className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-sm text-white/[0.6] hover:border-white/[0.14] hover:text-white/[0.9] disabled:opacity-50"
             >
               {saving ? '...' : locale === 'de' ? 'Speichern' : 'Save'}
@@ -183,15 +215,31 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
         )}
         {testResult === 'error' && (
           <p className="mt-1 text-xs text-[#ef4444]">
-            {locale === 'de' ? 'Verbindung fehlgeschlagen. API Key prüfen.' : 'Connection failed. Check API key.'}
+            {locale === 'de' ? 'Verbindung fehlgeschlagen. API-Schlüssel ID und Secret Key prüfen.' : 'Connection failed. Check API key ID and secret key.'}
           </p>
         )}
       </div>
 
+      {!hasStoredKey && (
+        <div>
+          <label className="block text-xs font-medium text-white/[0.6]">
+            {locale === 'de' ? 'Trading 212 Umgebung' : 'Trading 212 Environment'}
+          </label>
+          <GlassSelect
+            value={environment}
+            onChange={(value) => setEnvironment(value as T212Environment)}
+            options={[
+              { value: 'live', label: locale === 'de' ? 'Live Konto' : 'Live account' },
+              { value: 'demo', label: locale === 'de' ? 'Demo / Paper Trading' : 'Demo / paper trading' },
+            ]}
+          />
+        </div>
+      )}
+
       {/* Sync button */}
       <button
         onClick={handleSync}
-        disabled={syncing || (!hasStoredKey && !apiKey.trim()) || !selectedAccountId}
+        disabled={syncing || (!hasStoredKey && (!apiKey.trim() || !apiSecret.trim())) || !selectedAccountId}
         className="rounded-lg bg-[#DA5427] px-4 py-2 text-sm font-medium text-white hover:bg-[#f26b42] disabled:opacity-50"
       >
         {syncing

@@ -2,42 +2,20 @@
 
 import { useState, useRef, useEffect } from 'react';
 import type { TickerSearchResult } from '@financeos/core';
+import { CompanyLogo } from './CompanyLogo';
 
 interface TickerSearchProps {
   onSelect: (result: TickerSearchResult) => void;
 }
 
-function TickerLogo({ ticker, thumbnail, size = 'sm' }: { ticker: string | undefined; thumbnail: string | null | undefined; size?: 'sm' | 'md' }) {
-  const px = size === 'sm' ? 24 : 32;
-  const [imgError, setImgError] = useState(false);
-  const safeTicker = ticker ?? '?';
-
-  if (thumbnail && !imgError) {
-    return (
-      <img
-        src={thumbnail}
-        alt=""
-        width={px}
-        height={px}
-        className="rounded object-cover"
-        onError={() => setImgError(true)}
-      />
-    );
-  }
-
-  const colors = [
-    'bg-[#DA5427]', 'bg-[#3b82f6]', 'bg-[#8b5cf6]', 'bg-[#f59e0b]',
-    'bg-[#ef4444]', 'bg-[#6366f1]', 'bg-[#4ADE80]', 'bg-[#06b6d4]',
-  ];
-  const colorIndex = safeTicker.charCodeAt(0) % colors.length;
-
+function TickerLogo({ result, size = 'sm' }: { result: TickerSearchResult; size?: 'sm' | 'md' }) {
   return (
-    <div
-      className={`${colors[colorIndex]} flex items-center justify-center rounded text-xs font-bold text-white`}
-      style={{ width: px, height: px }}
-    >
-      {safeTicker.charAt(0).toUpperCase()}
-    </div>
+    <CompanyLogo
+      src={result.logo ?? result.thumbnail}
+      ticker={result.symbol}
+      alt={result.name}
+      size={size}
+    />
   );
 }
 
@@ -104,7 +82,7 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
         onFocus={() => results.length > 0 && setOpen(true)}
         placeholder="Search ticker (e.g. AAPL)"
         required
-        className="block w-full bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm pr-8"
+        className="mt-1 block w-full rounded-md border border-white/[0.12] bg-[#1f1f1f] px-3 py-1.5 pr-8 text-sm text-white placeholder:text-white/[0.35] focus:border-white/[0.24] focus:ring-2 focus:ring-white/[0.2]"
       />
       {loading && (
         <div className="absolute right-2 top-2 h-4 w-4 animate-spin rounded-full border-2 border-[#DA5427] border-t-transparent" />
@@ -112,7 +90,7 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
 
       {selected && (
         <div className="mt-1.5 flex items-center gap-2.5 rounded-md border border-[#DA5427]/20 bg-[#DA5427]/10 px-3 py-2">
-          <TickerLogo ticker={selected.symbol} thumbnail={selected.thumbnail} size="md" />
+          <TickerLogo result={selected} size="md" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-white/[0.9]">{selected.symbol}</p>
             <p className="truncate text-xs text-white/[0.6]">{selected.name}</p>
@@ -127,7 +105,7 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
           onClick={() => handleSelect(topResult)}
           className="mt-1.5 flex w-full items-center gap-2.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left transition-colors hover:border-[#DA5427]/30 hover:bg-[#DA5427]/10"
         >
-          <TickerLogo ticker={topResult.symbol} thumbnail={topResult.thumbnail} />
+          <TickerLogo result={topResult} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-white/[0.9]">{topResult.name}</p>
             <p className="text-xs text-white/[0.5]">{topResult.exchange}</p>
@@ -137,17 +115,17 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
       )}
 
       {open && results.length > 0 && (
-        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl shadow-lg">
+        <div className="mt-1 max-h-56 w-full overflow-auto rounded-md border border-white/[0.12] bg-[#202020] shadow-xl">
           {results.map((r, i) => (
             <button
               key={`${r.symbol ?? i}`}
               type="button"
               onClick={() => handleSelect(r)}
-              className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-3 border-b border-white/[0.06] px-3 py-2 text-left text-sm last:border-b-0 hover:bg-white/[0.06]"
             >
-              <TickerLogo ticker={r.symbol} thumbnail={r.thumbnail} />
-              <span className="font-semibold text-white/[0.9]">{r.symbol}</span>
-              <span className="flex-1 truncate text-white/[0.6]">{r.name}</span>
+              <TickerLogo result={r} />
+              <span className="w-16 shrink-0 font-semibold text-white/[0.9]">{r.symbol}</span>
+              <span className="min-w-0 flex-1 truncate text-white/[0.6]">{r.name}</span>
               <span className="text-xs text-white/[0.5]">{r.exchange}</span>
             </button>
           ))}
