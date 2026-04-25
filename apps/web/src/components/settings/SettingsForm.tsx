@@ -83,7 +83,7 @@ export function SettingsForm({
   return (
     <form onSubmit={handleSave} className="space-y-4">
       <div>
-        <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+        <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
           {locale === 'de' ? 'Anzeigename' : 'Display Name'}
         </label>
         <input
@@ -91,18 +91,18 @@ export function SettingsForm({
           value={form.display_name}
           onChange={(e) => update('display_name', e.target.value)}
           placeholder={email.split('@')[0]}
-          className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+          className="mt-1 w-full bg-white/[0.03] border border-white/[0.08] px-3 py-2 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] outline-none"
         />
       </div>
 
       <div>
-        <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+        <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
           {locale === 'de' ? 'Währung' : 'Currency'}
         </label>
         <select
           value={form.currency}
           onChange={(e) => update('currency', e.target.value)}
-          className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+          className="mt-1 w-full bg-white/[0.03] border border-white/[0.08] px-3 py-2 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] outline-none"
         >
           {CURRENCIES.map((c) => (
             <option key={c.value} value={c.value}>{c.label}</option>
@@ -111,13 +111,13 @@ export function SettingsForm({
       </div>
 
       <div>
-        <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+        <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
           {locale === 'de' ? 'Risikoprofil' : 'Risk Profile'}
         </label>
         <select
           value={form.risk_profile}
           onChange={(e) => update('risk_profile', e.target.value)}
-          className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+          className="mt-1 w-full bg-white/[0.03] border border-white/[0.08] px-3 py-2 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] outline-none"
         >
           {(RISK_PROFILES[locale] ?? RISK_PROFILES.en).map((r) => (
             <option key={r.value} value={r.value}>{r.label}</option>
@@ -126,13 +126,13 @@ export function SettingsForm({
       </div>
 
       <div>
-        <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+        <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
           {locale === 'de' ? 'Sprache' : 'Language'}
         </label>
         <select
           value={form.locale}
           onChange={(e) => update('locale', e.target.value)}
-          className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+          className="mt-1 w-full bg-white/[0.03] border border-white/[0.08] px-3 py-2 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] outline-none"
         >
           {LOCALES.map((l) => (
             <option key={l.value} value={l.value}>{l.label}</option>
@@ -144,12 +144,12 @@ export function SettingsForm({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+          className="bg-white text-black rounded-none font-semibold hover:bg-white/90 disabled:opacity-50 px-4 py-2 text-sm"
         >
           {saving ? (locale === 'de' ? 'Speichert…' : 'Saving…') : (locale === 'de' ? 'Speichern' : 'Save')}
         </button>
         {message && (
-          <span className={`text-sm ${message.type === 'ok' ? 'text-teal-600' : 'text-red-600'}`}>
+          <span className={`text-sm ${message.type === 'ok' ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
             {message.text}
           </span>
         )}

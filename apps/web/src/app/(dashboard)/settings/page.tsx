@@ -19,16 +19,16 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">
+      <h1 className="text-2xl font-bold text-white/[0.9]">
         {locale === 'de' ? 'Einstellungen' : 'Settings'}
       </h1>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-6">
-          <h2 className="mb-1 text-sm font-semibold text-slate-900">
+        <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
+          <h2 className="mb-1 text-sm font-semibold text-white/[0.9]">
             {locale === 'de' ? 'Profil' : 'Profile'}
           </h2>
-          <p className="mb-5 text-xs text-slate-400">
+          <p className="mb-5 text-xs text-white/[0.35]">
             {locale === 'de' ? 'Persönliche Informationen und Präferenzen.' : 'Personal information and preferences.'}
           </p>
           <SettingsForm
@@ -44,25 +44,25 @@ export default async function SettingsPage() {
           />
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-6">
-          <h2 className="mb-1 text-sm font-semibold text-slate-900">
+        <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
+          <h2 className="mb-1 text-sm font-semibold text-white/[0.9]">
             {locale === 'de' ? 'Account' : 'Account'}
           </h2>
-          <p className="mb-5 text-xs text-slate-400">
+          <p className="mb-5 text-xs text-white/[0.35]">
             {locale === 'de' ? 'Account-Details und Sicherheit.' : 'Account details and security.'}
           </p>
           <dl className="space-y-4">
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              <dt className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
                 {locale === 'de' ? 'E-Mail' : 'Email'}
               </dt>
-              <dd className="mt-1 text-sm text-slate-700">{user.email}</dd>
+              <dd className="mt-1 text-sm text-white/[0.6]">{user.email}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              <dt className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
                 {locale === 'de' ? 'Erstellt am' : 'Created'}
               </dt>
-              <dd className="mt-1 text-sm text-slate-700">
+              <dd className="mt-1 text-sm text-white/[0.6]">
                 {new Date(user.created_at).toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-US')}
               </dd>
             </div>
