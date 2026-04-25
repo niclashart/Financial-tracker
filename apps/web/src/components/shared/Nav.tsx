@@ -33,10 +33,15 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-white/[0.06]">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <div className="flex items-center gap-8">
-          <span className="text-lg font-bold text-slate-900">FinanceOS</span>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#DA5427] text-xs font-bold text-white">
+              F
+            </div>
+            <span className="text-[15px] font-bold tracking-tight text-white">FinanceOS</span>
+          </div>
           <nav className="hidden gap-1 sm:flex">
             {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
@@ -46,8 +51,8 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
                   href={item.href}
                   className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-teal-50 text-teal-700'
-                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                      ? 'text-white/[0.9]'
+                      : 'text-white/[0.4] hover:text-white/[0.7]'
                   }`}
                 >
                   {item.label}
@@ -60,7 +65,7 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700 hover:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.08] text-xs font-bold text-white/[0.6] hover:bg-white/[0.12] focus:outline-none focus:ring-2 focus:ring-white/[0.2]"
               aria-label={locale === 'de' ? 'Benutzermenü' : 'User menu'}
             >
               {initials}
@@ -71,24 +76,24 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
             <DropdownMenu.Content
               align="end"
               sideOffset={8}
-              className="z-50 min-w-[180px] rounded-lg border border-slate-200 bg-white p-1 shadow-lg animate-in fade-in-0 zoom-in-95"
+              className="z-50 min-w-[180px] rounded-none border border-white/[0.08] bg-[#0f0f0f] p-1 shadow-xl"
             >
-              <div className="px-3 py-2 text-xs text-slate-500">{userEmail}</div>
+              <div className="px-3 py-2 text-[11px] text-white/[0.35]">{userEmail}</div>
 
-              <DropdownMenu.Separator className="my-1 h-px bg-slate-100" />
+              <DropdownMenu.Separator className="my-1 h-px bg-white/[0.06]" />
 
               <DropdownMenu.Item
-                className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 outline-none hover:bg-slate-50 focus:bg-slate-50"
+                className="flex cursor-pointer items-center gap-2 rounded-none px-3 py-2 text-sm text-white/[0.6] outline-none hover:bg-white/[0.04] hover:text-white/[0.9] focus:bg-white/[0.04]"
                 onSelect={() => router.push('/settings')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
                 {locale === 'de' ? 'Einstellungen' : 'Settings'}
               </DropdownMenu.Item>
 
-              <DropdownMenu.Separator className="my-1 h-px bg-slate-100" />
+              <DropdownMenu.Separator className="my-1 h-px bg-white/[0.06]" />
 
               <DropdownMenu.Item
-                className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 outline-none hover:bg-red-50 focus:bg-red-50"
+                className="flex cursor-pointer items-center gap-2 rounded-none px-3 py-2 text-sm text-[#ef4444] outline-none hover:bg-white/[0.04] focus:bg-white/[0.04]"
                 onSelect={handleLogout}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
@@ -100,7 +105,7 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-slate-200 bg-white sm:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-white/[0.06] bg-[#0f0f0f]/80 backdrop-blur-sm sm:hidden">
         {items.map((item) => {
           const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
           return (
@@ -108,7 +113,7 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
               key={item.href}
               href={item.href}
               className={`flex flex-1 flex-col items-center py-2 text-[10px] font-medium ${
-                isActive ? 'text-teal-600' : 'text-slate-400'
+                isActive ? 'text-white/[0.9]' : 'text-white/[0.35]'
               }`}
             >
               <span className="text-base">{item.icon}</span>
