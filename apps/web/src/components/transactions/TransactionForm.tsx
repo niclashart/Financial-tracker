@@ -66,28 +66,28 @@ function CreateAccountForm({ onCreated }: { onCreated: (account: Account) => voi
   }
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-      <p className="mb-3 text-sm text-amber-800">
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+      <p className="mb-3 text-sm text-white/[0.6]">
         You need an account to add transactions. Create your first one:
       </p>
       <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
         <div className="min-w-[160px] flex-1">
-          <label className="block text-xs font-medium text-slate-600">Account Name</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Account Name</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
             placeholder="e.g. Checking, Cash"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           />
         </div>
         <div className="min-w-[140px]">
-          <label className="block text-xs font-medium text-slate-600">Type</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Type</label>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           >
             {ACCOUNT_TYPES.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
@@ -97,13 +97,13 @@ function CreateAccountForm({ onCreated }: { onCreated: (account: Account) => voi
         <button
           type="submit"
           disabled={loading}
-          className="rounded-md bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+          className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] px-4 py-1.5 text-sm disabled:opacity-50 active:scale-[0.98] transition-all"
         >
           {loading ? 'Creating...' : 'Create Account'}
         </button>
       </form>
       {error && (
-        <div className="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
+        <div className="mt-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2 text-xs text-[#ef4444] font-mono">{error}</div>
       )}
     </div>
   );
@@ -224,18 +224,18 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">
+    <form onSubmit={handleSubmit} className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
+      <h3 className="mb-4 text-sm font-semibold text-white/[0.9]">
         {locale === 'de' ? 'Transaktion hinzufügen' : 'Add Transaction'}
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-medium text-slate-600">Account</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Account</label>
           <select
             value={creating ? CREATE_SENTINEL : accountId}
             onChange={(e) => handleAccountChange(e.target.value)}
             required
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           >
             <option value="">Select account</option>
             {accounts.map((a) => (
@@ -244,7 +244,7 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
             <option value={CREATE_SENTINEL}>+ Create new account</option>
           </select>
           {creating && (
-            <form onSubmit={handleCreateAccount} className="mt-2 space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3">
+            <form onSubmit={handleCreateAccount} className="mt-2 space-y-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 backdrop-blur-xl">
               <input
                 type="text"
                 value={newName}
@@ -252,12 +252,12 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
                 required
                 placeholder="Account name"
                 autoFocus
-                className="block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
               />
               <select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value)}
-                className="block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
               >
                 {ACCOUNT_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
@@ -267,26 +267,26 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
                 <button
                   type="submit"
                   disabled={createLoading}
-                  className="rounded-md bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+                  className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] px-3 py-1.5 text-xs disabled:opacity-50 active:scale-[0.98] transition-all"
                 >
                   {createLoading ? 'Creating...' : 'Create'}
                 </button>
                 <button
                   type="button"
                   onClick={() => { setCreating(false); setNewName(''); setCreateError(null); }}
-                  className="rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                  className="bg-transparent border border-white/[0.08] text-white hover:border-white/[0.2] px-3 py-1.5 text-xs rounded-xl transition-all"
                 >
                   Cancel
                 </button>
               </div>
               {createError && (
-                <div className="rounded-md bg-red-50 p-1.5 text-xs text-red-700">{createError}</div>
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-1.5 text-xs text-[#ef4444] font-mono">{createError}</div>
               )}
             </form>
           )}
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Amount</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Amount</label>
           <input
             type="number"
             step="0.01"
@@ -294,16 +294,16 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
             onChange={(e) => setAmount(e.target.value)}
             required
             placeholder="0.00"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Category</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Category</label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             required
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           >
             <option value="">Select category</option>
             {CATEGORIES.map((c) => (
@@ -312,49 +312,49 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Vendor</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Vendor</label>
           <input
             type="text"
             value={vendor}
             onChange={(e) => setVendor(e.target.value)}
             placeholder="Store name"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Date</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Date</label>
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             required
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600">Description</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Description</label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Optional note"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
           />
         </div>
       </div>
 
       {error && (
-        <div className="mt-3 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
+        <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2 text-xs text-[#ef4444] font-mono">{error}</div>
       )}
       {success && (
-        <div className="mt-3 rounded-md bg-teal-50 p-2 text-xs text-teal-700">
+        <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2 text-xs text-[#4ADE80]">
           {locale === 'de' ? 'Transaktion gespeichert!' : 'Transaction saved!'}
         </div>
       )}
 
       <button
         type="submit"
-        className="mt-4 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
+        className="mt-4 bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] px-4 py-2 text-sm active:scale-[0.98] transition-all"
       >
         {locale === 'de' ? 'Transaktion hinzufügen' : 'Add Transaction'}
       </button>
