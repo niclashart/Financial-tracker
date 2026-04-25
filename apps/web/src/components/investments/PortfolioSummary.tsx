@@ -9,40 +9,51 @@ interface PortfolioSummaryProps {
   locale?: string;
 }
 
-function MetricCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
-  return (
-    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
-      <p className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{label}</p>
-      <p className={`mt-1 font-mono text-[28px] font-extrabold tracking-tight ${color ?? 'text-white'}`}>{value}</p>
-      {sub && <p className="mt-0.5 text-sm text-white/[0.6]">{sub}</p>}
-    </div>
-  );
-}
-
-export function PortfolioSummary({ totalValue, totalCost, dailyChange, dailyChangePercent, currency = 'USD', locale = 'en' }: PortfolioSummaryProps) {
+export function PortfolioSummary({
+  totalValue,
+  totalCost,
+  dailyChange,
+  dailyChangePercent,
+  currency = 'USD',
+  locale = 'en',
+}: PortfolioSummaryProps) {
   const totalPL = totalValue - totalCost;
   const plPercent = totalCost > 0 ? (totalPL / totalCost) * 100 : 0;
   const plColor = totalPL >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]';
   const dailyColor = dailyChange >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]';
+  const plSign = totalPL >= 0 ? '+' : '';
+  const dailySign = dailyChange >= 0 ? '+' : '';
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <MetricCard
-        label={locale === 'de' ? 'Portfoliowert' : 'Portfolio Value'}
-        value={formatCurrency(totalValue, currency, locale)}
-      />
-      <MetricCard
-        label={locale === 'de' ? 'Gesamtgewinn/-verlust' : 'Total Gain/Loss'}
-        value={`${totalPL >= 0 ? '+' : ''}${formatCurrency(totalPL, currency, locale)}`}
-        sub={totalCost > 0 ? `${plPercent >= 0 ? '+' : ''}${plPercent.toFixed(1)}%` : undefined}
-        color={plColor}
-      />
-      <MetricCard
-        label={locale === 'de' ? 'Tägliche Änderung' : 'Daily Change'}
-        value={`${dailyChange >= 0 ? '+' : ''}${formatCurrency(dailyChange, currency, locale)}`}
-        sub={`${dailyChangePercent >= 0 ? '+' : ''}${dailyChangePercent.toFixed(2)}%`}
-        color={dailyColor}
-      />
+    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+      <div>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-white/[0.35]">
+          {locale === 'de' ? 'Portfoliowert' : 'Portfolio Value'}
+        </span>{' '}
+        <span className="font-mono text-xl font-extrabold tracking-tight text-white">
+          {formatCurrency(totalValue, currency, locale)}
+        </span>
+      </div>
+      <div>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-white/[0.35]">
+          {locale === 'de' ? 'G/V' : 'P/L'}
+        </span>{' '}
+        <span className={`font-mono text-lg font-bold ${plColor}`}>
+          {plSign}{formatCurrency(totalPL, currency, locale)}
+          {totalCost > 0 && (
+            <span className="ml-1 text-xs">({plSign}{plPercent.toFixed(1)}%)</span>
+          )}
+        </span>
+      </div>
+      <div>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-white/[0.35]">
+          {locale === 'de' ? 'Täglich' : 'Today'}
+        </span>{' '}
+        <span className={`font-mono text-lg font-bold ${dailyColor}`}>
+          {dailySign}{formatCurrency(dailyChange, currency, locale)}
+          <span className="ml-1 text-xs">({dailySign}{dailyChangePercent.toFixed(2)}%)</span>
+        </span>
+      </div>
     </div>
   );
 }
