@@ -99,6 +99,21 @@ export default async function InvestmentsPage() {
           <AddHoldingForm accounts={accounts} locale={locale} />
         </div>
 
+        <div className="flex gap-4 border-b border-slate-200">
+          <a
+            href="/investments"
+            className="border-b-2 border-teal-600 px-1 pb-2 text-sm font-medium text-teal-600"
+          >
+            {locale === 'de' ? 'Portfolio' : 'Portfolio'}
+          </a>
+          <a
+            href="/investments/import"
+            className="border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-slate-500 hover:border-slate-300 hover:text-slate-700"
+          >
+            {locale === 'de' ? 'Import' : 'Import'}
+          </a>
+        </div>
+
         <PortfolioSummary
           totalValue={totalValue}
           totalCost={totalCost}
