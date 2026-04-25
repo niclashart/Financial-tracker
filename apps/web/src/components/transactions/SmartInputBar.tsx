@@ -1,0 +1,133 @@
+'use client';
+
+import { useState } from 'react';
+import type { SmartParseOutput } from '@financeos/ai';
+
+interface SmartInputBarProps {
+  onParsed: (data: SmartParseOutput) => void;
+}
+
+export function SmartInputBar({ onParsed }: SmartInputBarProps) {
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<SmartParseOutput | null>(null);
+
+  async function handleParse() {
+    if (!input.trim()) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/smart-parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: input.trim() }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to parse');
+      }
+
+      const data: SmartParseOutput = await res.json();
+      setPreview(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setPreview(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleConfirm() {
+    if (preview) {
+      onParsed(preview);
+      setInput('');
+      setPreview(null);
+      setError(null);
+    }
+  }
+
+  function handleDiscard() {
+    setPreview(null);
+    setError(null);
+  }
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="flex gap-2">
+        <span className="flex items-center text-lg">✨</span>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleParse()}
+          placeholder={'Try: "Spent $45 on groceries at Trader Joe\'s"'}
+          className="flex-1 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+          disabled={loading}
+        />
+        <button
+          onClick={handleParse}
+          disabled={loading || !input.trim()}
+          className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+        >
+          {loading ? (
+            <span className="flex items-center gap-1">
+              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Parsing...
+            </span>
+          ) : (
+            'Smart Parse'
+          )}
+        </button>
+      </div>
+
+      {error && (
+        <div className="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
+      )}
+
+      {preview && (
+        <div className="mt-3 rounded-md border border-teal-200 bg-teal-50 p-3">
+          <p className="mb-2 text-xs font-medium text-teal-800">Parsed transaction — confirm to add:</p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+            <div>
+              <span className="text-teal-600">Amount:</span>{' '}
+              <span className="font-medium text-slate-900">${preview.amount.toFixed(2)}</span>
+            </div>
+            <div>
+              <span className="text-teal-600">Category:</span>{' '}
+              <span className="font-medium text-slate-900">{preview.category}</span>
+            </div>
+            <div>
+              <span className="text-teal-600">Vendor:</span>{' '}
+              <span className="font-medium text-slate-900">{preview.vendor}</span>
+            </div>
+            <div>
+              <span className="text-teal-600">Date:</span>{' '}
+              <span className="font-medium text-slate-900">{preview.date}</span>
+            </div>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={handleConfirm}
+              className="rounded-md bg-teal-600 px-3 py-1 text-xs font-medium text-white hover:bg-teal-700"
+            >
+              Confirm
+            </button>
+            <button
+              onClick={handleDiscard}
+              className="rounded-md border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

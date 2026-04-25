@@ -1,0 +1,90 @@
+// Shared types for FinanceOS
+
+export type RiskProfile = 'conservative' | 'moderate' | 'aggressive';
+export type AccountType = 'bank' | 'investment' | 'insurance' | 'credit' | 'loan' | 'cash';
+export type InsuranceType = 'health' | 'auto' | 'home' | 'life' | 'umbrella' | 'disability' | 'travel';
+export type AssetType = 'stock' | 'bond' | 'etf' | 'crypto' | 'mutual_fund' | 'other';
+export type InsightType = 'spending' | 'risk' | 'insurance' | 'investment' | 'general';
+export type InsightSeverity = 'info' | 'warning' | 'critical';
+export type TransactionSource = 'manual' | 'ai_parse' | 'csv_import';
+export type RiskLevel = 'critical' | 'warning' | 'moderate' | 'healthy';
+
+export interface User {
+  id: string;
+  email: string;
+  display_name: string | null;
+  currency: string;
+  risk_profile: RiskProfile;
+  locale: string;
+  created_at: string;
+}
+
+export interface Account {
+  id: string;
+  user_id: string;
+  name: string;
+  type: AccountType;
+  balance: number;
+  currency: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Transaction {
+  id: string;
+  account_id: string;
+  amount: number;
+  category: string | null;
+  vendor: string | null;
+  description: string | null;
+  date: string;
+  is_recurring: boolean;
+  source: TransactionSource;
+  created_at: string;
+}
+
+export interface InsurancePolicy {
+  id: string;
+  user_id: string;
+  provider: string;
+  type: InsuranceType;
+  coverage_limit: number | null;
+  premium_monthly: number | null;
+  deductible: number | null;
+  raw_text_summary: Record<string, unknown> | null;
+  exclusions: string[] | null;
+  renewal_date: string | null;
+  created_at: string;
+}
+
+export interface InvestmentHolding {
+  id: string;
+  account_id: string;
+  ticker: string;
+  name: string | null;
+  shares: number;
+  avg_cost_basis: number | null;
+  current_price: number | null;
+  asset_type: AssetType;
+  last_updated: string;
+}
+
+export interface AiInsight {
+  id: string;
+  user_id: string;
+  insight_text: string;
+  type: InsightType;
+  severity: InsightSeverity;
+  data: Record<string, unknown> | null;
+  is_dismissed: boolean;
+  created_at: string;
+}
+
+export interface NetWorthSnapshot {
+  id: string;
+  user_id: string;
+  total_assets: number;
+  total_liabilities: number;
+  net_worth: number;
+  snapshot_date: string;
+}
