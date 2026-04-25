@@ -19,8 +19,9 @@ interface AddHoldingFormProps {
   accounts: Account[];
 }
 
-export function AddHoldingForm({ accounts }: AddHoldingFormProps) {
+export function AddHoldingForm({ accounts: initialAccounts }: AddHoldingFormProps) {
   const router = useRouter();
+  const [accounts, setAccounts] = useState(initialAccounts);
   const [open, setOpen] = useState(false);
   const [ticker, setTicker] = useState<TickerSearchResult | null>(null);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
@@ -32,11 +33,44 @@ export function AddHoldingForm({ accounts }: AddHoldingFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Inline account creation state
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [newAccountName, setNewAccountName] = useState('');
+  const [accountError, setAccountError] = useState<string | null>(null);
+
   useEffect(() => {
-    if (accounts.length > 0 && !accountId) {
-      setAccountId(accounts[0].id);
+    setAccounts(initialAccounts);
+    if (initialAccounts.length > 0 && !accountId) {
+      setAccountId(initialAccounts[0].id);
     }
-  }, [accounts, accountId]);
+  }, [initialAccounts, accountId]);
+
+  async function handleCreateAccount(e: React.FormEvent) {
+    e.preventDefault();
+    setAccountError(null);
+
+    try {
+      const res = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newAccountName, type: 'investment' }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to create account');
+      }
+
+      const account = await res.json();
+      setAccounts((prev) => [...prev, account]);
+      setAccountId(account.id);
+      setNewAccountName('');
+      setCreatingAccount(false);
+      router.refresh();
+    } catch (err) {
+      setAccountError(err instanceof Error ? err.message : 'Failed to create account');
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -78,11 +112,57 @@ export function AddHoldingForm({ accounts }: AddHoldingFormProps) {
     }
   }
 
-  if (accounts.length === 0) {
+  if (accounts.length === 0 && !creatingAccount) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        You need an investment account first. Create one in the Transactions page.
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <p className="mb-3 text-sm text-amber-800">
+          You need an investment account to add holdings.
+        </p>
+        <button
+          onClick={() => setCreatingAccount(true)}
+          className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
+        >
+          + Create Investment Account
+        </button>
       </div>
+    );
+  }
+
+  if (accounts.length === 0 && creatingAccount) {
+    return (
+      <form onSubmit={handleCreateAccount} className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <p className="mb-3 text-sm text-amber-800">Create your investment account:</p>
+        <div className="flex items-end gap-3">
+          <div className="flex-1">
+            <label className="block text-xs font-medium text-slate-600">Account Name</label>
+            <input
+              type="text"
+              value={newAccountName}
+              onChange={(e) => setNewAccountName(e.target.value)}
+              required
+              placeholder="e.g. Brokerage, IRA"
+              autoFocus
+              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-md bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700"
+          >
+            Create
+          </button>
+          <button
+            type="button"
+            onClick={() => { setCreatingAccount(false); setAccountError(null); }}
+            className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+          >
+            Cancel
+          </button>
+        </div>
+        {accountError && (
+          <div className="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700">{accountError}</div>
+        )}
+      </form>
     );
   }
 

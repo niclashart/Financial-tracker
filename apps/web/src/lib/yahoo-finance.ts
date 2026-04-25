@@ -60,35 +60,36 @@ export async function getQuote(ticker: string): Promise<StockQuote> {
   const cached = await getCached<StockQuote>(ticker, 'quote');
   if (cached) return cached;
 
-  const quote = await withRetry(() =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const q = (await withRetry(() =>
     yahooFinance.quote(ticker, {}, { validateResult: false }),
-  );
+  )) as any;
 
   const result: StockQuote = {
     ticker,
-    name: quote.shortName ?? quote.longName ?? ticker,
-    price: quote.regularMarketPrice ?? 0,
-    change: quote.regularMarketChange ?? 0,
-    changePercent: quote.regularMarketChangePercent ?? 0,
-    currency: quote.currency ?? 'USD',
-    marketCap: quote.marketCap ?? null,
-    volume: quote.regularMarketVolume ?? null,
-    avgVolume: quote.averageDailyVolume3Month ?? null,
-    dayHigh: quote.regularMarketDayHigh ?? null,
-    dayLow: quote.regularMarketDayLow ?? null,
-    fiftyTwoWeekHigh: quote.fiftyTwoWeekHigh ?? null,
-    fiftyTwoWeekLow: quote.fiftyTwoWeekLow ?? null,
-    peRatio: quote.trailingPE ?? null,
-    eps: quote.epsTrailingTwelveMonths ?? null,
-    dividendYield: quote.dividendYield ? quote.dividendYield * 100 : null,
-    dividendRate: quote.dividendRate ?? null,
-    exDividendDate: quote.exDividendDate
-      ? new Date(quote.exDividendDate).toISOString().split('T')[0]
+    name: q.shortName ?? q.longName ?? ticker,
+    price: q.regularMarketPrice ?? 0,
+    change: q.regularMarketChange ?? 0,
+    changePercent: q.regularMarketChangePercent ?? 0,
+    currency: q.currency ?? 'USD',
+    marketCap: q.marketCap ?? null,
+    volume: q.regularMarketVolume ?? null,
+    avgVolume: q.averageDailyVolume3Month ?? null,
+    dayHigh: q.regularMarketDayHigh ?? null,
+    dayLow: q.regularMarketDayLow ?? null,
+    fiftyTwoWeekHigh: q.fiftyTwoWeekHigh ?? null,
+    fiftyTwoWeekLow: q.fiftyTwoWeekLow ?? null,
+    peRatio: q.trailingPE ?? null,
+    eps: q.epsTrailingTwelveMonths ?? null,
+    dividendYield: q.dividendYield ? q.dividendYield * 100 : null,
+    dividendRate: q.dividendRate ?? null,
+    exDividendDate: q.exDividendDate
+      ? new Date(q.exDividendDate).toISOString().split('T')[0]
       : null,
-    payoutRatio: quote.payoutRatio ?? null,
-    beta: quote.beta ?? null,
-    open: quote.regularMarketOpen ?? null,
-    previousClose: quote.regularMarketPreviousClose ?? null,
+    payoutRatio: q.payoutRatio ?? null,
+    beta: q.beta ?? null,
+    open: q.regularMarketOpen ?? null,
+    previousClose: q.regularMarketPreviousClose ?? null,
   };
 
   await setCache(ticker, 'quote', result);
@@ -125,16 +126,19 @@ export async function getChart(
     MAX: 'max',
   };
 
-  const result = await withRetry(() =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const result = (await withRetry(() =>
     yahooFinance.chart(ticker, {
-      period: periodMap[range] as yahooFinance.ChartOptions['period'],
-      interval: intervalMap[range] as yahooFinance.ChartOptions['interval'],
+      period: periodMap[range] as any,
+      interval: intervalMap[range] as any,
     }),
-  );
+  )) as any;
 
   const data: StockChartData[] = (result.quotes ?? [])
-    .filter((q) => q.close !== null)
-    .map((q) => ({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .filter((q: any) => q.close !== null)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((q: any) => ({
       timestamp: q.date instanceof Date ? q.date.getTime() : new Date(q.date).getTime(),
       open: q.open ?? 0,
       high: q.high ?? 0,
@@ -151,28 +155,28 @@ export async function getProfile(ticker: string): Promise<CompanyProfile> {
   const cached = await getCached<CompanyProfile>(ticker, 'profile');
   if (cached) return cached;
 
-  const summary = await withRetry(() =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const s = (await withRetry(() =>
     yahooFinance.quoteSummary(ticker, {
       modules: ['assetProfile', 'price'],
     }),
-  );
+  )) as any;
 
-  const website = summary.assetProfile?.website ?? null;
+  const website: string | null = s.assetProfile?.website ?? null;
   const logo = website
     ? `https://logo.clearbit.com/${website.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`
     : null;
 
   const result: CompanyProfile = {
     ticker,
-    name:
-      summary.price?.shortName ?? summary.price?.longName ?? summary.assetProfile?.name ?? ticker,
-    description: summary.assetProfile?.longBusinessSummary ?? null,
-    sector: summary.assetProfile?.sector ?? null,
-    industry: summary.assetProfile?.industry ?? null,
-    employees: summary.assetProfile?.fullTimeEmployees ?? null,
+    name: s.price?.shortName ?? s.price?.longName ?? s.assetProfile?.name ?? ticker,
+    description: s.assetProfile?.longBusinessSummary ?? null,
+    sector: s.assetProfile?.sector ?? null,
+    industry: s.assetProfile?.industry ?? null,
+    employees: s.assetProfile?.fullTimeEmployees ?? null,
     website,
-    country: summary.assetProfile?.country ?? null,
-    currency: summary.price?.currency ?? 'USD',
+    country: s.assetProfile?.country ?? null,
+    currency: s.price?.currency ?? 'USD',
     logo,
   };
 
@@ -184,7 +188,8 @@ export async function getDividends(ticker: string): Promise<DividendData> {
   const cached = await getCached<DividendData>(ticker, 'dividends');
   if (cached) return cached;
 
-  const [summary, history] = await Promise.all([
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [s, hist] = await Promise.all([
     withRetry(() =>
       yahooFinance.quoteSummary(ticker, {
         modules: ['summaryDetail', 'defaultKeyStatistics'],
@@ -196,26 +201,28 @@ export async function getDividends(ticker: string): Promise<DividendData> {
         period2: new Date(),
       }),
     ),
-  ]);
+  ]) as [any, any];
 
-  const dividendHistory = history
-    .filter((h) => h.dividends && h.dividends > 0)
-    .map((h) => ({
+  const dividendHistory = (hist ?? [])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .filter((h: any) => h.dividends && h.dividends > 0)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((h: any) => ({
       date: h.date instanceof Date ? h.date.toISOString().split('T')[0] : String(h.date).split('T')[0],
-      amount: h.dividends!,
+      amount: h.dividends,
     }));
 
   const result: DividendData = {
-    currentYield: summary.summaryDetail?.dividendYield
-      ? summary.summaryDetail.dividendYield * 100
+    currentYield: s.summaryDetail?.dividendYield
+      ? s.summaryDetail.dividendYield * 100
       : null,
-    annualPayout: summary.summaryDetail?.dividendRate ?? null,
-    payoutRatio: summary.defaultKeyStatistics?.payoutRatio ?? null,
-    exDate: summary.summaryDetail?.exDividendDate
-      ? new Date(summary.summaryDetail.exDividendDate).toISOString().split('T')[0]
+    annualPayout: s.summaryDetail?.dividendRate ?? null,
+    payoutRatio: s.defaultKeyStatistics?.payoutRatio ?? null,
+    exDate: s.summaryDetail?.exDividendDate
+      ? new Date(s.summaryDetail.exDividendDate).toISOString().split('T')[0]
       : null,
-    payDate: summary.summaryDetail?.dividendDate
-      ? new Date(summary.summaryDetail.dividendDate).toISOString().split('T')[0]
+    payDate: s.summaryDetail?.dividendDate
+      ? new Date(s.summaryDetail.dividendDate).toISOString().split('T')[0]
       : null,
     history: dividendHistory,
   };
@@ -228,34 +235,30 @@ export async function getEvents(ticker: string): Promise<CalendarEvent[]> {
   const cached = await getCached<CalendarEvent[]>(ticker, 'events');
   if (cached) return cached;
 
-  const summary = await withRetry(() =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const s = (await withRetry(() =>
     yahooFinance.quoteSummary(ticker, {
       modules: ['calendarEvents', 'earningsTrend'],
     }),
-  );
+  )) as any;
 
   const events: CalendarEvent[] = [];
 
-  if (summary.calendarEvents?.earnings?.earningsDate) {
-    const dates = summary.calendarEvents.earnings.earningsDate;
-    const dateStr =
-      dates.raw instanceof Date
-        ? dates.raw.toISOString().split('T')[0]
-        : String(dates.raw ?? dates).split('T')[0];
+  if (s.calendarEvents?.earnings?.earningsDate) {
+    const raw = s.calendarEvents.earnings.earningsDate;
+    const dateStr = raw instanceof Date
+      ? raw.toISOString().split('T')[0]
+      : String(raw ?? '').split('T')[0];
     events.push({ type: 'earnings', date: dateStr, description: 'Earnings Report' });
   }
 
-  if (summary.calendarEvents?.exDividendDate) {
-    const dateStr = new Date(summary.calendarEvents.exDividendDate)
-      .toISOString()
-      .split('T')[0];
+  if (s.calendarEvents?.exDividendDate) {
+    const dateStr = new Date(s.calendarEvents.exDividendDate).toISOString().split('T')[0];
     events.push({ type: 'ex_dividend', date: dateStr, description: 'Ex-Dividend Date' });
   }
 
-  if (summary.calendarEvents?.dividendDate) {
-    const dateStr = new Date(summary.calendarEvents.dividendDate)
-      .toISOString()
-      .split('T')[0];
+  if (s.calendarEvents?.dividendDate) {
+    const dateStr = new Date(s.calendarEvents.dividendDate).toISOString().split('T')[0];
     events.push({ type: 'dividend_payment', date: dateStr, description: 'Dividend Payment Date' });
   }
 
@@ -265,19 +268,19 @@ export async function getEvents(ticker: string): Promise<CalendarEvent[]> {
 
 export async function searchTickers(query: string): Promise<TickerSearchResult[]> {
   if (!query || query.length < 1) return [];
-  const result = await yahooFinance.search(query);
-  return (result.quotes ?? []).slice(0, 10).map((q) => ({
-    symbol: q.symbol,
-    name: q.shortname ?? q.longname ?? q.symbol,
-    exchange: q.exchange ?? '',
-    type: q.quoteType ?? '',
-  }));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const result = (await yahooFinance.search(query)) as any;
+  return (result.quotes ?? []).slice(0, 10)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((q: any) => ({
+      symbol: q.symbol,
+      name: q.shortname ?? q.longname ?? q.symbol,
+      exchange: q.exchange ?? '',
+      type: q.quoteType ?? '',
+    }));
 }
 
-export async function refreshHoldingsPrices(
-  ticker: string,
-  userId: string,
-): Promise<void> {
+export async function refreshHoldingsPrices(ticker: string): Promise<void> {
   try {
     const quote = await getQuote(ticker);
     const supabase = await createClient();
