@@ -45,7 +45,7 @@ export default async function TransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-slate-900">
+      <h1 className="text-xl font-bold text-white/[0.9]">
         {locale === 'de' ? 'Transaktionen' : 'Transactions'}
       </h1>
 
