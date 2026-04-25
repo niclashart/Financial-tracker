@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { SettingsForm } from '@/components/settings/SettingsForm';
+import { BrokerSettings } from '@/components/investments/BrokerSettings';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,13 @@ export default async function SettingsPage() {
     .select('display_name, currency, risk_profile, locale')
     .eq('id', user.id)
     .single();
+
+  const { data: accounts } = await supabase
+    .from('accounts')
+    .select('id, name')
+    .eq('user_id', user.id)
+    .in('type', ['investment', 'broker'])
+    .eq('is_active', true);
 
   const locale = profile?.locale ?? 'en';
 
@@ -68,6 +76,16 @@ export default async function SettingsPage() {
             </div>
           </dl>
         </div>
+      </div>
+
+      <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
+        <h2 className="mb-1 text-sm font-semibold text-white/[0.9]">
+          {locale === 'de' ? 'Trading 212' : 'Trading 212'}
+        </h2>
+        <p className="mb-5 text-xs text-white/[0.35]">
+          {locale === 'de' ? 'Verwalten Sie Ihre Trading 212 API-Einstellungen.' : 'Manage your Trading 212 API settings.'}
+        </p>
+        <BrokerSettings accounts={accounts ?? []} locale={locale} />
       </div>
     </div>
   );
