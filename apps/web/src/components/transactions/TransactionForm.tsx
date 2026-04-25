@@ -20,7 +20,93 @@ const CATEGORIES = [
   'Subscriptions', 'Travel', 'Income', 'Other',
 ];
 
-export function TransactionForm({ accounts, initialData }: TransactionFormProps) {
+const ACCOUNT_TYPES = [
+  { value: 'bank', label: 'Bank Account' },
+  { value: 'cash', label: 'Cash' },
+  { value: 'credit', label: 'Credit Card' },
+  { value: 'investment', label: 'Investment' },
+  { value: 'loan', label: 'Loan' },
+  { value: 'insurance', label: 'Insurance' },
+];
+
+function CreateAccountForm({ onCreated }: { onCreated: (account: Account) => void }) {
+  const [name, setName] = useState('');
+  const [type, setType] = useState('bank');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, type }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to create account');
+      }
+
+      const account = await res.json();
+      onCreated(account);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create account');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <p className="mb-3 text-sm text-amber-800">
+        You need an account to add transactions. Create your first one:
+      </p>
+      <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[160px] flex-1">
+          <label className="block text-xs font-medium text-slate-600">Account Name</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            placeholder="e.g. Checking, Cash"
+            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+          />
+        </div>
+        <div className="min-w-[140px]">
+          <label className="block text-xs font-medium text-slate-600">Type</label>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+          >
+            {ACCOUNT_TYPES.map((t) => (
+              <option key={t.value} value={t.value}>{t.label}</option>
+            ))}
+          </select>
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded-md bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+        >
+          {loading ? 'Creating...' : 'Create Account'}
+        </button>
+      </form>
+      {error && (
+        <div className="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
+      )}
+    </div>
+  );
+}
+
+export function TransactionForm({ accounts: initialAccounts, initialData }: TransactionFormProps) {
+  const [accounts, setAccounts] = useState(initialAccounts);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [amount, setAmount] = useState(initialData?.amount?.toString() ?? '');
   const [category, setCategory] = useState(initialData?.category ?? '');
@@ -50,8 +136,14 @@ export function TransactionForm({ accounts, initialData }: TransactionFormProps)
       });
 
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || 'Failed to save');
+        let message = 'Failed to save';
+        try {
+          const err = await res.json();
+          message = err.error || message;
+        } catch {
+          message = `Server error (${res.status})`;
+        }
+        throw new Error(message);
       }
 
       setAmount('');
@@ -63,6 +155,17 @@ export function TransactionForm({ accounts, initialData }: TransactionFormProps)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save transaction');
     }
+  }
+
+  if (accounts.length === 0) {
+    return (
+      <CreateAccountForm
+        onCreated={(account) => {
+          setAccounts([account]);
+          setAccountId(account.id);
+        }}
+      />
+    );
   }
 
   return (

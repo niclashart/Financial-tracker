@@ -56,8 +56,14 @@ export function SmartInputBar() {
       });
 
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || 'Failed to save');
+        let message = 'Failed to save';
+        try {
+          const err = await res.json();
+          message = err.error || message;
+        } catch {
+          message = `Server error (${res.status})`;
+        }
+        throw new Error(message);
       }
 
       setInput('');

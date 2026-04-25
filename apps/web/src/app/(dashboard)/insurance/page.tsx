@@ -2,44 +2,69 @@ import { createClient } from '@/lib/supabase/server';
 import { PolicyList } from '@/components/insurance/PolicyList';
 import { PolicyAnalyzer } from '@/components/insurance/PolicyAnalyzer';
 import { RiskScoreCard } from '@/components/insurance/RiskScoreCard';
-import { calculateRiskScore, getLiquidAssets, getTotalAssets, getTotalLiabilities, getTotalCoverage } from '@financeos/core';
+import { calculateRiskScore, type RiskScoreResult } from '@financeos/core';
+
+export const dynamic = 'force-dynamic';
 
 export default async function InsurancePage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  let riskResult: RiskScoreResult = {
+    score: 0,
+    level: 'critical',
+    runwayMonths: 0,
+    coverageGap: 0,
+    isCoverageAdequate: false,
+    breakdown: { runway: 0, coverage: 0, diversification: 0, debtRatio: 0 },
+  };
+  let policies: any[] = [];
 
-  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-  const [accountsRes, policiesRes, holdingsRes] = await Promise.all([
-    supabase.from('accounts').select('*').eq('user_id', user.id),
-    supabase.from('insurance_policies').select('*').eq('user_id', user.id),
-    supabase.from('investment_holdings').select('*, accounts!inner(user_id)').eq('accounts.user_id', user.id),
-  ]);
+    if (!user) return null;
 
-  const accounts = accountsRes.data ?? [];
-  const policies = policiesRes.data ?? [];
-  const holdings = holdingsRes.data ?? [];
+    const { data: accountData } = await supabase.from('accounts').select('*').eq('user_id', user.id);
+    const { data: policyData } = await supabase.from('insurance_policies').select('*').eq('user_id', user.id);
 
-  // Calculate monthly expenses (last 3 months)
-  const threeMonthsAgo = new Date();
-  threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+    const accounts = accountData ?? [];
+    policies = policyData ?? [];
 
-  const { data: recentTxns } = await supabase
-    .from('transactions')
-    .select('amount, date, accounts!inner(user_id)')
-    .eq('accounts.user_id', user.id)
-    .lt('amount', 0)
-    .gte('date', threeMonthsAgo.toISOString().split('T')[0]);
+    // Get investment holdings
+    const invAccountIds = accounts.filter((a: any) => a.type === 'investment').map((a: any) => a.id);
+    let holdings: any[] = [];
+    if (invAccountIds.length > 0) {
+      const { data: holdingsData } = await supabase
+        .from('investment_holdings')
+        .select('*')
+        .in('account_id', invAccountIds);
+      holdings = holdingsData ?? [];
+    }
 
-  const totalExpenses = (recentTxns ?? []).reduce((s, t) => s + Math.abs(t.amount), 0);
-  const monthlyExpenses = totalExpenses / 3;
+    // Calculate monthly expenses (last 3 months)
+    let monthlyExpenses = 0;
+    const accountIds = accounts.map((a: any) => a.id);
+    if (accountIds.length > 0) {
+      const threeMonthsAgo = new Date();
+      threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+      const { data: recentTxns } = await supabase
+        .from('transactions')
+        .select('amount')
+        .in('account_id', accountIds)
+        .lt('amount', 0)
+        .gte('date', threeMonthsAgo.toISOString().split('T')[0]);
+      const totalExpenses = (recentTxns ?? []).reduce((s: number, t: any) => s + Math.abs(t.amount), 0);
+      monthlyExpenses = totalExpenses / 3;
+    }
 
-  const riskResult = calculateRiskScore({
-    accounts,
-    insurancePolicies: policies,
-    investmentHoldings: holdings,
-    monthlyExpenses,
-  });
+    riskResult = calculateRiskScore({
+      accounts,
+      insurancePolicies: policies,
+      investmentHoldings: holdings,
+      monthlyExpenses,
+    });
+  } catch (e) {
+    console.error('Insurance page error:', e);
+  }
 
   return (
     <div className="space-y-6">

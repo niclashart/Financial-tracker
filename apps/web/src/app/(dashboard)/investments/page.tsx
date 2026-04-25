@@ -2,25 +2,43 @@ import { createClient } from '@/lib/supabase/server';
 import { HoldingsTable } from '@/components/investments/HoldingsTable';
 import { SentimentCard } from '@/components/investments/SentimentCard';
 
+export const dynamic = 'force-dynamic';
+
 export default async function InvestmentsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  let holdings: any[] = [];
 
-  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-  const [accountsRes, holdingsRes] = await Promise.all([
-    supabase.from('accounts').select('id').eq('user_id', user.id).eq('type', 'investment').eq('is_active', true),
-    supabase.from('investment_holdings').select('*, accounts!inner(user_id)').eq('accounts.user_id', user.id),
-  ]);
+    if (!user) return null;
 
-  const investmentAccounts = accountsRes.data ?? [];
-  const holdings = holdingsRes.data ?? [];
+    // Get investment account IDs
+    const { data: invAccounts } = await supabase
+      .from('accounts')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('type', 'investment')
+      .eq('is_active', true);
 
-  const totalValue = holdings.reduce((sum, h) => {
-    return sum + h.shares * (h.current_price ?? h.avg_cost_basis ?? 0);
+    const invAccountIds = (invAccounts ?? []).map((a: any) => a.id);
+
+    if (invAccountIds.length > 0) {
+      const { data: holdingsData } = await supabase
+        .from('investment_holdings')
+        .select('*')
+        .in('account_id', invAccountIds);
+      holdings = holdingsData ?? [];
+    }
+  } catch (e) {
+    console.error('Investments page error:', e);
+  }
+
+  const totalValue = holdings.reduce((sum: number, h: any) => {
+    return sum + Number(h.shares) * (Number(h.current_price) || Number(h.avg_cost_basis) || 0);
   }, 0);
 
-  const holdingsForSentiment = holdings.map((h) => ({
+  const holdingsForSentiment = holdings.map((h: any) => ({
     ticker: h.ticker,
     name: h.name ?? undefined,
     shares: Number(h.shares),

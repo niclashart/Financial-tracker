@@ -3,19 +3,39 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 
+export const dynamic = 'force-dynamic';
+
 export default async function TransactionsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  let accounts: any[] = [];
+  let transactions: any[] = [];
 
-  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-  const [accountsRes, transactionsRes] = await Promise.all([
-    supabase.from('accounts').select('*').eq('user_id', user.id).eq('is_active', true),
-    supabase.from('transactions').select('*, accounts!inner(user_id)').eq('accounts.user_id', user.id).order('date', { ascending: false }).limit(50),
-  ]);
+    if (!user) return null;
 
-  const accounts = accountsRes.data ?? [];
-  const transactions = transactionsRes.data ?? [];
+    const { data: accountData } = await supabase
+      .from('accounts')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('is_active', true);
+
+    accounts = accountData ?? [];
+
+    if (accounts.length > 0) {
+      const accountIds = accounts.map((a: any) => a.id);
+      const { data: txData } = await supabase
+        .from('transactions')
+        .select('*')
+        .in('account_id', accountIds)
+        .order('date', { ascending: false })
+        .limit(50);
+      transactions = txData ?? [];
+    }
+  } catch (e) {
+    console.error('Transactions page error:', e);
+  }
 
   return (
     <div className="space-y-6">
