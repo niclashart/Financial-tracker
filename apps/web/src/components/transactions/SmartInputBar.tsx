@@ -119,27 +119,31 @@ export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: 
       )}
 
       {success && (
-        <div className="mt-2 rounded-md bg-teal-50 p-2 text-xs text-teal-700">Transaction saved successfully!</div>
+        <div className="mt-2 rounded-md bg-teal-50 p-2 text-xs text-teal-700">
+          {locale === 'de' ? 'Transaktion erfolgreich gespeichert!' : 'Transaction saved successfully!'}
+        </div>
       )}
 
       {preview && (
         <div className="mt-3 rounded-md border border-teal-200 bg-teal-50 p-3">
-          <p className="mb-2 text-xs font-medium text-teal-800">Parsed transaction — confirm to add:</p>
+          <p className="mb-2 text-xs font-medium text-teal-800">
+            {locale === 'de' ? 'Geparste Transaktion — bestätigen zum Hinzufügen:' : 'Parsed transaction — confirm to add:'}
+          </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
             <div>
-              <span className="text-teal-600">Amount:</span>{' '}
-              <span className="font-medium text-slate-900">${preview.amount.toFixed(2)}</span>
+              <span className="text-teal-600">{locale === 'de' ? 'Betrag:' : 'Amount:'}</span>{' '}
+              <span className="font-medium text-slate-900">{formatCurrency(preview.amount, currency, locale)}</span>
             </div>
             <div>
-              <span className="text-teal-600">Category:</span>{' '}
+              <span className="text-teal-600">{locale === 'de' ? 'Kategorie:' : 'Category:'}</span>{' '}
               <span className="font-medium text-slate-900">{preview.category}</span>
             </div>
             <div>
-              <span className="text-teal-600">Vendor:</span>{' '}
+              <span className="text-teal-600">{locale === 'de' ? 'Händler:' : 'Vendor:'}</span>{' '}
               <span className="font-medium text-slate-900">{preview.vendor}</span>
             </div>
             <div>
-              <span className="text-teal-600">Date:</span>{' '}
+              <span className="text-teal-600">{locale === 'de' ? 'Datum:' : 'Date:'}</span>{' '}
               <span className="font-medium text-slate-900">{preview.date}</span>
             </div>
           </div>
@@ -148,13 +152,13 @@ export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: 
               onClick={handleConfirm}
               className="rounded-md bg-teal-600 px-3 py-1 text-xs font-medium text-white hover:bg-teal-700"
             >
-              Confirm
+              {locale === 'de' ? 'Bestätigen' : 'Confirm'}
             </button>
             <button
               onClick={handleDiscard}
               className="rounded-md border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
-              Discard
+              {locale === 'de' ? 'Verwerfen' : 'Discard'}
             </button>
           </div>
         </div>

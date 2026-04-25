@@ -67,7 +67,80 @@ export interface InvestmentHolding {
   current_price: number | null;
   asset_type: AssetType;
   last_updated: string;
+  purchase_date: string | null;
+  notes: string | null;
 }
+
+export interface StockQuote {
+  ticker: string;
+  name: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  currency: string;
+  marketCap: number | null;
+  volume: number | null;
+  avgVolume: number | null;
+  dayHigh: number | null;
+  dayLow: number | null;
+  fiftyTwoWeekHigh: number | null;
+  fiftyTwoWeekLow: number | null;
+  peRatio: number | null;
+  eps: number | null;
+  dividendYield: number | null;
+  dividendRate: number | null;
+  exDividendDate: string | null;
+  payoutRatio: number | null;
+  beta: number | null;
+  open: number | null;
+  previousClose: number | null;
+}
+
+export interface StockChartData {
+  timestamp: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface CompanyProfile {
+  ticker: string;
+  name: string;
+  description: string | null;
+  sector: string | null;
+  industry: string | null;
+  employees: number | null;
+  website: string | null;
+  country: string | null;
+  currency: string;
+  logo: string | null;
+}
+
+export interface TickerSearchResult {
+  symbol: string;
+  name: string;
+  exchange: string;
+  type: string;
+}
+
+export interface DividendData {
+  currentYield: number | null;
+  annualPayout: number | null;
+  payoutRatio: number | null;
+  exDate: string | null;
+  payDate: string | null;
+  history: { date: string; amount: number }[];
+}
+
+export interface CalendarEvent {
+  type: 'earnings' | 'ex_dividend' | 'dividend_payment';
+  date: string;
+  description: string;
+}
+
+export type ChartRange = '1D' | '5D' | '1M' | '3M' | '6M' | '1Y' | '5Y' | 'MAX';
 
 export interface AiInsight {
   id: string;

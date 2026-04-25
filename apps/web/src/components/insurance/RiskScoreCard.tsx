@@ -1,4 +1,5 @@
 import type { RiskLevel } from '@financeos/core';
+import { formatCurrency } from '@/lib/format';
 
 interface RiskScoreCardProps {
   score: number;
@@ -11,6 +12,8 @@ interface RiskScoreCardProps {
     diversification: number;
     debtRatio: number;
   };
+  currency?: string;
+  locale?: string;
 }
 
 const levelColors: Record<RiskLevel, { bg: string; text: string; ring: string }> = {
@@ -20,12 +23,14 @@ const levelColors: Record<RiskLevel, { bg: string; text: string; ring: string }>
   critical: { bg: 'bg-red-500', text: 'text-red-700', ring: 'ring-red-500' },
 };
 
-export function RiskScoreCard({ score, level, runwayMonths, coverageGap, breakdown }: RiskScoreCardProps) {
+export function RiskScoreCard({ score, level, runwayMonths, coverageGap, breakdown, currency = 'USD', locale = 'en' }: RiskScoreCardProps) {
   const colors = levelColors[level];
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">Financial Risk Score</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-900">
+        {locale === 'de' ? 'Finanzielles Risikoprofil' : 'Financial Risk Score'}
+      </h3>
 
       <div className="flex items-center gap-4">
         <div className="relative flex h-20 w-20 items-center justify-center">
@@ -47,20 +52,20 @@ export function RiskScoreCard({ score, level, runwayMonths, coverageGap, breakdo
             {level}
           </span>
           <p className="mt-1 text-xs text-slate-500">
-            Runway: {runwayMonths === Infinity ? '∞' : `${runwayMonths.toFixed(1)} months`}
+            {locale === 'de' ? 'Laufzeit' : 'Runway'}: {runwayMonths === Infinity ? '∞' : `${runwayMonths.toFixed(1)} ${locale === 'de' ? 'Monate' : 'months'}`}
           </p>
           <p className="mt-0.5 text-xs text-slate-500">
-            Coverage gap: {coverageGap > 0 ? `-$${coverageGap.toLocaleString()}` : 'Adequate'}
+            {locale === 'de' ? 'Deckungslücke' : 'Coverage gap'}: {coverageGap > 0 ? `-${formatCurrency(coverageGap, currency, locale)}` : (locale === 'de' ? 'Ausreichend' : 'Adequate')}
           </p>
         </div>
       </div>
 
       <div className="mt-4 space-y-2">
         {[
-          { label: 'Runway', value: breakdown.runway, max: 40 },
-          { label: 'Coverage', value: breakdown.coverage, max: 30 },
-          { label: 'Diversification', value: breakdown.diversification, max: 20 },
-          { label: 'Debt Ratio', value: breakdown.debtRatio, max: 10 },
+          { label: locale === 'de' ? 'Laufzeit' : 'Runway', value: breakdown.runway, max: 40 },
+          { label: locale === 'de' ? 'Deckung' : 'Coverage', value: breakdown.coverage, max: 30 },
+          { label: locale === 'de' ? 'Diversifikation' : 'Diversification', value: breakdown.diversification, max: 20 },
+          { label: locale === 'de' ? 'Schuldenquote' : 'Debt Ratio', value: breakdown.debtRatio, max: 10 },
         ].map((item) => (
           <div key={item.label}>
             <div className="flex items-center justify-between text-xs">

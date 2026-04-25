@@ -8,12 +8,18 @@ export const dynamic = 'force-dynamic';
 export default async function TransactionsPage() {
   let accounts: any[] = [];
   let transactions: any[] = [];
+  let currency = 'USD';
+  let locale = 'en';
 
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) return null;
+
+    const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
+    currency = profileRes.data?.currency ?? 'USD';
+    locale = profileRes.data?.locale ?? 'en';
 
     const { data: accountData } = await supabase
       .from('accounts')
@@ -39,13 +45,15 @@ export default async function TransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-slate-900">Transactions</h1>
+      <h1 className="text-xl font-bold text-slate-900">
+        {locale === 'de' ? 'Transaktionen' : 'Transactions'}
+      </h1>
 
-      <SmartInputBar />
+      <SmartInputBar currency={currency} locale={locale} />
 
-      <TransactionForm accounts={accounts} />
+      <TransactionForm accounts={accounts} locale={locale} />
 
-      <TransactionList transactions={transactions} />
+      <TransactionList transactions={transactions} currency={currency} locale={locale} />
     </div>
   );
 }

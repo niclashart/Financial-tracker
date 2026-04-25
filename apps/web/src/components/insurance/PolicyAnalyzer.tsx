@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import type { PolicyAnalyzerOutput } from '@financeos/ai';
+import { formatCurrency } from '@/lib/format';
 
-export function PolicyAnalyzer() {
+export function PolicyAnalyzer({ locale = 'en' }: { locale?: string }) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,15 +57,19 @@ export function PolicyAnalyzer() {
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">AI Policy Interpreter</h3>
+      <h3 className="mb-3 text-sm font-semibold text-slate-900">
+        {locale === 'de' ? 'KI-Polizzen-Interpreter' : 'AI Policy Interpreter'}
+      </h3>
       <p className="mb-3 text-xs text-slate-500">
-        Paste your insurance policy text and the AI will extract key details.
+        {locale === 'de'
+          ? 'Füge deinen Versicherungspolizzen-Text ein und die KI extrahiert die wichtigsten Details.'
+          : 'Paste your insurance policy text and the AI will extract key details.'}
       </p>
 
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Paste your insurance policy text here..."
+        placeholder={locale === 'de' ? 'Füge deinen Versicherungspolizzen-Text hier ein...' : 'Paste your insurance policy text here...'}
         rows={6}
         className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
       />
@@ -74,7 +79,7 @@ export function PolicyAnalyzer() {
         disabled={loading || !text.trim()}
         className="mt-3 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
       >
-        {loading ? 'Analyzing...' : 'Analyze Policy'}
+        {loading ? (locale === 'de' ? 'Analysiere...' : 'Analyzing...') : (locale === 'de' ? 'Polizze analysieren' : 'Analyze Policy')}
       </button>
 
       {error && (
@@ -83,30 +88,32 @@ export function PolicyAnalyzer() {
 
       {result && (
         <div className="mt-4 rounded-md border border-teal-200 bg-teal-50 p-4">
-          <p className="mb-3 text-xs font-medium text-teal-800">Extracted Policy Details:</p>
+          <p className="mb-3 text-xs font-medium text-teal-800">
+            {locale === 'de' ? 'Extrahierte Polizzen-Details:' : 'Extracted Policy Details:'}
+          </p>
           <div className="space-y-2 text-xs">
-            <div><span className="text-teal-600">Provider:</span> <span className="font-medium text-slate-900">{result.provider}</span></div>
-            <div><span className="text-teal-600">Type:</span> <span className="font-medium text-slate-900 capitalize">{result.type}</span></div>
-            <div><span className="text-teal-600">Coverage Limit:</span> <span className="font-medium text-slate-900">${result.coverage_limit?.toLocaleString() ?? 'N/A'}</span></div>
-            <div><span className="text-teal-600">Monthly Premium:</span> <span className="font-medium text-slate-900">${result.premium_monthly?.toFixed(2) ?? 'N/A'}</span></div>
-            <div><span className="text-teal-600">Deductible:</span> <span className="font-medium text-slate-900">${result.deductible?.toLocaleString() ?? 'N/A'}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Anbieter' : 'Provider'}:</span> <span className="font-medium text-slate-900">{result.provider}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Typ' : 'Type'}:</span> <span className="font-medium text-slate-900 capitalize">{result.type}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Deckungssumme' : 'Coverage Limit'}:</span> <span className="font-medium text-slate-900">{result.coverage_limit != null ? formatCurrency(result.coverage_limit) : 'N/A'}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Monatliche Prämie' : 'Monthly Premium'}:</span> <span className="font-medium text-slate-900">{result.premium_monthly != null ? formatCurrency(result.premium_monthly) : 'N/A'}</span></div>
+            <div><span className="text-teal-600">{locale === 'de' ? 'Selbstbehalt' : 'Deductible'}:</span> <span className="font-medium text-slate-900">{result.deductible != null ? formatCurrency(result.deductible) : 'N/A'}</span></div>
             {result.exclusions.length > 0 && (
               <div>
-                <span className="text-teal-600">Exclusions:</span>
+                <span className="text-teal-600">{locale === 'de' ? 'Ausschlüsse' : 'Exclusions'}:</span>
                 <ul className="mt-1 ml-4 list-disc text-slate-600">
                   {result.exclusions.map((ex, i) => <li key={i}>{ex}</li>)}
                 </ul>
               </div>
             )}
             {result.summary && (
-              <div><span className="text-teal-600">Summary:</span> <span className="text-slate-600">{result.summary}</span></div>
+              <div><span className="text-teal-600">{locale === 'de' ? 'Zusammenfassung' : 'Summary'}:</span> <span className="text-slate-600">{result.summary}</span></div>
             )}
           </div>
           <button
             onClick={handleSave}
             className="mt-4 rounded-md bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700"
           >
-            Save to Database
+            {locale === 'de' ? 'In Datenbank speichern' : 'Save to Database'}
           </button>
         </div>
       )}

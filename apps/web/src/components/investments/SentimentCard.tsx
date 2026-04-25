@@ -5,9 +5,10 @@ import type { MarketSentimentOutput } from '@financeos/ai';
 
 interface SentimentCardProps {
   holdings: { ticker: string; name?: string; shares: number; asset_type: string }[];
+  locale?: string;
 }
 
-export function SentimentCard({ holdings }: SentimentCardProps) {
+export function SentimentCard({ holdings, locale = 'en' }: SentimentCardProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MarketSentimentOutput | null>(null);
@@ -45,14 +46,18 @@ export function SentimentCard({ holdings }: SentimentCardProps) {
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">Market Sentiment vs. Portfolio</h3>
+      <h3 className="mb-3 text-sm font-semibold text-slate-900">
+        {locale === 'de' ? 'Marktstimmung vs. Portfolio' : 'Market Sentiment vs. Portfolio'}
+      </h3>
 
       <button
         onClick={handleAnalyze}
         disabled={loading || holdings.length === 0}
         className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
       >
-        {loading ? 'Analyzing...' : 'Run Stress Analysis'}
+        {loading
+          ? (locale === 'de' ? 'Analysiere...' : 'Analyzing...')
+          : (locale === 'de' ? 'Stresstest starten' : 'Run Stress Analysis')}
       </button>
 
       {error && (

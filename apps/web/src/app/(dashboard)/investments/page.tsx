@@ -1,17 +1,24 @@
 import { createClient } from '@/lib/supabase/server';
 import { HoldingsTable } from '@/components/investments/HoldingsTable';
 import { SentimentCard } from '@/components/investments/SentimentCard';
+import { formatCurrency } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function InvestmentsPage() {
   let holdings: any[] = [];
+  let currency = 'USD';
+  let locale = 'en';
 
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) return null;
+
+    const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
+    currency = profileRes.data?.currency ?? 'USD';
+    locale = profileRes.data?.locale ?? 'en';
 
     // Get investment account IDs
     const { data: invAccounts } = await supabase
@@ -48,15 +55,18 @@ export default async function InvestmentsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-900">Investments</h1>
+        <h1 className="text-xl font-bold text-slate-900">
+          {locale === 'de' ? 'Investments' : 'Investments'}
+        </h1>
         <div className="text-sm text-slate-500">
-          Portfolio Value: <span className="font-semibold text-slate-900">${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+          {locale === 'de' ? 'Portfoliowert' : 'Portfolio Value'}:{' '}
+          <span className="font-semibold text-slate-900">{formatCurrency(totalValue, currency, locale)}</span>
         </div>
       </div>
 
-      <HoldingsTable holdings={holdings} />
+      <HoldingsTable holdings={holdings} currency={currency} locale={locale} />
 
-      <SentimentCard holdings={holdingsForSentiment} />
+      <SentimentCard holdings={holdingsForSentiment} locale={locale} />
     </div>
   );
 }
