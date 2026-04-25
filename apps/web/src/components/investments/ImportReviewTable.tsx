@@ -70,32 +70,32 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
     <div className="space-y-4">
       {/* Summary bar */}
       <div className="flex items-center gap-4 text-sm">
-        <span className="rounded-full bg-green-100 px-3 py-1 text-green-800">
+        <span className="rounded-full bg-[#4ADE80]/10 px-3 py-1 text-[#4ADE80]">
           {included.length} {locale === 'de' ? 'Neu' : 'New'}
         </span>
         {duplicates.length > 0 && (
-          <span className="rounded-full bg-yellow-100 px-3 py-1 text-yellow-800">
+          <span className="rounded-full bg-yellow-500/10 px-3 py-1 text-yellow-400">
             {duplicates.length} {locale === 'de' ? 'Duplikate' : 'Duplicates'}
           </span>
         )}
         {errors.length > 0 && (
-          <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">
+          <span className="rounded-full bg-[#ef4444]/10 px-3 py-1 text-[#ef4444]">
             {errors.length} {locale === 'de' ? 'Fehler' : 'Errors'}
           </span>
         )}
-        <span className="text-slate-500">({typeLabels[preview.type] ?? preview.type})</span>
+        <span className="text-white/[0.35]">({typeLabels[preview.type] ?? preview.type})</span>
       </div>
 
       {/* Account selector */}
       <div className="flex items-end gap-3">
         <div className="flex-1">
-          <label className="block text-xs font-medium text-slate-600">
+          <label className="block text-xs font-medium text-white/[0.6]">
             {locale === 'de' ? 'Konto' : 'Account'}
           </label>
           <select
             value={selectedAccountId}
             onChange={(e) => setSelectedAccountId(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+            className="mt-1 block w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm text-white/[0.9] backdrop-blur-xl focus:border-white/[0.14] focus:outline-none"
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>
@@ -106,7 +106,7 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
           <button
             type="button"
             onClick={() => setCreatingAccount(true)}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
+            className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-sm text-white/[0.6] hover:border-white/[0.14] hover:text-white/[0.9]"
           >
             + {locale === 'de' ? 'Neues Konto' : 'New Account'}
           </button>
@@ -117,13 +117,13 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
               value={newAccountName}
               onChange={(e) => setNewAccountName(e.target.value)}
               placeholder={locale === 'de' ? 'Kontoname' : 'Account name'}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm text-white/[0.9] backdrop-blur-xl focus:border-white/[0.14] focus:outline-none"
               autoFocus
             />
-            <button onClick={handleCreateAccount} className="rounded-md bg-teal-600 px-3 py-1.5 text-sm text-white hover:bg-teal-700">
+            <button onClick={handleCreateAccount} className="rounded-lg bg-[#DA5427] px-3 py-1.5 text-sm text-white hover:bg-[#f26b42]">
               {locale === 'de' ? 'Erstellen' : 'Create'}
             </button>
-            <button onClick={() => setCreatingAccount(false)} className="text-sm text-slate-500">
+            <button onClick={() => setCreatingAccount(false)} className="text-sm text-white/[0.35] hover:text-white/[0.6]">
               {locale === 'de' ? 'Abbrechen' : 'Cancel'}
             </button>
           </div>
@@ -131,11 +131,11 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
       </div>
 
       {/* Review table */}
-      <div className="overflow-x-auto rounded-lg border border-slate-200">
-        <table className="min-w-full divide-y divide-slate-200">
-          <thead className="bg-slate-50">
-            <tr>
-              <th className="px-3 py-2 text-left text-xs font-medium text-slate-500">
+      <div className="overflow-x-auto rounded-[20px] border border-white/[0.08] backdrop-blur-xl">
+        <table className="min-w-full divide-y divide-white/[0.06]">
+          <thead>
+            <tr className="bg-white/[0.03]">
+              <th className="px-3 py-2 text-left">
                 <input
                   type="checkbox"
                   checked={rows.every((r) => r.included)}
@@ -143,61 +143,61 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
                     const allIncluded = rows.every((r) => r.included);
                     setRows((prev) => prev.map((r) => ({ ...r, included: !allIncluded })));
                   }}
-                  className="rounded"
+                  className="rounded border-white/[0.2] bg-transparent"
                 />
               </th>
               {preview.type === 'positions' && (
                 <>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-500">Ticker</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-500">{locale === 'de' ? 'Name' : 'Name'}</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-slate-500">{locale === 'de' ? 'Anteile' : 'Shares'}</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-slate-500">{locale === 'de' ? 'Durchschn. Preis' : 'Avg Price'}</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-slate-500">{locale === 'de' ? 'Aktueller Preis' : 'Current Price'}</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-white/[0.35]">Ticker</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Name' : 'Name'}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Anteile' : 'Shares'}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Durchschn. Preis' : 'Avg Price'}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Aktueller Preis' : 'Current Price'}</th>
                 </>
               )}
               {(preview.type === 'orders' || preview.type === 'dividends') && (
                 <>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-500">{locale === 'de' ? 'Datum' : 'Date'}</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-500">Ticker</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Datum' : 'Date'}</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-white/[0.35]">Ticker</th>
                   {preview.type === 'orders' && (
-                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-500">{locale === 'de' ? 'Aktion' : 'Action'}</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Aktion' : 'Action'}</th>
                   )}
-                  <th className="px-3 py-2 text-right text-xs font-medium text-slate-500">{locale === 'de' ? 'Anteile' : 'Shares'}</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-slate-500">{locale === 'de' ? 'Betrag' : 'Amount'}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Anteile' : 'Shares'}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-white/[0.35]">{locale === 'de' ? 'Betrag' : 'Amount'}</th>
                 </>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-white/[0.06]">
             {rows.map((row) => {
               const bgClass = row.status === 'duplicate'
-                ? 'bg-yellow-50'
+                ? 'bg-yellow-500/5'
                 : row.status === 'error'
-                  ? 'bg-red-50'
+                  ? 'bg-[#ef4444]/5'
                   : row.included
                     ? ''
-                    : 'bg-slate-50 opacity-50';
+                    : 'bg-white/[0.01] opacity-40';
 
               return (
-                <tr key={row.id} className={bgClass}>
+                <tr key={row.id} className={`transition-colors ${bgClass}`}>
                   <td className="px-3 py-2">
                     <input
                       type="checkbox"
                       checked={row.included}
                       onChange={() => toggleRow(row.id)}
                       disabled={row.status === 'duplicate' || row.status === 'error'}
-                      className="rounded"
+                      className="rounded border-white/[0.2] bg-transparent"
                     />
                   </td>
                   {preview.type === 'positions' && (() => {
                     const rec = row.original as T212PositionRecord;
                     return (
                       <>
-                        <td className="px-3 py-2 text-sm font-medium">{rec.ticker}</td>
-                        <td className="px-3 py-2 text-sm text-slate-600">{rec.name}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.shares}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.avg_price.toFixed(2)}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.current_price.toFixed(2)}</td>
+                        <td className="px-3 py-2 text-sm font-medium text-white/[0.9]">{rec.ticker}</td>
+                        <td className="px-3 py-2 text-sm text-white/[0.6]">{rec.name}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.shares}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.avg_price.toFixed(2)}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.current_price.toFixed(2)}</td>
                       </>
                     );
                   })()}
@@ -205,11 +205,11 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
                     const rec = row.original as T212OrderRecord;
                     return (
                       <>
-                        <td className="px-3 py-2 text-sm">{rec.date.split(' ')[0]}</td>
-                        <td className="px-3 py-2 text-sm font-medium">{rec.ticker}</td>
-                        <td className="px-3 py-2 text-sm">{rec.action}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.shares}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.total.toFixed(2)}</td>
+                        <td className="px-3 py-2 text-sm text-white/[0.6]">{rec.date.split(' ')[0]}</td>
+                        <td className="px-3 py-2 text-sm font-medium text-white/[0.9]">{rec.ticker}</td>
+                        <td className="px-3 py-2 text-sm text-white/[0.6]">{rec.action}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.shares}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.total.toFixed(2)}</td>
                       </>
                     );
                   })()}
@@ -217,10 +217,10 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
                     const rec = row.original as T212DividendRecord;
                     return (
                       <>
-                        <td className="px-3 py-2 text-sm">{rec.date.split(' ')[0]}</td>
-                        <td className="px-3 py-2 text-sm font-medium">{rec.ticker}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.quantity}</td>
-                        <td className="px-3 py-2 text-right text-sm">{rec.total.toFixed(2)}</td>
+                        <td className="px-3 py-2 text-sm text-white/[0.6]">{rec.date.split(' ')[0]}</td>
+                        <td className="px-3 py-2 text-sm font-medium text-white/[0.9]">{rec.ticker}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.quantity}</td>
+                        <td className="px-3 py-2 text-right text-sm text-white/[0.9]">{rec.total.toFixed(2)}</td>
                       </>
                     );
                   })()}
@@ -232,7 +232,7 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="rounded-lg bg-[#ef4444]/10 p-3 text-sm text-[#ef4444]">{error}</div>
       )}
 
       {/* Actions */}
@@ -240,7 +240,7 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
         <button
           onClick={handleConfirm}
           disabled={importing || !selectedAccountId || included.length === 0}
-          className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+          className="rounded-lg bg-[#DA5427] px-4 py-2 text-sm font-medium text-white hover:bg-[#f26b42] disabled:opacity-50"
         >
           {importing
             ? (locale === 'de' ? 'Wird importiert…' : 'Importing...')
@@ -248,7 +248,7 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
         </button>
         <button
           onClick={onCancel}
-          className="rounded-md px-4 py-2 text-sm text-slate-600 hover:bg-slate-100"
+          className="rounded-lg px-4 py-2 text-sm text-white/[0.6] hover:bg-white/[0.06] hover:text-white/[0.9]"
         >
           {locale === 'de' ? 'Abbrechen' : 'Cancel'}
         </button>

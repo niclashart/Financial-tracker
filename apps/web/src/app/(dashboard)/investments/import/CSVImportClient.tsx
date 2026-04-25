@@ -67,18 +67,18 @@ export function CSVImportClient({ locale = 'en' }: CSVImportClientProps) {
   return (
     <div className="space-y-6">
       {success && (
-        <div className="rounded-md bg-green-50 p-4 text-sm text-green-800">
+        <div className="rounded-lg bg-[#4ADE80]/10 p-4 text-sm text-[#4ADE80]">
           {success}
-          <button onClick={() => setSuccess(null)} className="ml-3 text-green-600 hover:text-green-800">
+          <button onClick={() => setSuccess(null)} className="ml-3 text-[#4ADE80]/60 hover:text-[#4ADE80]">
             {locale === 'de' ? 'Schließen' : 'Dismiss'}
           </button>
         </div>
       )}
 
       {error && (
-        <div className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-lg bg-[#ef4444]/10 p-4 text-sm text-[#ef4444]">
           {error}
-          <button onClick={() => setError(null)} className="ml-3 text-red-500 hover:text-red-700">
+          <button onClick={() => setError(null)} className="ml-3 text-[#ef4444]/60 hover:text-[#ef4444]">
             {locale === 'de' ? 'Schließen' : 'Dismiss'}
           </button>
         </div>

@@ -57,10 +57,10 @@ export function CSVUpload({ onParsed, onError, locale = 'en' }: CSVUploadProps) 
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       onClick={() => inputRef.current?.click()}
-      className={`cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
+      className={`cursor-pointer rounded-[20px] border-2 border-dashed p-10 text-center backdrop-blur-xl transition-all duration-300 ${
         dragging
-          ? 'border-teal-500 bg-teal-50'
-          : 'border-slate-300 hover:border-teal-400 hover:bg-slate-50'
+          ? 'border-white/[0.2] bg-white/[0.06]'
+          : 'border-white/[0.08] bg-white/[0.03] hover:border-white/[0.14] hover:bg-white/[0.06]'
       }`}
     >
       <input
@@ -71,15 +71,15 @@ export function CSVUpload({ onParsed, onError, locale = 'en' }: CSVUploadProps) 
         className="hidden"
       />
       {uploading ? (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-white/[0.6]">
           {locale === 'de' ? 'Datei wird verarbeitet…' : 'Processing file…'}
         </p>
       ) : (
         <>
-          <p className="text-sm font-medium text-slate-700">
+          <p className="text-sm font-medium text-white/[0.9]">
             {locale === 'de' ? 'CSV-Datei hierher ziehen oder klicken' : 'Drag & drop CSV file here, or click to browse'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-white/[0.35]">
             Trading 212 {locale === 'de' ? 'Export' : 'export'} (Positions, Orders, Dividends)
           </p>
         </>
