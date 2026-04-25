@@ -1,0 +1,171 @@
+import { createClient } from '@/lib/supabase/server';
+import { getQuote, getProfile, getDividends } from '@/lib/yahoo-finance';
+import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
+import { DividendSummary } from '@/components/investments/DividendSummary';
+import { DividendHoldingsTable } from '@/components/investments/DividendHoldingsTable';
+import { MonthlyDividendChart } from '@/components/investments/MonthlyDividendChart';
+import type { DividendData, InvestmentHolding, StockQuote } from '@financeos/core';
+
+export const dynamic = 'force-dynamic';
+
+interface DividendRow {
+  holding: InvestmentHolding;
+  dividend: DividendData;
+  quote: StockQuote | null;
+  logo: string | null;
+}
+
+export default async function DividendsPage() {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    const [profileRes, accountsRes] = await Promise.all([
+      supabase.from('profiles').select('currency, locale').eq('id', user.id).single(),
+      supabase.from('accounts').select('*').eq('user_id', user.id).eq('type', 'investment').eq('is_active', true),
+    ]);
+
+    const currency = profileRes.data?.currency ?? 'USD';
+    const locale = profileRes.data?.locale ?? 'en';
+    const accounts = accountsRes.data ?? [];
+    const accountIds = accounts.map((a: any) => a.id);
+
+    let holdings: any[] = [];
+    if (accountIds.length > 0) {
+      const { data } = await supabase
+        .from('investment_holdings')
+        .select('*')
+        .in('account_id', accountIds);
+      holdings = data ?? [];
+    }
+
+    if (holdings.length === 0) {
+      return (
+        <div className="space-y-6">
+          <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
+          <InvestmentTabs active="dividends" locale={locale} />
+          <p className="text-sm text-white/[0.6]">
+            {locale === 'de' ? 'Noch keine Holdings vorhanden.' : 'No holdings yet.'}
+          </p>
+        </div>
+      );
+    }
+
+    const uniqueTickers = [...new Set(holdings.map((h: any) => h.ticker))];
+    const tickerResults = await Promise.allSettled(
+      uniqueTickers.map(async (ticker) => {
+        const [quote, profile, dividends] = await Promise.allSettled([
+          getQuote(ticker),
+          getProfile(ticker),
+          getDividends(ticker),
+        ]);
+        return {
+          ticker,
+          quote: quote.status === 'fulfilled' ? quote.value : null,
+          logo: profile.status === 'fulfilled' ? profile.value.logo : null,
+          dividends: dividends.status === 'fulfilled'
+            ? dividends.value
+            : { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] } as DividendData,
+        };
+      }),
+    );
+
+    const quoteMap: Record<string, StockQuote> = {};
+    const logoMap: Record<string, string | null> = {};
+    const dividendMap: Record<string, DividendData> = {};
+
+    for (const r of tickerResults) {
+      if (r.status === 'fulfilled' && r.value) {
+        if (r.value.quote) quoteMap[r.value.ticker] = r.value.quote;
+        logoMap[r.value.ticker] = r.value.logo ?? null;
+        dividendMap[r.value.ticker] = r.value.dividends;
+      }
+    }
+
+    const rows: DividendRow[] = holdings.map((h: any) => ({
+      holding: h as InvestmentHolding,
+      dividend: dividendMap[h.ticker] ?? { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] },
+      quote: quoteMap[h.ticker] ?? null,
+      logo: logoMap[h.ticker] ?? null,
+    }));
+
+    let totalAnnualIncome = 0;
+    let weightedYield = 0;
+    let totalValue = 0;
+    let nextExDate: string | null = null;
+
+    for (const r of rows) {
+      const price = r.quote?.price ?? r.holding.current_price ?? r.holding.avg_cost_basis ?? 0;
+      const val = r.holding.shares * price;
+      totalValue += val;
+      totalAnnualIncome += r.holding.shares * (r.dividend.annualPayout ?? 0);
+      weightedYield += (r.dividend.currentYield ?? 0) * val;
+
+      if (r.dividend.exDate) {
+        if (!nextExDate || r.dividend.exDate < nextExDate) {
+          const exDate = new Date(r.dividend.exDate);
+          if (exDate >= new Date()) {
+            nextExDate = r.dividend.exDate;
+          }
+        }
+      }
+    }
+
+    const avgYield = totalValue > 0 ? weightedYield / totalValue : 0;
+
+    const monthlyMap: Record<string, number> = {};
+    const now = new Date();
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      monthlyMap[key] = 0;
+    }
+
+    for (const r of rows) {
+      for (const payment of r.dividend.history) {
+        const month = payment.date.substring(0, 7);
+        if (month in monthlyMap) {
+          monthlyMap[month] += r.holding.shares * payment.amount;
+        }
+      }
+    }
+
+    const chartData = Object.entries(monthlyMap).map(([month, income]) => ({
+      month: new Date(month + '-01').toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-US', { month: 'short', year: '2-digit' }),
+      income,
+    }));
+
+    return (
+      <div className="space-y-6">
+        <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
+        <InvestmentTabs active="dividends" locale={locale} />
+
+        <DividendSummary
+          totalAnnualIncome={totalAnnualIncome}
+          avgYield={avgYield}
+          nextExDate={nextExDate}
+          currency={currency}
+          locale={locale}
+        />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <DividendHoldingsTable rows={rows} currency={currency} locale={locale} />
+          </div>
+          <div>
+            <MonthlyDividendChart data={chartData} currency={currency} locale={locale} />
+          </div>
+        </div>
+      </div>
+    );
+  } catch (e) {
+    console.error('Dividends page error:', e);
+    return (
+      <div className="space-y-6">
+        <h1 className="text-xl font-bold text-white/[0.9]">Investments</h1>
+        <p className="text-sm text-[#ef4444]">Failed to load dividend data.</p>
+      </div>
+    );
+  }
+}
