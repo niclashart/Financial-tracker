@@ -22,11 +22,34 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const locale = profile?.locale ?? 'en';
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
-      <Nav userEmail={user.email ?? ''} locale={locale} />
-      <main className="mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-6 sm:pb-6">
-        {children}
-      </main>
+    <div className="relative min-h-screen bg-[#0f0f0f]">
+      {/* Grid overlay */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+          backgroundSize: '4rem 4rem',
+        }}
+      />
+      {/* Radial accent glow */}
+      <div
+        className="pointer-events-none fixed z-0"
+        style={{
+          top: -100,
+          right: -100,
+          width: 500,
+          height: 500,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(218,84,39,0.15), transparent 70%)',
+        }}
+      />
+      <div className="relative z-10">
+        <Nav userEmail={user.email ?? ''} locale={locale} />
+        <main className="mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-6 sm:pb-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
