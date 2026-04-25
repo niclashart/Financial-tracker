@@ -6,6 +6,7 @@ import { CompanyOverview } from '@/components/investments/CompanyOverview';
 import { KeyStatistics } from '@/components/investments/KeyStatistics';
 import { DividendInfo } from '@/components/investments/DividendInfo';
 import { UpcomingEvents } from '@/components/investments/UpcomingEvents';
+import { CompanyLogo } from '@/components/investments/CompanyLogo';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,13 +75,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
           Back to Portfolio
         </a>
         <div className="flex items-center gap-4">
-          {profile?.logo ? (
-            <img src={profile.logo} alt={profile.name ?? ticker} width={48} height={48} className="rounded-lg" />
-          ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#DA5427]/20 text-lg font-bold text-[#DA5427]">
-              {ticker.charAt(0)}
-            </div>
-          )}
+          <CompanyLogo src={profile?.logo} ticker={ticker} alt={profile?.name ?? ticker} size="lg" />
           <div>
             <h1 className="text-xl font-bold text-white/[0.9]">
               {profile?.name ?? ticker}

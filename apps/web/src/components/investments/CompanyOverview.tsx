@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import type { CompanyProfile } from '@financeos/core';
+import { CompanyLogo } from '@/components/investments/CompanyLogo';
 
 interface CompanyOverviewProps {
   profile: CompanyProfile;
@@ -9,13 +9,7 @@ export function CompanyOverview({ profile }: CompanyOverviewProps) {
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
       <div className="mb-4 flex items-center gap-3">
-        {profile.logo ? (
-          <Image src={profile.logo} alt={profile.name} width={40} height={40} className="rounded-md" unoptimized />
-        ) : (
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#DA5427]/20 text-sm font-bold text-[#DA5427]">
-            {profile.ticker.charAt(0)}
-          </div>
-        )}
+        <CompanyLogo src={profile.logo} ticker={profile.ticker} alt={profile.name} size="md" />
         <div>
           <h3 className="text-sm font-semibold text-white/[0.9]">{profile.name}</h3>
           <p className="text-xs text-white/[0.5]">{profile.ticker}</p>
