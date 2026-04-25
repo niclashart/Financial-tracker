@@ -10,20 +10,20 @@ interface TransactionListProps {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  Groceries: 'bg-green-100 text-green-700',
-  Dining: 'bg-orange-100 text-orange-700',
-  Transport: 'bg-blue-100 text-blue-700',
-  Utilities: 'bg-yellow-100 text-yellow-700',
-  Entertainment: 'bg-purple-100 text-purple-700',
-  Shopping: 'bg-pink-100 text-pink-700',
-  Healthcare: 'bg-red-100 text-red-700',
-  Education: 'bg-indigo-100 text-indigo-700',
-  Housing: 'bg-teal-100 text-teal-700',
-  Insurance: 'bg-cyan-100 text-cyan-700',
-  Subscriptions: 'bg-violet-100 text-violet-700',
-  Travel: 'bg-sky-100 text-sky-700',
-  Income: 'bg-emerald-100 text-emerald-700',
-  Other: 'bg-slate-100 text-slate-700',
+  Groceries: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Dining: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Transport: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Utilities: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Entertainment: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Shopping: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Healthcare: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Education: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Housing: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Insurance: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Subscriptions: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Travel: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Income: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
+  Other: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
 };
 
 export function TransactionList({ transactions, currency = 'USD', locale = 'en' }: TransactionListProps) {
@@ -31,8 +31,8 @@ export function TransactionList({ transactions, currency = 'USD', locale = 'en' 
 
   if (transactions.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-        <p className="text-sm text-slate-400">
+      <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-8 text-center backdrop-blur-xl">
+        <p className="text-sm text-white/[0.6]">
           {locale === 'de'
             ? 'Noch keine Transaktionen. Nutze Smart Parse oder füge eine manuell hinzu.'
             : 'No transactions yet. Use Smart Parse or add one manually.'}
@@ -42,37 +42,37 @@ export function TransactionList({ transactions, currency = 'USD', locale = 'en' 
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white">
-      <div className="border-b border-slate-100 px-5 py-3">
-        <h3 className="text-sm font-semibold text-slate-900">
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
+      <div className="border-t border-white/[0.04] px-5 py-3">
+        <h3 className="text-sm font-semibold text-white/[0.9]">
           {locale === 'de' ? 'Letzte Transaktionen' : 'Recent Transactions'}
         </h3>
       </div>
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-white/[0.04]">
         {transactions.map((tx) => {
           const isExpense = tx.amount < 0 || tx.category !== 'Income';
           const colorClass = CATEGORY_COLORS[tx.category ?? 'Other'] ?? CATEGORY_COLORS.Other;
           return (
-            <div key={tx.id} className="flex items-center justify-between px-5 py-3">
+            <div key={tx.id} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.03] transition-all">
               <div className="flex items-center gap-3">
                 <div>
-                  <p className="text-sm font-medium text-slate-900">
+                  <p className="text-sm font-medium text-white/[0.9]">
                     {tx.vendor || tx.description || (locale === 'de' ? 'Transaktion' : 'Transaction')}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${colorClass}`}>
+                    <span className={`inline-block px-2 py-0.5 ${colorClass}`}>
                       {tx.category ?? 'Other'}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-white/[0.35]">
                       {new Date(tx.date).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
                     </span>
                     {tx.source === 'ai_parse' && (
-                      <span className="text-[10px] text-teal-500">✨ AI</span>
+                      <span className="text-[10px] text-[#DA5427]">✨ AI</span>
                     )}
                   </div>
                 </div>
               </div>
-              <span className={`text-sm font-semibold ${isExpense ? 'text-red-600' : 'text-emerald-600'}`}>
+              <span className={`text-sm font-mono font-semibold ${isExpense ? 'text-[#ef4444]' : 'text-[#4ADE80]'}`}>
                 {isExpense ? '-' : '+'}{formatCurrency(Math.abs(tx.amount), currency, locale)}
               </span>
             </div>
