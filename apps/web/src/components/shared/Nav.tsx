@@ -4,19 +4,28 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter, usePathname } from 'next/navigation';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Dashboard', icon: '📊' },
-  { href: '/transactions', label: 'Transactions', icon: '💳' },
-  { href: '/investments', label: 'Investments', icon: '📈' },
-  { href: '/insurance', label: 'Insurance', icon: '🛡️' },
-];
+const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]> = {
+  de: [
+    { href: '/', label: 'Dashboard', icon: '📊' },
+    { href: '/transactions', label: 'Transaktionen', icon: '💳' },
+    { href: '/investments', label: 'Investments', icon: '📈' },
+    { href: '/insurance', label: 'Versicherungen', icon: '🛡️' },
+  ],
+  en: [
+    { href: '/', label: 'Dashboard', icon: '📊' },
+    { href: '/transactions', label: 'Transactions', icon: '💳' },
+    { href: '/investments', label: 'Investments', icon: '📈' },
+    { href: '/insurance', label: 'Insurance', icon: '🛡️' },
+  ],
+};
 
-export function Nav({ userEmail }: { userEmail: string }) {
+export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const supabase = createClient();
 
   const initials = userEmail.charAt(0).toUpperCase();
+  const items = NAV_ITEMS[locale] ?? NAV_ITEMS.en;
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -29,7 +38,7 @@ export function Nav({ userEmail }: { userEmail: string }) {
         <div className="flex items-center gap-8">
           <span className="text-lg font-bold text-slate-900">FinanceOS</span>
           <nav className="hidden gap-1 sm:flex">
-            {NAV_ITEMS.map((item) => {
+            {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
               return (
                 <a
@@ -92,7 +101,7 @@ export function Nav({ userEmail }: { userEmail: string }) {
 
       {/* Mobile bottom nav */}
       <nav className="fixed bottom-0 left-0 right-0 flex border-t border-slate-200 bg-white sm:hidden">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
           return (
             <a

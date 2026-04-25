@@ -9,6 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import { formatCurrency } from '@/lib/format';
 
 interface DataPoint {
   date: string;
@@ -17,20 +18,30 @@ interface DataPoint {
 
 interface NetWorthChartProps {
   data: DataPoint[];
+  currency?: string;
+  locale?: string;
 }
 
-export function NetWorthChart({ data }: NetWorthChartProps) {
+export function NetWorthChart({ data, currency = 'USD', locale = 'en' }: NetWorthChartProps) {
+  const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
+
   if (data.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center rounded-lg border border-slate-200 bg-white p-5">
-        <p className="text-sm text-slate-400">No net worth data yet. Start tracking to see your progress.</p>
+        <p className="text-sm text-slate-400">
+          {locale === 'de'
+            ? 'Noch keine Vermögensdaten. Beginne zu tracken, um deine Entwicklung zu sehen.'
+            : 'No net worth data yet. Start tracking to see your progress.'}
+        </p>
       </div>
     );
   }
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">Net Worth Over Time</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-900">
+        {locale === 'de' ? 'Vermögensentwicklung' : 'Net Worth Over Time'}
+      </h3>
       <ResponsiveContainer width="100%" height={240}>
         <AreaChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
           <defs>
@@ -45,17 +56,17 @@ export function NetWorthChart({ data }: NetWorthChartProps) {
             tick={{ fontSize: 11, fill: '#94a3b8' }}
             tickFormatter={(val: string) => {
               const d = new Date(val);
-              return d.toLocaleDateString('en-US', { month: 'short' });
+              return d.toLocaleDateString(dateLocale, { month: 'short' });
             }}
           />
           <YAxis
             tick={{ fontSize: 11, fill: '#94a3b8' }}
-            tickFormatter={(val: number) => `$${(val / 1000).toFixed(0)}k`}
+            tickFormatter={(val: number) => formatCurrency(val, currency, locale)}
           />
           <Tooltip
-            formatter={(value: number) => [`$${value.toLocaleString()}`, 'Net Worth']}
+            formatter={(value: number) => [formatCurrency(value, currency, locale), locale === 'de' ? 'Vermögen' : 'Net Worth']}
             labelFormatter={(label: string) =>
-              new Date(label).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+              new Date(label).toLocaleDateString(dateLocale, { month: 'long', day: 'numeric', year: 'numeric' })
             }
           />
           <Area

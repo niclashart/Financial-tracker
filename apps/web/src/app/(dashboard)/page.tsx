@@ -4,6 +4,7 @@ import { NetWorthChart } from '@/components/dashboard/NetWorthChart';
 import { InsightsPanel } from '@/components/dashboard/InsightsPanel';
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 import { getTotalAssets, getTotalLiabilities, getTotalCoverage } from '@financeos/core';
+import { formatCurrency } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,12 +14,18 @@ export default async function DashboardPage() {
   let transactions: any[] = [];
   let insights: any[] = [];
   let snapshots: any[] = [];
+  let currency = 'USD';
+  let locale = 'en';
 
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) return null;
+
+    const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
+    currency = profileRes.data?.currency ?? 'USD';
+    locale = profileRes.data?.locale ?? 'en';
 
     const [accountsRes, policiesRes, insightsRes, snapshotsRes] = await Promise.all([
       supabase.from('accounts').select('*').eq('user_id', user.id),
@@ -80,21 +87,25 @@ export default async function DashboardPage() {
       {/* Hero Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard
-          title="Total Net Worth"
-          value={`$${netWorth.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
-          trend={netWorthChange !== null ? `${netWorthChange >= 0 ? '↑' : '↓'} ${Math.abs(netWorthChange).toFixed(1)}% this month` : undefined}
+          title={locale === 'de' ? 'Gesamtvermögen' : 'Total Net Worth'}
+          value={formatCurrency(netWorth, currency, locale)}
+          trend={netWorthChange !== null ? `${netWorthChange >= 0 ? '↑' : '↓'} ${Math.abs(netWorthChange).toFixed(1)}% ${locale === 'de' ? 'diesen Monat' : 'this month'}` : undefined}
           accentColor="teal"
         />
         <MetricCard
-          title="Monthly Cash Flow"
-          value={`${cashFlow >= 0 ? '+' : ''}$${cashFlow.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
-          subtitle={`Income $${income.toLocaleString()} · Expenses $${expenses.toLocaleString()}`}
+          title={locale === 'de' ? 'Monatlicher Cashflow' : 'Monthly Cash Flow'}
+          value={`${cashFlow >= 0 ? '+' : ''}${formatCurrency(cashFlow, currency, locale)}`}
+          subtitle={locale === 'de'
+            ? `Einnahmen ${formatCurrency(income, currency, locale)} · Ausgaben ${formatCurrency(expenses, currency, locale)}`
+            : `Income ${formatCurrency(income, currency, locale)} · Expenses ${formatCurrency(expenses, currency, locale)}`}
           accentColor="amber"
         />
         <MetricCard
-          title="Insurance Coverage Gap"
-          value={coverageGap > 0 ? `-$${coverageGap.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : 'Adequate'}
-          subtitle={`Coverage: $${totalCoverage.toLocaleString()} · Recommended: $${(netWorth * 0.5).toLocaleString()}`}
+          title={locale === 'de' ? 'Versicherungslücke' : 'Insurance Coverage Gap'}
+          value={coverageGap > 0 ? `-${formatCurrency(coverageGap, currency, locale)}` : (locale === 'de' ? 'Ausreichend' : 'Adequate')}
+          subtitle={locale === 'de'
+            ? `Deckung: ${formatCurrency(totalCoverage, currency, locale)} · Empfohlen: ${formatCurrency(netWorth * 0.5, currency, locale)}`
+            : `Coverage: ${formatCurrency(totalCoverage, currency, locale)} · Recommended: ${formatCurrency(netWorth * 0.5, currency, locale)}`}
           accentColor={coverageGap > 0 ? 'red' : 'teal'}
         />
       </div>
@@ -102,13 +113,13 @@ export default async function DashboardPage() {
       {/* Chart + Insights */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <NetWorthChart data={chartData} />
+          <NetWorthChart data={chartData} currency={currency} locale={locale} />
         </div>
-        <InsightsPanel insights={insights} />
+        <InsightsPanel insights={insights} locale={locale} />
       </div>
 
       {/* Smart Input */}
-      <SmartInputBar />
+      <SmartInputBar currency={currency} locale={locale} />
     </div>
   );
 }

@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import type { SmartParseOutput } from '@financeos/ai';
+import { formatCurrency } from '@/lib/format';
 
-export function SmartInputBar() {
+export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: string; locale?: string }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +91,7 @@ export function SmartInputBar() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleParse()}
-          placeholder={'Try: "Spent $45 on groceries at Trader Joe\'s"'}
+          placeholder={locale === 'de' ? 'z.B. "45€ für Lebensmittel bei Aldi ausgegeben"' : 'Try: "Spent $45 on groceries at Trader Joe\'s"'}
           className="flex-1 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
           disabled={loading}
         />
@@ -105,10 +106,10 @@ export function SmartInputBar() {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              Parsing...
+              {locale === 'de' ? 'Analysiere...' : 'Parsing...'}
             </span>
           ) : (
-            'Smart Parse'
+            locale === 'de' ? 'Smart Parse' : 'Smart Parse'
           )}
         </button>
       </div>

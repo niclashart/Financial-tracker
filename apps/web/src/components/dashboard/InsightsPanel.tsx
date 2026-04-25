@@ -10,6 +10,7 @@ interface Insight {
 
 interface InsightsPanelProps {
   insights: Insight[];
+  locale?: string;
 }
 
 const severityStyles: Record<InsightSeverity, { bg: string; border: string; icon: string }> = {
@@ -18,12 +19,16 @@ const severityStyles: Record<InsightSeverity, { bg: string; border: string; icon
   critical: { bg: 'bg-red-50', border: 'border-l-red-500', icon: '🔴' },
 };
 
-export function InsightsPanel({ insights }: InsightsPanelProps) {
+export function InsightsPanel({ insights, locale = 'en' }: InsightsPanelProps) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5">
       <h3 className="mb-4 text-sm font-semibold text-slate-900">AI Insights</h3>
       {insights.length === 0 ? (
-        <p className="text-sm text-slate-400">No insights yet. Add some data to get personalized recommendations.</p>
+        <p className="text-sm text-slate-400">
+          {locale === 'de'
+            ? 'Noch keine Insights. Füge Daten hinzu, um personalisierte Empfehlungen zu erhalten.'
+            : 'No insights yet. Add some data to get personalized recommendations.'}
+        </p>
       ) : (
         <div className="space-y-3">
           {insights.slice(0, 5).map((insight) => {
