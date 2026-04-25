@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import type { InvestmentHolding, StockQuote } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
+import { CompanyLogo } from '@/components/investments/CompanyLogo';
 
 interface HoldingsTableProps {
   holdings: InvestmentHolding[];
@@ -59,20 +59,7 @@ export function HoldingsTable({ holdings, quotes, logos, currency = 'USD', local
                 <tr key={h.id} className="group cursor-pointer hover:bg-white/[0.02]">
                   <td className="px-5 py-2.5">
                     <a href={`/investments/${h.ticker}`} className="flex items-center gap-2.5">
-                      {logoUrl ? (
-                        <Image
-                          src={logoUrl}
-                          alt={displayName}
-                          width={24}
-                          height={24}
-                          className="rounded-sm"
-                          unoptimized
-                        />
-                      ) : (
-                        <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-[#DA5427]/20 text-[10px] font-bold text-[#DA5427]">
-                          {h.ticker.charAt(0)}
-                        </div>
-                      )}
+                      <CompanyLogo src={logoUrl} ticker={h.ticker} alt={displayName} size="sm" />
                       <div>
                         <div className="font-semibold text-white/[0.9] group-hover:text-[#DA5427]">{h.ticker}</div>
                         <div className="max-w-[120px] truncate text-white/[0.6]">{displayName}</div>
@@ -125,13 +112,7 @@ export function HoldingsTable({ holdings, quotes, logos, currency = 'USD', local
               href={`/investments/${h.ticker}`}
               className="flex items-center gap-3 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3 hover:bg-white/[0.06]"
             >
-              {logoUrl ? (
-                <Image src={logoUrl} alt={displayName} width={32} height={32} className="rounded-sm" unoptimized />
-              ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-[#DA5427]/20 text-xs font-bold text-[#DA5427]">
-                  {h.ticker.charAt(0)}
-                </div>
-              )}
+              <CompanyLogo src={logoUrl} ticker={h.ticker} alt={displayName} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-white/[0.9]">{h.ticker}</span>
