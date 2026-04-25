@@ -131,9 +131,9 @@ export async function getChart(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const result = (await withRetry(() =>
     yahooFinance.chart(ticker, {
-      period: periodMap[range] as any,
+      period1: periodMap[range] as any,
       interval: intervalMap[range] as any,
-    }),
+    } as any),
   )) as any;
 
   const data: StockChartData[] = (result.quotes ?? [])
