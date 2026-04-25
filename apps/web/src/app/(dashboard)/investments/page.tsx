@@ -1,12 +1,17 @@
 import { createClient } from '@/lib/supabase/server';
+import { getQuote, getProfile } from '@/lib/yahoo-finance';
 import { HoldingsTable } from '@/components/investments/HoldingsTable';
 import { SentimentCard } from '@/components/investments/SentimentCard';
-import { formatCurrency } from '@/lib/format';
+import { AddHoldingForm } from '@/components/investments/AddHoldingForm';
+import { PortfolioSummary } from '@/components/investments/PortfolioSummary';
+import { AllocationChart } from '@/components/investments/AllocationChart';
+import type { StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
 
 export default async function InvestmentsPage() {
   let holdings: any[] = [];
+  let accounts: any[] = [];
   let currency = 'USD';
   let locale = 'en';
 
@@ -16,57 +21,110 @@ export default async function InvestmentsPage() {
 
     if (!user) return null;
 
-    const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
+    const [profileRes, accountsRes] = await Promise.all([
+      supabase.from('profiles').select('currency, locale').eq('id', user.id).single(),
+      supabase.from('accounts').select('*').eq('user_id', user.id).eq('type', 'investment').eq('is_active', true),
+    ]);
+
     currency = profileRes.data?.currency ?? 'USD';
     locale = profileRes.data?.locale ?? 'en';
+    accounts = accountsRes.data ?? [];
 
-    // Get investment account IDs
-    const { data: invAccounts } = await supabase
-      .from('accounts')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('type', 'investment')
-      .eq('is_active', true);
+    const accountIds = accounts.map((a: any) => a.id);
 
-    const invAccountIds = (invAccounts ?? []).map((a: any) => a.id);
-
-    if (invAccountIds.length > 0) {
+    if (accountIds.length > 0) {
       const { data: holdingsData } = await supabase
         .from('investment_holdings')
         .select('*')
-        .in('account_id', invAccountIds);
+        .in('account_id', accountIds);
       holdings = holdingsData ?? [];
     }
+
+    // Background: refresh prices and fetch quotes/logos for all tickers
+    const uniqueTickers = [...new Set(holdings.map((h: any) => h.ticker))];
+    const quoteResults = await Promise.allSettled(
+      uniqueTickers.map(async (ticker) => {
+        const [quote, profile] = await Promise.allSettled([
+          getQuote(ticker),
+          getProfile(ticker),
+        ]);
+        return {
+          ticker,
+          quote: quote.status === 'fulfilled' ? quote.value : null,
+          logo: profile.status === 'fulfilled' ? profile.value.logo : null,
+        };
+      }),
+    );
+
+    const quotes: Record<string, StockQuote> = {};
+    const logos: Record<string, string | null> = {};
+
+    for (const r of quoteResults) {
+      if (r.status === 'fulfilled' && r.value) {
+        if (r.value.quote) quotes[r.value.ticker] = r.value.quote;
+        logos[r.value.ticker] = r.value.logo ?? null;
+      }
+    }
+
+    // Compute portfolio metrics
+    let totalValue = 0;
+    let totalCost = 0;
+    let dailyChange = 0;
+    let previousValue = 0;
+
+    for (const h of holdings) {
+      const q = quotes[h.ticker];
+      const price = q?.price ?? Number(h.current_price) ?? Number(h.avg_cost_basis) ?? 0;
+      const prevClose = q?.previousClose ?? price;
+      const val = Number(h.shares) * price;
+      totalValue += val;
+      totalCost += Number(h.shares) * (Number(h.avg_cost_basis) || 0);
+      dailyChange += Number(h.shares) * (price - prevClose);
+      previousValue += Number(h.shares) * prevClose;
+    }
+
+    const dailyChangePercent = previousValue > 0 ? (dailyChange / previousValue) * 100 : 0;
+
+    const holdingsForSentiment = holdings.map((h: any) => ({
+      ticker: h.ticker,
+      name: h.name ?? undefined,
+      shares: Number(h.shares),
+      asset_type: h.asset_type,
+    }));
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-bold text-slate-900">Investments</h1>
+          <AddHoldingForm accounts={accounts} />
+        </div>
+
+        <PortfolioSummary
+          totalValue={totalValue}
+          totalCost={totalCost}
+          dailyChange={dailyChange}
+          dailyChangePercent={dailyChangePercent}
+        />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <HoldingsTable holdings={holdings} quotes={quotes} logos={logos} currency={currency} locale={locale} />
+          </div>
+          <div>
+            <AllocationChart holdings={holdings} />
+          </div>
+        </div>
+
+        <SentimentCard holdings={holdingsForSentiment} locale={locale} />
+      </div>
+    );
   } catch (e) {
     console.error('Investments page error:', e);
-  }
-
-  const totalValue = holdings.reduce((sum: number, h: any) => {
-    return sum + Number(h.shares) * (Number(h.current_price) || Number(h.avg_cost_basis) || 0);
-  }, 0);
-
-  const holdingsForSentiment = holdings.map((h: any) => ({
-    ticker: h.ticker,
-    name: h.name ?? undefined,
-    shares: Number(h.shares),
-    asset_type: h.asset_type,
-  }));
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-900">
-          {locale === 'de' ? 'Investments' : 'Investments'}
-        </h1>
-        <div className="text-sm text-slate-500">
-          {locale === 'de' ? 'Portfoliowert' : 'Portfolio Value'}:{' '}
-          <span className="font-semibold text-slate-900">{formatCurrency(totalValue, currency, locale)}</span>
-        </div>
+    return (
+      <div className="space-y-6">
+        <h1 className="text-xl font-bold text-slate-900">Investments</h1>
+        <p className="text-sm text-red-500">Failed to load investments data.</p>
       </div>
-
-      <HoldingsTable holdings={holdings} currency={currency} locale={locale} />
-
-      <SentimentCard holdings={holdingsForSentiment} locale={locale} />
-    </div>
-  );
+    );
+  }
 }

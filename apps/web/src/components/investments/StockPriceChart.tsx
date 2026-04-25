@@ -1,0 +1,147 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+import type { ChartRange, StockChartData } from '@financeos/core';
+
+const RANGES: ChartRange[] = ['1D', '5D', '1M', '3M', '6M', '1Y', '5Y', 'MAX'];
+
+interface StockPriceChartProps {
+  ticker: string;
+}
+
+function formatXAxis(timestamp: number, range: ChartRange) {
+  const d = new Date(timestamp);
+  if (range === '1D' || range === '5D') {
+    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+export function StockPriceChart({ ticker }: StockPriceChartProps) {
+  const [range, setRange] = useState<ChartRange>('1M');
+  const [data, setData] = useState<StockChartData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    fetch(`/api/stock/chart?ticker=${encodeURIComponent(ticker)}&range=${range}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch chart');
+        return res.json();
+      })
+      .then((json) => {
+        if (!cancelled) {
+          setData(json.data ?? []);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message);
+          setLoading(false);
+        }
+      });
+
+    return () => { cancelled = true; };
+  }, [ticker, range]);
+
+  if (error) {
+    return (
+      <div className="rounded-lg border border-slate-200 bg-white p-5">
+        <h3 className="mb-3 text-sm font-semibold text-slate-900">Price Chart</h3>
+        <p className="text-sm text-red-500">{error}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-slate-900">Price Chart</h3>
+        <div className="flex gap-1 overflow-x-auto">
+          {RANGES.map((r) => (
+            <button
+              key={r}
+              onClick={() => setRange(r)}
+              className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                range === r
+                  ? 'bg-teal-600 text-white'
+                  : 'text-slate-500 hover:bg-slate-100'
+              }`}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex h-64 items-center justify-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+        </div>
+      ) : data.length === 0 ? (
+        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+          No chart data available
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={300}>
+          <AreaChart data={data}>
+            <defs>
+              <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#0d9488" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <XAxis
+              dataKey="timestamp"
+              tickFormatter={(ts) => formatXAxis(ts, range)}
+              tick={{ fontSize: 10, fill: '#94a3b8' }}
+              axisLine={false}
+              tickLine={false}
+              minTickGap={40}
+            />
+            <YAxis
+              domain={['auto', 'auto']}
+              tick={{ fontSize: 10, fill: '#94a3b8' }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v: number) => `$${v.toFixed(2)}`}
+              width={70}
+            />
+            <Tooltip
+              contentStyle={{
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '12px',
+              }}
+              labelFormatter={(ts) => new Date(ts as number).toLocaleString()}
+              formatter={(value: number, name: string) => {
+                if (name === 'close') return [`$${value.toFixed(2)}`, 'Close'];
+                return [`$${value.toFixed(2)}`, name.charAt(0).toUpperCase() + name.slice(1)];
+              }}
+            />
+            <Area
+              type="monotone"
+              dataKey="close"
+              stroke="#0d9488"
+              strokeWidth={1.5}
+              fill="url(#colorPrice)"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  );
+}

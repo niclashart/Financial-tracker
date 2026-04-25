@@ -1,9 +1,12 @@
 'use client';
 
 import type { Transaction } from '@financeos/core';
+import { formatCurrency } from '@/lib/format';
 
 interface TransactionListProps {
   transactions: Transaction[];
+  currency?: string;
+  locale?: string;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -23,11 +26,17 @@ const CATEGORY_COLORS: Record<string, string> = {
   Other: 'bg-slate-100 text-slate-700',
 };
 
-export function TransactionList({ transactions }: TransactionListProps) {
+export function TransactionList({ transactions, currency = 'USD', locale = 'en' }: TransactionListProps) {
+  const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
+
   if (transactions.length === 0) {
     return (
       <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-        <p className="text-sm text-slate-400">No transactions yet. Use Smart Parse or add one manually.</p>
+        <p className="text-sm text-slate-400">
+          {locale === 'de'
+            ? 'Noch keine Transaktionen. Nutze Smart Parse oder füge eine manuell hinzu.'
+            : 'No transactions yet. Use Smart Parse or add one manually.'}
+        </p>
       </div>
     );
   }
@@ -35,7 +44,9 @@ export function TransactionList({ transactions }: TransactionListProps) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white">
       <div className="border-b border-slate-100 px-5 py-3">
-        <h3 className="text-sm font-semibold text-slate-900">Recent Transactions</h3>
+        <h3 className="text-sm font-semibold text-slate-900">
+          {locale === 'de' ? 'Letzte Transaktionen' : 'Recent Transactions'}
+        </h3>
       </div>
       <div className="divide-y divide-slate-100">
         {transactions.map((tx) => {
@@ -46,14 +57,14 @@ export function TransactionList({ transactions }: TransactionListProps) {
               <div className="flex items-center gap-3">
                 <div>
                   <p className="text-sm font-medium text-slate-900">
-                    {tx.vendor || tx.description || 'Transaction'}
+                    {tx.vendor || tx.description || (locale === 'de' ? 'Transaktion' : 'Transaction')}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${colorClass}`}>
                       {tx.category ?? 'Other'}
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      {new Date(tx.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {new Date(tx.date).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
                     </span>
                     {tx.source === 'ai_parse' && (
                       <span className="text-[10px] text-teal-500">✨ AI</span>
@@ -62,7 +73,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
                 </div>
               </div>
               <span className={`text-sm font-semibold ${isExpense ? 'text-red-600' : 'text-emerald-600'}`}>
-                {isExpense ? '-' : '+'}${Math.abs(tx.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {isExpense ? '-' : '+'}{formatCurrency(Math.abs(tx.amount), currency, locale)}
               </span>
             </div>
           );

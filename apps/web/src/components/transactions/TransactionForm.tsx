@@ -13,6 +13,7 @@ interface TransactionFormProps {
     date?: string;
     description?: string;
   };
+  locale?: string;
 }
 
 const CATEGORIES = [
@@ -110,7 +111,7 @@ function CreateAccountForm({ onCreated }: { onCreated: (account: Account) => voi
 
 const CREATE_SENTINEL = '__create__';
 
-export function TransactionForm({ accounts: initialAccounts, initialData }: TransactionFormProps) {
+export function TransactionForm({ accounts: initialAccounts, initialData, locale = 'en' }: TransactionFormProps) {
   const router = useRouter();
   const [accounts, setAccounts] = useState(initialAccounts);
 
@@ -224,7 +225,9 @@ export function TransactionForm({ accounts: initialAccounts, initialData }: Tran
 
   return (
     <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">Add Transaction</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-900">
+        {locale === 'de' ? 'Transaktion hinzufügen' : 'Add Transaction'}
+      </h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-slate-600">Account</label>
@@ -344,14 +347,16 @@ export function TransactionForm({ accounts: initialAccounts, initialData }: Tran
         <div className="mt-3 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
       )}
       {success && (
-        <div className="mt-3 rounded-md bg-teal-50 p-2 text-xs text-teal-700">Transaction saved!</div>
+        <div className="mt-3 rounded-md bg-teal-50 p-2 text-xs text-teal-700">
+          {locale === 'de' ? 'Transaktion gespeichert!' : 'Transaction saved!'}
+        </div>
       )}
 
       <button
         type="submit"
         className="mt-4 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
       >
-        Add Transaction
+        {locale === 'de' ? 'Transaktion hinzufügen' : 'Add Transaction'}
       </button>
     </form>
   );
