@@ -13,18 +13,18 @@ interface InsightsPanelProps {
   locale?: string;
 }
 
-const severityStyles: Record<InsightSeverity, { bg: string; border: string; icon: string }> = {
-  info: { bg: 'bg-teal-50', border: 'border-l-teal-500', icon: '✅' },
-  warning: { bg: 'bg-amber-50', border: 'border-l-amber-500', icon: '⚠️' },
-  critical: { bg: 'bg-red-50', border: 'border-l-red-500', icon: '🔴' },
+const severityStyles: Record<InsightSeverity, { bg: string; text: string; icon: string }> = {
+  info: { bg: 'bg-[#4ADE80]/20', text: 'text-[#4ADE80]', icon: '✅' },
+  warning: { bg: 'bg-[#f59e0b]/20', text: 'text-[#f59e0b]', icon: '⚠️' },
+  critical: { bg: 'bg-[#ef4444]/20', text: 'text-[#ef4444]', icon: '🔴' },
 };
 
 export function InsightsPanel({ insights, locale = 'en' }: InsightsPanelProps) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">AI Insights</h3>
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+      <p className="mb-4 text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">AI Insights</p>
       {insights.length === 0 ? (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-white/[0.35]">
           {locale === 'de'
             ? 'Noch keine Insights. Füge Daten hinzu, um personalisierte Empfehlungen zu erhalten.'
             : 'No insights yet. Add some data to get personalized recommendations.'}
@@ -36,13 +36,13 @@ export function InsightsPanel({ insights, locale = 'en' }: InsightsPanelProps) {
             return (
               <div
                 key={insight.id}
-                className={`rounded-md border-l-3 p-3 ${style.bg} ${style.border}`}
+                className={`rounded-md border border-white/[0.04] p-3 ${style.bg}`}
               >
                 <div className="flex items-start gap-2">
                   <span className="text-sm">{style.icon}</span>
                   <div>
-                    <p className="text-xs font-medium capitalize text-slate-700">{insight.type}</p>
-                    <p className="mt-0.5 text-xs text-slate-600">{insight.insight_text}</p>
+                    <p className={`text-xs font-medium capitalize ${style.text}`}>{insight.type}</p>
+                    <p className="mt-0.5 text-xs text-white/[0.6]">{insight.insight_text}</p>
                   </div>
                 </div>
               </div>
