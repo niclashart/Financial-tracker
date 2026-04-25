@@ -11,31 +11,31 @@ const EVENT_ICONS: Record<CalendarEvent['type'], string> = {
 };
 
 const EVENT_COLORS: Record<CalendarEvent['type'], string> = {
-  earnings: 'bg-blue-50 text-blue-700',
-  ex_dividend: 'bg-amber-50 text-amber-700',
-  dividend_payment: 'bg-emerald-50 text-emerald-700',
+  earnings: 'bg-[#3b82f6]/10 text-[#3b82f6]',
+  ex_dividend: 'bg-[#f59e0b]/10 text-[#f59e0b]',
+  dividend_payment: 'bg-[#4ADE80]/10 text-[#4ADE80]',
 };
 
 export function UpcomingEvents({ events }: UpcomingEventsProps) {
   if (events.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-5">
-        <h3 className="mb-3 text-sm font-semibold text-slate-900">Upcoming Events</h3>
-        <p className="text-xs text-slate-400">No upcoming events found.</p>
+      <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+        <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">Upcoming Events</h3>
+        <p className="text-xs text-white/[0.4]">No upcoming events found.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">Upcoming Events</h3>
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+      <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">Upcoming Events</h3>
       <div className="space-y-2">
         {events.map((event, i) => (
-          <div key={i} className="flex items-center gap-3 rounded-md border border-slate-100 p-2.5">
+          <div key={i} className="flex items-center gap-3 rounded-md border border-white/[0.06] p-2.5 hover:bg-white/[0.02]">
             <span className="text-base">{EVENT_ICONS[event.type]}</span>
             <div className="flex-1">
-              <p className="text-xs font-medium text-slate-900">{event.description}</p>
-              <p className="text-[10px] text-slate-500">{event.date}</p>
+              <p className="text-xs font-medium text-white/[0.9]">{event.description}</p>
+              <p className="text-[10px] text-white/[0.5]">{event.date}</p>
             </div>
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${EVENT_COLORS[event.type]}`}>
               {event.type.replace('_', ' ')}

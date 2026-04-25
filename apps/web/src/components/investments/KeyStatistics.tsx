@@ -29,13 +29,13 @@ export function KeyStatistics({ quote }: KeyStatisticsProps) {
   ];
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">Key Statistics</h3>
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+      <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">Key Statistics</h3>
       <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
         {stats.map((s) => (
           <div key={s.label} className="flex justify-between">
-            <span className="text-slate-500">{s.label}</span>
-            <span className="font-medium text-slate-900">{s.value}</span>
+            <span className="text-white/[0.5]">{s.label}</span>
+            <span className="font-medium text-white/[0.9]">{s.value}</span>
           </div>
         ))}
       </div>

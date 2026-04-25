@@ -69,7 +69,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
     <div className="space-y-6">
       {/* Back button + header */}
       <div>
-        <a href="/investments" className="mb-2 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-teal-600">
+        <a href="/investments" className="mb-2 inline-flex items-center gap-1 text-xs text-white/[0.4] hover:text-white/[0.7]">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
           Back to Portfolio
         </a>
@@ -77,19 +77,19 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
           {profile?.logo ? (
             <img src={profile.logo} alt={profile.name ?? ticker} width={48} height={48} className="rounded-lg" />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-teal-100 text-lg font-bold text-teal-700">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#DA5427]/20 text-lg font-bold text-[#DA5427]">
               {ticker.charAt(0)}
             </div>
           )}
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-xl font-bold text-white/[0.9]">
               {profile?.name ?? ticker}
-              <span className="ml-2 text-sm font-normal text-slate-500">{ticker}</span>
+              <span className="ml-2 text-sm font-normal text-white/[0.5]">{ticker}</span>
             </h1>
             {quote && (
               <div className="flex items-center gap-2 text-sm">
-                <span className="font-semibold text-slate-900">${price.toFixed(2)}</span>
-                <span className={`font-medium ${change >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                <span className="font-semibold text-white/[0.9]">${price.toFixed(2)}</span>
+                <span className={`font-medium ${change >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
                   {change >= 0 ? '+' : ''}{change.toFixed(2)} ({changePercent >= 0 ? '+' : ''}{changePercent.toFixed(2)}%)
                 </span>
               </div>
@@ -100,25 +100,25 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
 
       {/* User position */}
       {totalShares > 0 && (
-        <div className="rounded-lg border border-teal-200 bg-teal-50 p-4">
-          <h3 className="mb-2 text-xs font-semibold text-teal-800">Your Position</h3>
+        <div className="rounded-[20px] border border-[#DA5427]/20 bg-[#DA5427]/10 p-4 backdrop-blur-xl">
+          <h3 className="mb-2 text-xs font-semibold text-[#DA5427]">Your Position</h3>
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
             <div>
-              <p className="text-teal-600">Shares</p>
-              <p className="text-sm font-semibold text-teal-900">{totalShares}</p>
+              <p className="text-[#DA5427]/80">Shares</p>
+              <p className="text-sm font-semibold text-white/[0.9]">{totalShares}</p>
             </div>
             <div>
-              <p className="text-teal-600">Avg Cost</p>
-              <p className="text-sm font-semibold text-teal-900">${avgCost.toFixed(2)}</p>
+              <p className="text-[#DA5427]/80">Avg Cost</p>
+              <p className="text-sm font-semibold text-white/[0.9]">${avgCost.toFixed(2)}</p>
             </div>
             <div>
-              <p className="text-teal-600">Value</p>
-              <p className="text-sm font-semibold text-teal-900">${positionValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+              <p className="text-[#DA5427]/80">Value</p>
+              <p className="text-sm font-semibold text-white/[0.9]">${positionValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
             </div>
             {positionPL !== null && (
               <div>
-                <p className="text-teal-600">P/L</p>
-                <p className={`text-sm font-semibold ${positionPL >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+                <p className="text-[#DA5427]/80">P/L</p>
+                <p className={`text-sm font-semibold ${positionPL >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
                   {positionPL >= 0 ? '+' : ''}${positionPL.toFixed(2)}
                 </p>
               </div>

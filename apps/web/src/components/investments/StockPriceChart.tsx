@@ -59,17 +59,17 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-5">
-        <h3 className="mb-3 text-sm font-semibold text-slate-900">Price Chart</h3>
-        <p className="text-sm text-red-500">{error}</p>
+      <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+        <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">Price Chart</h3>
+        <p className="text-sm text-[#ef4444]">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-900">Price Chart</h3>
+        <h3 className="text-sm font-semibold text-white/[0.9]">Price Chart</h3>
         <div className="flex gap-1 overflow-x-auto">
           {RANGES.map((r) => (
             <button
@@ -77,8 +77,8 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
               onClick={() => setRange(r)}
               className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
                 range === r
-                  ? 'bg-teal-600 text-white'
-                  : 'text-slate-500 hover:bg-slate-100'
+                  ? 'bg-[#DA5427] text-white'
+                  : 'text-white/[0.5] hover:bg-white/[0.06]'
               }`}
             >
               {r}
@@ -89,10 +89,10 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
 
       {loading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#DA5427] border-t-transparent" />
         </div>
       ) : data.length === 0 ? (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-white/[0.4]">
           No chart data available
         </div>
       ) : (
@@ -100,21 +100,21 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0d9488" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
+                <stop offset="5%" stopColor="#DA5427" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#DA5427" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis
               dataKey="timestamp"
               tickFormatter={(ts) => formatXAxis(ts, range)}
-              tick={{ fontSize: 10, fill: '#94a3b8' }}
+              tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
               axisLine={false}
               tickLine={false}
               minTickGap={40}
             />
             <YAxis
               domain={['auto', 'auto']}
-              tick={{ fontSize: 10, fill: '#94a3b8' }}
+              tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) => `$${v.toFixed(2)}`}
@@ -123,8 +123,10 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
             <Tooltip
               contentStyle={{
                 borderRadius: '8px',
-                border: '1px solid #e2e8f0',
+                border: '1px solid rgba(255,255,255,0.08)',
                 fontSize: '12px',
+                backgroundColor: 'rgba(255,255,255,0.03)',
+                color: 'rgba(255,255,255,0.9)',
               }}
               labelFormatter={(ts) => new Date(ts as number).toLocaleString()}
               formatter={(value: number, name: string) => {
@@ -135,7 +137,7 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
             <Area
               type="monotone"
               dataKey="close"
-              stroke="#0d9488"
+              stroke="#DA5427"
               strokeWidth={1.5}
               fill="url(#colorPrice)"
             />
