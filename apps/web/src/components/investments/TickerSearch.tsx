@@ -26,8 +26,8 @@ function TickerLogo({ ticker, thumbnail, size = 'sm' }: { ticker: string | undef
   }
 
   const colors = [
-    'bg-teal-500', 'bg-blue-500', 'bg-purple-500', 'bg-amber-500',
-    'bg-rose-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-cyan-500',
+    'bg-[#DA5427]', 'bg-[#3b82f6]', 'bg-[#8b5cf6]', 'bg-[#f59e0b]',
+    'bg-[#ef4444]', 'bg-[#6366f1]', 'bg-[#4ADE80]', 'bg-[#06b6d4]',
   ];
   const colorIndex = safeTicker.charCodeAt(0) % colors.length;
 
@@ -104,20 +104,20 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
         onFocus={() => results.length > 0 && setOpen(true)}
         placeholder="Search ticker (e.g. AAPL)"
         required
-        className="block w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm pr-8 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+        className="block w-full bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm pr-8"
       />
       {loading && (
-        <div className="absolute right-2 top-2 h-4 w-4 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+        <div className="absolute right-2 top-2 h-4 w-4 animate-spin rounded-full border-2 border-[#DA5427] border-t-transparent" />
       )}
 
       {selected && (
-        <div className="mt-1.5 flex items-center gap-2.5 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 dark:border-teal-800 dark:bg-teal-950">
+        <div className="mt-1.5 flex items-center gap-2.5 rounded-md border border-[#DA5427]/20 bg-[#DA5427]/10 px-3 py-2">
           <TickerLogo ticker={selected.symbol} thumbnail={selected.thumbnail} size="md" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{selected.symbol}</p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{selected.name}</p>
+            <p className="text-sm font-semibold text-white/[0.9]">{selected.symbol}</p>
+            <p className="truncate text-xs text-white/[0.6]">{selected.name}</p>
           </div>
-          <span className="text-xs text-slate-400 dark:text-slate-500">{selected.exchange}</span>
+          <span className="text-xs text-white/[0.5]">{selected.exchange}</span>
         </div>
       )}
 
@@ -125,30 +125,30 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
         <button
           type="button"
           onClick={() => handleSelect(topResult)}
-          className="mt-1.5 flex w-full items-center gap-2.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-left transition-colors hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-700 dark:hover:bg-teal-950"
+          className="mt-1.5 flex w-full items-center gap-2.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left transition-colors hover:border-[#DA5427]/30 hover:bg-[#DA5427]/10"
         >
           <TickerLogo ticker={topResult.symbol} thumbnail={topResult.thumbnail} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{topResult.name}</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">{topResult.exchange}</p>
+            <p className="text-sm font-medium text-white/[0.9]">{topResult.name}</p>
+            <p className="text-xs text-white/[0.5]">{topResult.exchange}</p>
           </div>
-          <span className="text-xs text-slate-400 dark:text-slate-500">Enter ↵</span>
+          <span className="text-xs text-white/[0.5]">Enter ↵</span>
         </button>
       )}
 
       {open && results.length > 0 && (
-        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl shadow-lg">
           {results.map((r, i) => (
             <button
               key={`${r.symbol ?? i}`}
               type="button"
               onClick={() => handleSelect(r)}
-              className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
+              className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/[0.06]"
             >
               <TickerLogo ticker={r.symbol} thumbnail={r.thumbnail} />
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{r.symbol}</span>
-              <span className="flex-1 truncate text-slate-500 dark:text-slate-400">{r.name}</span>
-              <span className="text-xs text-slate-400 dark:text-slate-500">{r.exchange}</span>
+              <span className="font-semibold text-white/[0.9]">{r.symbol}</span>
+              <span className="flex-1 truncate text-white/[0.6]">{r.name}</span>
+              <span className="text-xs text-white/[0.5]">{r.exchange}</span>
             </button>
           ))}
         </div>

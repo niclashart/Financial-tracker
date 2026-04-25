@@ -11,10 +11,10 @@ interface PortfolioSummaryProps {
 
 function MetricCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className={`mt-1 text-lg font-semibold ${color ?? 'text-slate-900'}`}>{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-slate-400">{sub}</p>}
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
+      <p className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{label}</p>
+      <p className={`mt-1 font-mono text-[28px] font-extrabold tracking-tight ${color ?? 'text-white'}`}>{value}</p>
+      {sub && <p className="mt-0.5 text-sm text-white/[0.6]">{sub}</p>}
     </div>
   );
 }
@@ -22,8 +22,8 @@ function MetricCard({ label, value, sub, color }: { label: string; value: string
 export function PortfolioSummary({ totalValue, totalCost, dailyChange, dailyChangePercent, currency = 'USD', locale = 'en' }: PortfolioSummaryProps) {
   const totalPL = totalValue - totalCost;
   const plPercent = totalCost > 0 ? (totalPL / totalCost) * 100 : 0;
-  const plColor = totalPL >= 0 ? 'text-emerald-600' : 'text-red-600';
-  const dailyColor = dailyChange >= 0 ? 'text-emerald-600' : 'text-red-600';
+  const plColor = totalPL >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]';
+  const dailyColor = dailyChange >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]';
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -95,7 +95,7 @@ export default async function InvestmentsPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-slate-900">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
+          <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
           <AddHoldingForm accounts={accounts} locale={locale} />
         </div>
 
@@ -124,8 +124,8 @@ export default async function InvestmentsPage() {
     console.error('Investments page error:', e);
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold text-slate-900">Investments</h1>
-        <p className="text-sm text-red-500">Failed to load investments data.</p>
+        <h1 className="text-xl font-bold text-white/[0.9]">Investments</h1>
+        <p className="text-sm text-[#ef4444]">Failed to load investments data.</p>
       </div>
     );
   }
