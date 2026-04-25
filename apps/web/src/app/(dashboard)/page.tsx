@@ -3,28 +3,49 @@ import { MetricCard } from '@/components/dashboard/MetricCard';
 import { NetWorthChart } from '@/components/dashboard/NetWorthChart';
 import { InsightsPanel } from '@/components/dashboard/InsightsPanel';
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
-import { calculateRiskScore, getTotalAssets, getTotalLiabilities, getTotalCoverage } from '@financeos/core';
+import { getTotalAssets, getTotalLiabilities, getTotalCoverage } from '@financeos/core';
+
+export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  let accounts: any[] = [];
+  let policies: any[] = [];
+  let transactions: any[] = [];
+  let insights: any[] = [];
+  let snapshots: any[] = [];
 
-  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-  // Fetch data in parallel
-  const [accountsRes, policiesRes, transactionsRes, insightsRes, snapshotsRes] = await Promise.all([
-    supabase.from('accounts').select('*').eq('user_id', user.id),
-    supabase.from('insurance_policies').select('*').eq('user_id', user.id),
-    supabase.from('transactions').select('*, accounts!inner(user_id)').eq('accounts.user_id', user.id).order('date', { ascending: false }).limit(100),
-    supabase.from('ai_insights').select('*').eq('user_id', user.id).eq('is_dismissed', false).order('created_at', { ascending: false }).limit(10),
-    supabase.from('net_worth_snapshots').select('*').eq('user_id', user.id).order('snapshot_date', { ascending: true }).limit(90),
-  ]);
+    if (!user) return null;
 
-  const accounts = accountsRes.data ?? [];
-  const policies = policiesRes.data ?? [];
-  const transactions = transactionsRes.data ?? [];
-  const insights = insightsRes.data ?? [];
-  const snapshots = snapshotsRes.data ?? [];
+    const [accountsRes, policiesRes, insightsRes, snapshotsRes] = await Promise.all([
+      supabase.from('accounts').select('*').eq('user_id', user.id),
+      supabase.from('insurance_policies').select('*').eq('user_id', user.id),
+      supabase.from('ai_insights').select('*').eq('user_id', user.id).eq('is_dismissed', false).order('created_at', { ascending: false }).limit(10),
+      supabase.from('net_worth_snapshots').select('*').eq('user_id', user.id).order('snapshot_date', { ascending: true }).limit(90),
+    ]);
+
+    accounts = accountsRes.data ?? [];
+    policies = policiesRes.data ?? [];
+    insights = insightsRes.data ?? [];
+    snapshots = snapshotsRes.data ?? [];
+
+    // Fetch transactions for account IDs the user owns
+    if (accounts.length > 0) {
+      const accountIds = accounts.map((a: any) => a.id);
+      const { data: txData } = await supabase
+        .from('transactions')
+        .select('*')
+        .in('account_id', accountIds)
+        .order('date', { ascending: false })
+        .limit(100);
+      transactions = txData ?? [];
+    }
+  } catch (e) {
+    console.error('Dashboard data fetch error:', e);
+  }
 
   // Calculate dashboard metrics
   const totalAssets = getTotalAssets(accounts);
@@ -36,13 +57,13 @@ export default async function DashboardPage() {
   // Monthly cash flow (last 30 days)
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  const recentTxns = transactions.filter((t) => new Date(t.date) >= thirtyDaysAgo);
-  const income = recentTxns.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
-  const expenses = recentTxns.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+  const recentTxns = transactions.filter((t: any) => new Date(t.date) >= thirtyDaysAgo);
+  const income = recentTxns.filter((t: any) => t.amount > 0).reduce((s: number, t: any) => s + t.amount, 0);
+  const expenses = recentTxns.filter((t: any) => t.amount < 0).reduce((s: number, t: any) => s + Math.abs(t.amount), 0);
   const cashFlow = income - expenses;
 
   // Chart data
-  const chartData = snapshots.map((s) => ({
+  const chartData = snapshots.map((s: any) => ({
     date: s.snapshot_date,
     netWorth: Number(s.net_worth),
   }));
@@ -87,10 +108,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Smart Input */}
-      <SmartInputBar onParsed={(data) => {
-        // This will be handled by client-side mutation
-        console.log('Parsed:', data);
-      }} />
+      <SmartInputBar />
     </div>
   );
 }

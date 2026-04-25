@@ -17,14 +17,14 @@ export async function analyzeMarketSentiment(
   holdings: { ticker: string; name?: string; shares: number; asset_type: string }[],
   apiKey: string
 ): Promise<MarketSentimentOutput> {
-  const client = new OpenAI({ apiKey });
+  const client = new OpenAI({ apiKey, baseURL: 'https://api.deepseek.com' });
 
   const holdingsDescription = holdings
     .map((h) => `${h.ticker}${h.name ? ` (${h.name})` : ''}: ${h.shares} shares, type: ${h.asset_type}`)
     .join('\n');
 
   const response = await client.chat.completions.create({
-    model: 'gpt-4o',
+    model: 'deepseek-chat',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       {

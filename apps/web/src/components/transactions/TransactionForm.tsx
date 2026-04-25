@@ -5,14 +5,6 @@ import type { Account } from '@financeos/core';
 
 interface TransactionFormProps {
   accounts: Account[];
-  onSubmit: (data: {
-    account_id: string;
-    amount: number;
-    category: string;
-    vendor: string;
-    date: string;
-    description: string;
-  }) => void;
   initialData?: {
     amount?: number;
     category?: string;
@@ -28,28 +20,49 @@ const CATEGORIES = [
   'Subscriptions', 'Travel', 'Income', 'Other',
 ];
 
-export function TransactionForm({ accounts, onSubmit, initialData }: TransactionFormProps) {
+export function TransactionForm({ accounts, initialData }: TransactionFormProps) {
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [amount, setAmount] = useState(initialData?.amount?.toString() ?? '');
   const [category, setCategory] = useState(initialData?.category ?? '');
   const [vendor, setVendor] = useState(initialData?.vendor ?? '');
   const [date, setDate] = useState(initialData?.date ?? new Date().toISOString().split('T')[0]);
   const [description, setDescription] = useState(initialData?.description ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onSubmit({
-      account_id: accountId,
-      amount: parseFloat(amount),
-      category,
-      vendor,
-      date,
-      description,
-    });
-    setAmount('');
-    setCategory('');
-    setVendor('');
-    setDescription('');
+    setError(null);
+
+    try {
+      const res = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          account_id: accountId,
+          amount: parseFloat(amount),
+          category,
+          vendor,
+          date,
+          description,
+          source: 'manual',
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to save');
+      }
+
+      setAmount('');
+      setCategory('');
+      setVendor('');
+      setDescription('');
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save transaction');
+    }
   }
 
   return (
@@ -127,6 +140,14 @@ export function TransactionForm({ accounts, onSubmit, initialData }: Transaction
           />
         </div>
       </div>
+
+      {error && (
+        <div className="mt-3 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
+      )}
+      {success && (
+        <div className="mt-3 rounded-md bg-teal-50 p-2 text-xs text-teal-700">Transaction saved!</div>
+      )}
+
       <button
         type="submit"
         className="mt-4 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"

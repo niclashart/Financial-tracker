@@ -21,9 +21,9 @@ export default async function TransactionsPage() {
     <div className="space-y-6">
       <h1 className="text-xl font-bold text-slate-900">Transactions</h1>
 
-      <SmartInputBar onParsed={() => {}} />
+      <SmartInputBar />
 
-      <TransactionForm accounts={accounts} onSubmit={() => {}} />
+      <TransactionForm accounts={accounts} />
 
       <TransactionList transactions={transactions} />
     </div>

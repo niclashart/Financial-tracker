@@ -17,10 +17,10 @@ export async function analyzePolicy(
   policyText: string,
   apiKey: string
 ): Promise<PolicyAnalyzerOutput> {
-  const client = new OpenAI({ apiKey });
+  const client = new OpenAI({ apiKey, baseURL: 'https://api.deepseek.com' });
 
   const response = await client.chat.completions.create({
-    model: 'gpt-4o',
+    model: 'deepseek-chat',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       {

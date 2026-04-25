@@ -13,10 +13,10 @@ Rules:
 - If the description is ambiguous, make your best guess for category and vendor`;
 
 export async function smartParse(userInput: string, apiKey: string): Promise<SmartParseOutput> {
-  const client = new OpenAI({ apiKey });
+  const client = new OpenAI({ apiKey, baseURL: 'https://api.deepseek.com' });
 
   const response = await client.chat.completions.create({
-    model: 'gpt-4o-mini',
+    model: 'deepseek-chat',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: userInput },

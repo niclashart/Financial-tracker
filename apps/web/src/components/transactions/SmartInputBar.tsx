@@ -3,15 +3,12 @@
 import { useState } from 'react';
 import type { SmartParseOutput } from '@financeos/ai';
 
-interface SmartInputBarProps {
-  onParsed: (data: SmartParseOutput) => void;
-}
-
-export function SmartInputBar({ onParsed }: SmartInputBarProps) {
+export function SmartInputBar() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<SmartParseOutput | null>(null);
+  const [success, setSuccess] = useState(false);
 
   async function handleParse() {
     if (!input.trim()) return;
@@ -27,8 +24,15 @@ export function SmartInputBar({ onParsed }: SmartInputBarProps) {
       });
 
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || 'Failed to parse');
+        let message = 'Failed to parse';
+        try {
+          const err = await res.json();
+          message = err.error || message;
+        } catch {
+          // Response wasn't JSON (e.g. Next.js 500 HTML page)
+          message = `Server error (${res.status}). Check your DEEPSEEK_API_KEY in .env.local`;
+        }
+        throw new Error(message);
       }
 
       const data: SmartParseOutput = await res.json();
@@ -41,12 +45,28 @@ export function SmartInputBar({ onParsed }: SmartInputBarProps) {
     }
   }
 
-  function handleConfirm() {
-    if (preview) {
-      onParsed(preview);
+  async function handleConfirm() {
+    if (!preview) return;
+
+    try {
+      const res = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...preview, source: 'ai_parse' }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to save');
+      }
+
       setInput('');
       setPreview(null);
       setError(null);
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save transaction');
     }
   }
 
@@ -89,6 +109,10 @@ export function SmartInputBar({ onParsed }: SmartInputBarProps) {
 
       {error && (
         <div className="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-700">{error}</div>
+      )}
+
+      {success && (
+        <div className="mt-2 rounded-md bg-teal-50 p-2 text-xs text-teal-700">Transaction saved successfully!</div>
       )}
 
       {preview && (
