@@ -106,7 +106,7 @@ export function TopDividendPayers({
     return bDiv - aDiv;
   });
 
-  const displayPayers = activeTab === 'portfolio' ? sortedPortfolioPayers : sortedMarketPayers;
+  const displayPayers: (PortfolioPayer | MarketPayer)[] = activeTab === 'portfolio' ? sortedPortfolioPayers : sortedMarketPayers;
 
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl">
@@ -216,43 +216,36 @@ export function TopDividendPayers({
               </tr>
             ) : (
               displayPayers.map((payer) => {
-                const ticker = 'ticker' in payer ? payer.ticker : payer.ticker;
-                const name = 'name' in payer ? payer.name : payer.ticker;
-                const price = 'price' in payer ? payer.price : 0;
-                const dividendYield = 'dividendYield' in payer ? payer.dividendYield : null;
-                const dividendRate = 'dividendRate' in payer ? payer.dividendRate : null;
-                const annualIncome = 'annualIncome' in payer ? payer.annualIncome : null;
-
                 return (
-                  <tr key={ticker} className="hover:bg-white/[0.02]">
+                  <tr key={payer.ticker} className="hover:bg-white/[0.02]">
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-2.5">
-                        <CompanyLogo ticker={ticker} alt={name} size="sm" />
+                        <CompanyLogo src={null} ticker={payer.ticker} alt={payer.name} size="sm" />
                         <div>
-                          <div className="font-semibold text-white/[0.9]">{ticker}</div>
-                          <div className="max-w-[120px] truncate text-white/[0.6]">{name}</div>
+                          <div className="font-semibold text-white/[0.9]">{payer.ticker}</div>
+                          <div className="max-w-[120px] truncate text-white/[0.6]">{payer.name}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
-                      {formatCurrency(price, currency, locale)}
+                      {formatCurrency(payer.price, currency, locale)}
                     </td>
                     <td className="px-2 py-2.5 text-right">
-                      {dividendYield !== null ? (
-                        <span className="text-[#4ADE80]">{dividendYield.toFixed(2)}%</span>
+                      {payer.dividendYield !== null ? (
+                        <span className="text-[#4ADE80]">{payer.dividendYield.toFixed(2)}%</span>
                       ) : (
                         <span className="text-white/[0.4]">—</span>
                       )}
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
-                      {dividendRate !== null
-                        ? formatCurrency(dividendRate, currency, locale)
+                      {payer.dividendRate !== null
+                        ? formatCurrency(payer.dividendRate, currency, locale)
                         : '—'}
                     </td>
                     {activeTab === 'portfolio' && (
                       <td className="px-2 py-2.5 text-right text-white/[0.6]">
-                        {annualIncome !== null
-                          ? formatCurrency(annualIncome, currency, locale)
+                        {'annualIncome' in payer && payer.annualIncome !== null
+                          ? formatCurrency(payer.annualIncome, currency, locale)
                           : '—'}
                       </td>
                     )}
@@ -274,40 +267,33 @@ export function TopDividendPayers({
           </div>
         ) : (
           displayPayers.map((payer) => {
-            const ticker = 'ticker' in payer ? payer.ticker : payer.ticker;
-            const name = 'name' in payer ? payer.name : payer.ticker;
-            const price = 'price' in payer ? payer.price : 0;
-            const dividendYield = 'dividendYield' in payer ? payer.dividendYield : null;
-            const dividendRate = 'dividendRate' in payer ? payer.dividendRate : null;
-            const annualIncome = 'annualIncome' in payer ? payer.annualIncome : null;
-
             return (
               <div
-                key={ticker}
+                key={payer.ticker}
                 className="flex items-center gap-3 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3"
               >
-                <CompanyLogo ticker={ticker} alt={name} size="sm" />
+                <CompanyLogo src={null} ticker={payer.ticker} alt={payer.name} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-white/[0.9]">{ticker}</span>
+                    <span className="font-semibold text-white/[0.9]">{payer.ticker}</span>
                     <span className="text-xs text-white/[0.6]">
-                      {formatCurrency(price, currency, locale)}
+                      {formatCurrency(payer.price, currency, locale)}
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-3 text-xs">
-                    {dividendYield !== null ? (
-                      <span className="text-[#4ADE80]">{dividendYield.toFixed(2)}%</span>
+                    {payer.dividendYield !== null ? (
+                      <span className="text-[#4ADE80]">{payer.dividendYield.toFixed(2)}%</span>
                     ) : (
                       <span className="text-white/[0.4]">—</span>
                     )}
-                    {dividendRate !== null && (
+                    {payer.dividendRate !== null && (
                       <span className="text-white/[0.6]">
-                        {formatCurrency(dividendRate, currency, locale)}
+                        {formatCurrency(payer.dividendRate, currency, locale)}
                       </span>
                     )}
-                    {activeTab === 'portfolio' && annualIncome !== null && (
+                    {activeTab === 'portfolio' && 'annualIncome' in payer && payer.annualIncome !== null && (
                       <span className="text-white/[0.6]">
-                        {formatCurrency(annualIncome, currency, locale)}
+                        {formatCurrency(payer.annualIncome, currency, locale)}
                       </span>
                     )}
                   </div>
