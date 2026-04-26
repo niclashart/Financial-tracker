@@ -45,7 +45,53 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
           <nav className="hidden gap-1 sm:flex">
             {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
-              return (
+
+              return item.href === '/investments' ? (
+                <div className="group relative" key={item.href}>
+                  <a
+                    href={item.href}
+                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'text-white/[0.9]'
+                        : 'text-white/[0.4] hover:text-white/[0.7]'
+                    }`}
+                  >
+                    {item.label}
+                    <svg className="ml-1 inline h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </a>
+                  <div className="invisible absolute left-0 top-full z-50 mt-1 min-w-[160px] rounded-none border border-white/[0.08] bg-[#0f0f0f] py-1 opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:opacity-100">
+                    {(locale === 'de'
+                      ? [
+                          { href: '/investments', label: 'Portfolio' },
+                          { href: '/investments/dividends', label: 'Dividenden' },
+                          { href: '/investments/import', label: 'Import' },
+                        ]
+                      : [
+                          { href: '/investments', label: 'Portfolio' },
+                          { href: '/investments/dividends', label: 'Dividends' },
+                          { href: '/investments/import', label: 'Import' },
+                        ]
+                    ).map((sub) => {
+                      const subActive = pathname === sub.href || (sub.href !== '/' && pathname.startsWith(sub.href));
+                      return (
+                        <a
+                          key={sub.href}
+                          href={sub.href}
+                          className={`block px-4 py-2 text-sm transition-colors ${
+                            subActive
+                              ? 'text-white/[0.9] bg-white/[0.04]'
+                              : 'text-white/[0.5] hover:bg-white/[0.04] hover:text-white/[0.9]'
+                          }`}
+                        >
+                          {sub.label}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
                 <a
                   key={item.href}
                   href={item.href}
