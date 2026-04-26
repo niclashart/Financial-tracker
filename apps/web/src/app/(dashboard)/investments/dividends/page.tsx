@@ -4,6 +4,10 @@ import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 import { DividendSummary } from '@/components/investments/DividendSummary';
 import { DividendHoldingsTable } from '@/components/investments/DividendHoldingsTable';
 import { MonthlyDividendChart } from '@/components/investments/MonthlyDividendChart';
+import { DividendCalendar } from '@/components/investments/DividendCalendar';
+import { TopDividendPayers } from '@/components/investments/TopDividendPayers';
+import { DividendAristocrats } from '@/components/investments/DividendAristocrats';
+import { DividendNews } from '@/components/investments/DividendNews';
 import type { DividendData, InvestmentHolding, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -15,8 +19,25 @@ interface DividendRow {
   logo: string | null;
 }
 
-export default async function DividendsPage() {
+type DividendTab = 'overview' | 'calendar' | 'top-payers' | 'aristocrats' | 'news';
+
+const DIVIDEND_TABS: { key: DividendTab; labelEn: string; labelDe: string }[] = [
+  { key: 'overview', labelEn: 'Overview', labelDe: 'Übersicht' },
+  { key: 'calendar', labelEn: 'Calendar', labelDe: 'Kalender' },
+  { key: 'top-payers', labelEn: 'Top Payers', labelDe: 'Top-Zahler' },
+  { key: 'aristocrats', labelEn: 'Aristocrats & Kings', labelDe: 'Aristokraten & Könige' },
+  { key: 'news', labelEn: 'News', labelDe: 'News' },
+];
+
+interface DividendsPageProps {
+  searchParams: Promise<{ tab?: string }>;
+}
+
+export default async function DividendsPage({ searchParams }: DividendsPageProps) {
   try {
+    const params = await searchParams;
+    const activeTab: DividendTab = (params.tab as DividendTab) ?? 'overview';
+
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
@@ -136,27 +157,88 @@ export default async function DividendsPage() {
       income,
     }));
 
+    // Calendar events
+    const calendarEvents = rows.flatMap((r) => {
+      const evts: { ticker: string; name: string; type: 'ex_date' | 'pay_date'; amount: number | null; rawDate: string }[] = [];
+      if (r.dividend.exDate) {
+        evts.push({ ticker: r.holding.ticker, name: r.quote?.name ?? r.holding.name ?? r.holding.ticker, type: 'ex_date', amount: r.dividend.annualPayout ? r.dividend.annualPayout / 4 : null, rawDate: r.dividend.exDate });
+      }
+      if (r.dividend.payDate) {
+        evts.push({ ticker: r.holding.ticker, name: r.quote?.name ?? r.holding.name ?? r.holding.ticker, type: 'pay_date', amount: r.dividend.annualPayout ? r.dividend.annualPayout / 4 : null, rawDate: r.dividend.payDate });
+      }
+      return evts;
+    });
+
+    // Portfolio payers for TopDividendPayers
+    const portfolioPayers = rows
+      .filter((r) => r.dividend.annualPayout !== null && r.dividend.annualPayout > 0)
+      .map((r) => ({
+        ticker: r.holding.ticker,
+        name: r.quote?.name ?? r.holding.name ?? r.holding.ticker,
+        price: r.quote?.price ?? r.holding.current_price ?? 0,
+        shares: r.holding.shares,
+        dividendRate: r.dividend.annualPayout,
+        dividendYield: r.dividend.currentYield,
+        annualIncome: r.holding.shares * (r.dividend.annualPayout ?? 0),
+      }));
+
     return (
       <div className="space-y-6">
         <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
         <InvestmentTabs active="dividends" locale={locale} />
 
-        <DividendSummary
-          totalAnnualIncome={totalAnnualIncome}
-          avgYield={avgYield}
-          nextExDate={nextExDate}
-          currency={currency}
-          locale={locale}
-        />
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <DividendHoldingsTable rows={rows} currency={currency} locale={locale} />
-          </div>
-          <div>
-            <MonthlyDividendChart data={chartData} currency={currency} locale={locale} />
-          </div>
+        <div className="flex gap-4 border-b border-white/[0.06]">
+          {DIVIDEND_TABS.map((t) => (
+            <a
+              key={t.key}
+              href={`/investments/dividends?tab=${t.key}`}
+              className={
+                activeTab === t.key
+                  ? 'border-b-2 border-[#DA5427] px-1 pb-2 text-sm font-medium text-[#DA5427]'
+                  : 'border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-white/[0.35] hover:border-white/[0.14] hover:text-white/[0.9]'
+              }
+            >
+              {locale === 'de' ? t.labelDe : t.labelEn}
+            </a>
+          ))}
         </div>
+
+        {activeTab === 'overview' && (
+          <>
+            <DividendSummary
+              totalAnnualIncome={totalAnnualIncome}
+              avgYield={avgYield}
+              nextExDate={nextExDate}
+              currency={currency}
+              locale={locale}
+            />
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <DividendHoldingsTable rows={rows} currency={currency} locale={locale} />
+              </div>
+              <div>
+                <MonthlyDividendChart data={chartData} currency={currency} locale={locale} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'calendar' && (
+          <DividendCalendar events={calendarEvents} locale={locale} />
+        )}
+
+        {activeTab === 'top-payers' && (
+          <TopDividendPayers portfolioPayers={portfolioPayers} locale={locale} currency={currency} />
+        )}
+
+        {activeTab === 'aristocrats' && (
+          <DividendAristocrats heldTickers={uniqueTickers} totalPortfolioValue={totalValue} locale={locale} currency={currency} />
+        )}
+
+        {activeTab === 'news' && (
+          <DividendNews tickers={uniqueTickers} locale={locale} />
+        )}
       </div>
     );
   } catch (e) {
