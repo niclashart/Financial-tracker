@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { SmartParseOutput } from '@financeos/ai';
+import type { Account } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
 export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: string; locale?: string }) {
@@ -10,6 +11,20 @@ export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: 
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<SmartParseOutput | null>(null);
   const [success, setSuccess] = useState(false);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+
+  useEffect(() => {
+    fetch('/api/accounts')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setAccounts(data);
+          if (data.length > 0) setSelectedAccountId(data[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleParse() {
     if (!input.trim()) return;
@@ -53,7 +68,7 @@ export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: 
       const res = await fetch('/api/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...preview, source: 'ai_parse' }),
+        body: JSON.stringify({ ...preview, account_id: selectedAccountId, source: 'ai_parse' }),
       });
 
       if (!res.ok) {
@@ -129,7 +144,7 @@ export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: 
           <p className="mb-2 text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
             {locale === 'de' ? 'Geparste Transaktion — bestätigen zum Hinzufügen:' : 'Parsed transaction — confirm to add:'}
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-5">
             <div>
               <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Betrag:' : 'Amount:'}</span>{' '}
               <span className="font-mono text-white/[0.9]">{formatCurrency(preview.amount, currency, locale)}</span>
@@ -146,11 +161,32 @@ export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: 
               <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Datum:' : 'Date:'}</span>{' '}
               <span className="text-sm text-white/[0.6]">{preview.date}</span>
             </div>
+            <div>
+              <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
+                {locale === 'de' ? 'Konto:' : 'Account:'}
+              </span>{' '}
+              {accounts.length > 0 ? (
+                <select
+                  value={selectedAccountId}
+                  onChange={(e) => setSelectedAccountId(e.target.value)}
+                  className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-2 py-0.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
+                >
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
+                  ))}
+                </select>
+              ) : (
+                <span className="text-xs text-white/[0.4]">
+                  {locale === 'de' ? 'Keine Konten — erstelle eins im Formular unten' : 'No accounts — create one in the form below'}
+                </span>
+              )}
+            </div>
           </div>
           <div className="mt-3 flex gap-2">
             <button
               onClick={handleConfirm}
-              className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] px-3 py-1 text-xs active:scale-[0.98] transition-all"
+              disabled={!selectedAccountId}
+              className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] px-3 py-1 text-xs active:scale-[0.98] transition-all disabled:opacity-50"
             >
               {locale === 'de' ? 'Bestätigen' : 'Confirm'}
             </button>
