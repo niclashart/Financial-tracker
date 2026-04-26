@@ -5,6 +5,7 @@ import type { NewsArticle } from '@financeos/core';
 
 interface DividendNewsProps {
   tickers: string[];
+  heldTickers?: string[];
   locale?: string;
 }
 
@@ -22,13 +23,18 @@ function formatPublishedAt(value: string, locale: string) {
   }).format(date);
 }
 
-function matchesFilter(article: NewsArticle, filter: Filter): boolean {
+function matchesFilter(article: NewsArticle, filter: Filter, heldTickerSet: Set<string>): boolean {
   const title = article.title.toLowerCase();
+  const articleTickers = [
+    article.ticker,
+    ...(article.relatedTickers ?? []),
+  ].map((ticker) => ticker.toUpperCase());
 
   switch (filter) {
     case 'all':
-    case 'portfolio':
       return true;
+    case 'portfolio':
+      return articleTickers.some((ticker) => heldTickerSet.has(ticker));
     case 'ex-dates':
       return title.includes('ex-dividend') || title.includes('ex-div') || title.includes('record date');
     case 'up-down':
@@ -52,7 +58,7 @@ const filterLabels: Record<Filter, { en: string; de: string }> = {
   'up-down': { en: 'Up/Down', de: 'Hoch/Runter' },
 };
 
-export function DividendNews({ tickers, locale = 'en' }: DividendNewsProps) {
+export function DividendNews({ tickers, heldTickers = [], locale = 'en' }: DividendNewsProps) {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<Filter>('all');
@@ -79,7 +85,8 @@ export function DividendNews({ tickers, locale = 'en' }: DividendNewsProps) {
     fetchDividendNews();
   }, [tickers]);
 
-  const filteredArticles = articles.filter((article) => matchesFilter(article, activeFilter));
+  const heldTickerSet = new Set(heldTickers.map((ticker) => ticker.toUpperCase()));
+  const filteredArticles = articles.filter((article) => matchesFilter(article, activeFilter, heldTickerSet));
 
   const heading = locale === 'de' ? 'Dividenden-News' : 'Dividend News';
   const noArticles = locale === 'de' ? 'Keine Dividenden-News gefunden.' : 'No dividend news found.';

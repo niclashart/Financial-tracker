@@ -1,16 +1,33 @@
 import { NextResponse } from 'next/server';
 import YahooFinance from 'yahoo-finance2';
+import { HIGH_YIELD_TICKERS } from '@/lib/dividend-universe';
 
 const yahooFinance = new YahooFinance();
 
-// Hardcoded list of known high-yield dividend stocks
-const HIGH_YIELD_TICKERS = [
-  'ARCC', 'AGNC', 'NLY', 'HTGC', 'MAIN', 'EPR',
-  'O', 'STAG', 'LTC', 'NNN', 'EPD', 'MPLX',
-  'ET', 'PBA', 'MO', 'T', 'VZ', 'ABBV',
-  'KO', 'PEP', 'CVX', 'XOM', 'PFE', 'MRK',
-  'GILD', 'AMGN', 'BMY', 'CL', 'KMB', 'GIS',
-];
+export const dynamic = 'force-dynamic';
+
+function normalizeSummaryDividendYield(value: unknown) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return null;
+  }
+
+  return value > 1 ? value : value * 100;
+}
+
+function calculateDividendYield(dividendRate: unknown, price: unknown, fallbackYield: unknown) {
+  if (
+    typeof dividendRate === 'number' &&
+    Number.isFinite(dividendRate) &&
+    dividendRate > 0 &&
+    typeof price === 'number' &&
+    Number.isFinite(price) &&
+    price > 0
+  ) {
+    return (dividendRate / price) * 100;
+  }
+
+  return normalizeSummaryDividendYield(fallbackYield);
+}
 
 interface TopPayer {
   ticker: string;
@@ -23,11 +40,18 @@ interface TopPayer {
 
 export async function GET() {
   try {
-    // Fetch quotes for all tickers in parallel
+    // Fetch dividend summary and price data for all tickers in parallel.
     const results = await Promise.allSettled(
-      HIGH_YIELD_TICKERS.map((ticker) =>
-        yahooFinance.quote(ticker, {}, { validateResult: false }),
-      ),
+      HIGH_YIELD_TICKERS.map(async (ticker) => {
+        const [quote, summary] = await Promise.all([
+          yahooFinance.quote(ticker, {}, { validateResult: false }),
+          yahooFinance.quoteSummary(ticker, {
+            modules: ['summaryDetail'],
+          }),
+        ]);
+
+        return { quote, summary };
+      }),
     );
 
     // Process results and extract dividend data
@@ -38,7 +62,12 @@ export async function GET() {
         }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const q = result.value as any;
+        const q = result.value.quote as any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const summary = result.value.summary as any;
+        const price = q?.regularMarketPrice ?? 0;
+        const dividendRate = summary?.summaryDetail?.dividendRate ?? null;
+
         if (!q) {
           return null;
         }
@@ -46,9 +75,13 @@ export async function GET() {
         return {
           ticker: HIGH_YIELD_TICKERS[index],
           name: q.shortName ?? q.longName ?? HIGH_YIELD_TICKERS[index],
-          price: q.regularMarketPrice ?? 0,
-          dividendRate: q.dividendRate ?? null,
-          dividendYield: q.dividendYield ? q.dividendYield * 100 : null,
+          price,
+          dividendRate,
+          dividendYield: calculateDividendYield(
+            dividendRate,
+            price,
+            summary?.summaryDetail?.dividendYield,
+          ),
           marketCap: q.marketCap ?? null,
         } as TopPayer;
       })
@@ -60,9 +93,14 @@ export async function GET() {
         return bYield - aYield;
       });
 
-    return NextResponse.json(payers);
+    return NextResponse.json(payers, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch (error) {
     console.error('Error fetching top dividend payers:', error);
-    return NextResponse.json([], { status: 200 });
+    return NextResponse.json([], {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   }
 }

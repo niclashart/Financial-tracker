@@ -40,7 +40,7 @@ export function DividendAristocrats({
     company: locale === 'de' ? 'Unternehmen' : 'Company',
     years: locale === 'de' ? 'Jahre' : 'Years',
     sector: locale === 'de' ? 'Sektor' : 'Sector',
-    yield: locale === 'de' ? 'Rendite' : 'Yield',
+    yield: locale === 'de' ? 'Dividenden %' : 'Dividend %',
     dividend: locale === 'de' ? 'Dividende' : 'Dividend',
     loading: locale === 'de' ? 'Laden...' : 'Loading...',
     error: locale === 'de' ? 'Fehler beim Laden' : 'Error loading',

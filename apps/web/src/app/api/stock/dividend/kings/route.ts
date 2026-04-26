@@ -4,6 +4,31 @@ import kingsData from '../../../../../../../../data/dividend-kings.json';
 
 const yahooFinance = new YahooFinance();
 
+export const dynamic = 'force-dynamic';
+
+function normalizeSummaryDividendYield(value: unknown) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return null;
+  }
+
+  return value > 1 ? value : value * 100;
+}
+
+function calculateDividendYield(dividendRate: unknown, price: unknown, fallbackYield: unknown) {
+  if (
+    typeof dividendRate === 'number' &&
+    Number.isFinite(dividendRate) &&
+    dividendRate > 0 &&
+    typeof price === 'number' &&
+    Number.isFinite(price) &&
+    price > 0
+  ) {
+    return (dividendRate / price) * 100;
+  }
+
+  return normalizeSummaryDividendYield(fallbackYield);
+}
+
 interface King {
   ticker: string;
   name: string;
@@ -16,11 +41,18 @@ interface King {
 
 export async function GET() {
   try {
-    // Fetch quotes for all kings in parallel
+    // Fetch dividend summary and price data for all kings in parallel.
     const results = await Promise.allSettled(
-      kingsData.map((king) =>
-        yahooFinance.quote(king.ticker, {}, { validateResult: false }),
-      ),
+      kingsData.map(async (king) => {
+        const [quote, summary] = await Promise.all([
+          yahooFinance.quote(king.ticker, {}, { validateResult: false }),
+          yahooFinance.quoteSummary(king.ticker, {
+            modules: ['summaryDetail'],
+          }),
+        ]);
+
+        return { quote, summary };
+      }),
     );
 
     // Process results and enrich with live data
@@ -37,7 +69,12 @@ export async function GET() {
         }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const q = result.value as any;
+        const q = result.value.quote as any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const summary = result.value.summary as any;
+        const price = q?.regularMarketPrice ?? 0;
+        const dividendRate = summary?.summaryDetail?.dividendRate ?? null;
+
         if (!q) {
           return {
             ...kingsData[index],
@@ -52,16 +89,25 @@ export async function GET() {
           name: kingsData[index].name,
           years: kingsData[index].years,
           sector: kingsData[index].sector,
-          price: q.regularMarketPrice ?? 0,
-          dividendYield: q.dividendYield ? q.dividendYield * 100 : null,
-          dividendRate: q.dividendRate ?? null,
+          price,
+          dividendYield: calculateDividendYield(
+            dividendRate,
+            price,
+            summary?.summaryDetail?.dividendYield,
+          ),
+          dividendRate,
         } as King;
       })
       .sort((a, b) => b.years - a.years); // Sort by years descending
 
-    return NextResponse.json(enrichedKings);
+    return NextResponse.json(enrichedKings, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch (error) {
     console.error('Error fetching dividend kings:', error);
-    return NextResponse.json([], { status: 200 });
+    return NextResponse.json([], {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   }
 }

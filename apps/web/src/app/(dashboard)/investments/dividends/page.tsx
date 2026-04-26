@@ -8,6 +8,7 @@ import { DividendCalendar } from '@/components/investments/DividendCalendar';
 import { TopDividendPayers } from '@/components/investments/TopDividendPayers';
 import { DividendAristocrats } from '@/components/investments/DividendAristocrats';
 import { DividendNews } from '@/components/investments/DividendNews';
+import { MARKET_DIVIDEND_COMPANIES } from '@/lib/dividend-universe';
 import type { DividendData, InvestmentHolding, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,15 @@ const DIVIDEND_TABS: { key: DividendTab; labelEn: string; labelDe: string }[] = 
   { key: 'aristocrats', labelEn: 'Aristocrats & Kings', labelDe: 'Aristokraten & Könige' },
   { key: 'news', labelEn: 'News', labelDe: 'News' },
 ];
+
+const EMPTY_DIVIDENDS: DividendData = {
+  currentYield: null,
+  annualPayout: null,
+  payoutRatio: null,
+  exDate: null,
+  payDate: null,
+  history: [],
+};
 
 interface DividendsPageProps {
   searchParams: Promise<{ tab?: string }>;
@@ -61,19 +71,7 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
       holdings = data ?? [];
     }
 
-    if (holdings.length === 0) {
-      return (
-        <div className="space-y-6">
-          <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
-          <InvestmentTabs active="dividends" locale={locale} />
-          <p className="text-sm text-white/[0.6]">
-            {locale === 'de' ? 'Noch keine Holdings vorhanden.' : 'No holdings yet.'}
-          </p>
-        </div>
-      );
-    }
-
-    const uniqueTickers = [...new Set(holdings.map((h: any) => h.ticker))];
+    const uniqueTickers = [...new Set(holdings.map((h: any) => String(h.ticker).toUpperCase()))];
     const tickerResults = await Promise.allSettled(
       uniqueTickers.map(async (ticker) => {
         const [quote, profile, dividends] = await Promise.allSettled([
@@ -87,10 +85,27 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
           logo: profile.status === 'fulfilled' ? profile.value.logo : null,
           dividends: dividends.status === 'fulfilled'
             ? dividends.value
-            : { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] } as DividendData,
+            : EMPTY_DIVIDENDS,
         };
       }),
     );
+
+    const marketTickerResults = activeTab === 'calendar'
+      ? await Promise.allSettled(
+        MARKET_DIVIDEND_COMPANIES.map(async (company) => {
+          const [quote, dividends] = await Promise.allSettled([
+            getQuote(company.ticker),
+            getDividends(company.ticker),
+          ]);
+          return {
+            ticker: company.ticker,
+            name: company.name,
+            quote: quote.status === 'fulfilled' ? quote.value : null,
+            dividends: dividends.status === 'fulfilled' ? dividends.value : EMPTY_DIVIDENDS,
+          };
+        }),
+      )
+      : [];
 
     const quoteMap: Record<string, StockQuote> = {};
     const logoMap: Record<string, string | null> = {};
@@ -104,12 +119,15 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
       }
     }
 
-    const rows: DividendRow[] = holdings.map((h: any) => ({
-      holding: h as InvestmentHolding,
-      dividend: dividendMap[h.ticker] ?? { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] },
-      quote: quoteMap[h.ticker] ?? null,
-      logo: logoMap[h.ticker] ?? null,
-    }));
+    const rows: DividendRow[] = holdings.map((h: any) => {
+      const ticker = String(h.ticker).toUpperCase();
+      return {
+        holding: { ...h, ticker } as InvestmentHolding,
+        dividend: dividendMap[ticker] ?? EMPTY_DIVIDENDS,
+        quote: quoteMap[ticker] ?? null,
+        logo: logoMap[ticker] ?? null,
+      };
+    });
 
     let totalAnnualIncome = 0;
     let weightedYield = 0;
@@ -157,14 +175,17 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
       income,
     }));
 
-    // Calendar events
-    const calendarEvents = rows.flatMap((r) => {
+    // Market-wide calendar events
+    const calendarEvents = marketTickerResults.flatMap((r) => {
+      if (r.status !== 'fulfilled') return [];
+      const company = r.value;
+      const dividend = company.dividends;
       const evts: { ticker: string; name: string; type: 'ex_date' | 'pay_date'; amount: number | null; rawDate: string }[] = [];
-      if (r.dividend.exDate) {
-        evts.push({ ticker: r.holding.ticker, name: r.quote?.name ?? r.holding.name ?? r.holding.ticker, type: 'ex_date', amount: r.dividend.annualPayout ? r.dividend.annualPayout / 4 : null, rawDate: r.dividend.exDate });
+      if (dividend.exDate) {
+        evts.push({ ticker: company.ticker, name: company.quote?.name ?? company.name, type: 'ex_date', amount: dividend.annualPayout ? dividend.annualPayout / 4 : null, rawDate: dividend.exDate });
       }
-      if (r.dividend.payDate) {
-        evts.push({ ticker: r.holding.ticker, name: r.quote?.name ?? r.holding.name ?? r.holding.ticker, type: 'pay_date', amount: r.dividend.annualPayout ? r.dividend.annualPayout / 4 : null, rawDate: r.dividend.payDate });
+      if (dividend.payDate) {
+        evts.push({ ticker: company.ticker, name: company.quote?.name ?? company.name, type: 'pay_date', amount: dividend.annualPayout ? dividend.annualPayout / 4 : null, rawDate: dividend.payDate });
       }
       return evts;
     });
@@ -204,24 +225,30 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
         </div>
 
         {activeTab === 'overview' && (
-          <>
-            <DividendSummary
-              totalAnnualIncome={totalAnnualIncome}
-              avgYield={avgYield}
-              nextExDate={nextExDate}
-              currency={currency}
-              locale={locale}
-            />
+          holdings.length === 0 ? (
+            <p className="text-sm text-white/[0.6]">
+              {locale === 'de' ? 'Noch keine Holdings vorhanden.' : 'No holdings yet.'}
+            </p>
+          ) : (
+            <>
+              <DividendSummary
+                totalAnnualIncome={totalAnnualIncome}
+                avgYield={avgYield}
+                nextExDate={nextExDate}
+                currency={currency}
+                locale={locale}
+              />
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2">
-                <DividendHoldingsTable rows={rows} currency={currency} locale={locale} />
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                  <DividendHoldingsTable rows={rows} currency={currency} locale={locale} />
+                </div>
+                <div>
+                  <MonthlyDividendChart data={chartData} currency={currency} locale={locale} />
+                </div>
               </div>
-              <div>
-                <MonthlyDividendChart data={chartData} currency={currency} locale={locale} />
-              </div>
-            </div>
-          </>
+            </>
+          )
         )}
 
         {activeTab === 'calendar' && (
@@ -237,7 +264,11 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
         )}
 
         {activeTab === 'news' && (
-          <DividendNews tickers={uniqueTickers} locale={locale} />
+          <DividendNews
+            tickers={MARKET_DIVIDEND_COMPANIES.map((company) => company.ticker)}
+            heldTickers={uniqueTickers}
+            locale={locale}
+          />
         )}
       </div>
     );

@@ -63,7 +63,7 @@ export function TopDividendPayers({
   const labels = {
     portfolioTab: locale === 'de' ? 'Portfolio' : 'Portfolio',
     marketTab: locale === 'de' ? 'Markt' : 'Market',
-    sortYield: locale === 'de' ? 'Rendite' : 'Yield %',
+    sortYield: locale === 'de' ? 'Dividenden %' : 'Dividend %',
     sortDividend: locale === 'de' ? 'Div/Aktie' : 'Div/Share',
     sortIncome: locale === 'de' ? 'Einkommen' : 'Income',
     company: locale === 'de' ? 'Unternehmen' : 'Company',
