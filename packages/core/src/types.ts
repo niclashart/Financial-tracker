@@ -3,7 +3,18 @@
 export type RiskProfile = 'conservative' | 'moderate' | 'aggressive';
 export type AccountType = 'bank' | 'investment' | 'insurance' | 'credit' | 'loan' | 'cash';
 export type InsuranceType = 'health' | 'auto' | 'home' | 'life' | 'umbrella' | 'disability' | 'travel';
-export type AssetType = 'stock' | 'bond' | 'etf' | 'crypto' | 'mutual_fund' | 'other';
+export type AssetType =
+  | 'stock'
+  | 'bond'
+  | 'etf'
+  | 'crypto'
+  | 'mutual_fund'
+  | 'gold'
+  | 'silver'
+  | 'copper'
+  | 'art'
+  | 'collectible'
+  | 'other';
 export type InsightType = 'spending' | 'risk' | 'insurance' | 'investment' | 'general';
 export type InsightSeverity = 'info' | 'warning' | 'critical';
 export type TransactionSource = 'manual' | 'ai_parse' | 'csv_import';
@@ -173,4 +184,57 @@ export interface NetWorthSnapshot {
   total_liabilities: number;
   net_worth: number;
   snapshot_date: string;
+}
+
+// --- Tier 1: Daily Engagement ---
+
+export type RecurringPeriod = 'weekly' | 'monthly' | 'yearly';
+export type NotificationType = 'budget_threshold' | 'bill_reminder' | 'unusual_spending' | 'goal_milestone';
+
+export interface Budget {
+  id: string;
+  user_id: string;
+  category: string;
+  monthly_limit: number;
+  month: string;
+  created_at: string;
+}
+
+export interface BudgetWithSpend extends Budget {
+  current_spend: number;
+}
+
+export interface RecurringItem {
+  id: string;
+  user_id: string;
+  vendor_name: string;
+  amount: number;
+  category: string | null;
+  period: RecurringPeriod;
+  next_due_date: string | null;
+  last_seen_date: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Notification {
+  id: string;
+  user_id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  metadata: Record<string, unknown>;
+  read: boolean;
+  created_at: string;
+}
+
+export interface SavingsGoal {
+  id: string;
+  user_id: string;
+  name: string;
+  target_amount: number;
+  current_amount: number;
+  deadline: string | null;
+  emoji: string;
+  created_at: string;
 }
