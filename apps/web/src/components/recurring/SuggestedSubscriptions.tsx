@@ -85,6 +85,7 @@ export function SuggestedSubscriptions({ existingVendors, locale = 'en' }: Sugge
               amount: selectedPreset.defaultAmount,
               period: selectedPreset.period,
               category: selectedPreset.category,
+              domain: selectedPreset.domain,
             }}
             onCancel={() => setSelectedPreset(null)}
           />

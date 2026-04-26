@@ -25,6 +25,7 @@ export function SubscriptionCard({ item, locale = 'en' }: SubscriptionCardProps)
     : item.amount;
 
   const handleDelete = async () => {
+    if (!confirm(locale === 'de' ? 'Wirklich löschen?' : 'Delete this subscription?')) return;
     await fetch(`/api/recurring?id=${item.id}`, { method: 'DELETE' });
     router.refresh();
   };
@@ -83,7 +84,7 @@ export function SubscriptionCard({ item, locale = 'en' }: SubscriptionCardProps)
       <div className="mt-3 flex justify-between text-xs text-white/50">
         <span>{locale === 'de' ? 'Jährlich' : 'Yearly'}: {fmt(yearlyTotal)}</span>
         {item.next_due_date && (
-          <span>{locale === 'de' ? 'Nächste' : 'Next'}: {item.next_due_date}</span>
+          <span>{locale === 'de' ? 'Nächste' : 'Next'}: {new Date(item.next_due_date + 'T00:00:00').toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-US')}</span>
         )}
       </div>
     </div>

@@ -9,6 +9,7 @@ interface SubscriptionFormPrefill {
   amount: number;
   period: RecurringPeriod;
   category: string;
+  domain?: string;
 }
 
 interface SubscriptionFormProps {
@@ -21,6 +22,8 @@ interface SubscriptionFormProps {
 export function SubscriptionForm({ locale = 'en', initialData, prefill, onCancel }: SubscriptionFormProps) {
   const router = useRouter();
   const isEdit = !!initialData;
+  const showForm = isEdit || !!prefill;
+  const [open, setOpen] = useState(showForm);
 
   const [vendorName, setVendorName] = useState(initialData?.vendor_name ?? prefill?.vendor_name ?? '');
   const [amount, setAmount] = useState(initialData?.amount?.toString() ?? prefill?.amount?.toString() ?? '');
@@ -33,13 +36,24 @@ export function SubscriptionForm({ locale = 'en', initialData, prefill, onCancel
     e.preventDefault();
     setLoading(true);
     try {
+      const parsedAmount = parseFloat(amount);
+      if (isNaN(parsedAmount) || parsedAmount <= 0) {
+        alert(locale === 'de' ? 'Ungültiger Betrag' : 'Invalid amount');
+        setLoading(false);
+        return;
+      }
+
+      const derivedDomain = prefill?.domain ?? vendorName.toLowerCase().replace(/\s+/g, '');
+      const derivedLogoUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(derivedDomain)}&sz=64`;
+
       const body = {
         ...(isEdit ? { id: initialData!.id } : {}),
         vendor_name: vendorName,
-        amount: parseFloat(amount),
+        amount: parsedAmount,
         category: category || null,
         period,
         next_due_date: nextDueDate || null,
+        logo_url: derivedLogoUrl,
       };
 
       const res = await fetch('/api/recurring', {
@@ -55,6 +69,14 @@ export function SubscriptionForm({ locale = 'en', initialData, prefill, onCancel
       }
 
       if (onCancel) onCancel();
+      if (!isEdit) {
+        setVendorName('');
+        setAmount('');
+        setCategory('');
+        setPeriod('monthly');
+        setNextDueDate('');
+        setOpen(false);
+      }
       router.refresh();
     } catch {
       alert(isEdit ? 'Failed to update' : 'Failed to create');
@@ -68,6 +90,17 @@ export function SubscriptionForm({ locale = 'en', initialData, prefill, onCancel
     { value: 'monthly', label: locale === 'de' ? 'Monatlich' : 'Monthly' },
     { value: 'yearly', label: locale === 'de' ? 'Jährlich' : 'Yearly' },
   ];
+
+  if (!open && !isEdit && !prefill) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="rounded-[16px] border border-dashed border-white/20 bg-white/[0.02] p-5 text-white/40 hover:text-white/60 hover:border-white/30 transition-colors w-full"
+      >
+        + {locale === 'de' ? 'Abonnement hinzufügen' : 'Add Subscription'}
+      </button>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl p-5 space-y-4">
@@ -119,11 +152,9 @@ export function SubscriptionForm({ locale = 'en', initialData, prefill, onCancel
             ? (locale === 'de' ? 'Speichern' : 'Save')
             : (locale === 'de' ? 'Hinzufügen' : 'Add')}
         </button>
-        {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-[12px] border border-white/[0.08] px-4 py-2 text-sm text-white/60">
-            {locale === 'de' ? 'Abbrechen' : 'Cancel'}
-          </button>
-        )}
+        <button type="button" onClick={() => { if (onCancel) onCancel(); else if (!isEdit && !prefill) setOpen(false); }} className="rounded-[12px] border border-white/[0.08] px-4 py-2 text-sm text-white/60">
+          {locale === 'de' ? 'Abbrechen' : 'Cancel'}
+        </button>
       </div>
     </form>
   );
