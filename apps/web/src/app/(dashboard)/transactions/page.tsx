@@ -49,7 +49,7 @@ export default async function TransactionsPage() {
         {locale === 'de' ? 'Transaktionen' : 'Transactions'}
       </h1>
 
-      <SmartInputBar currency={currency} locale={locale} />
+      <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
       <TransactionForm accounts={accounts} locale={locale} />
 

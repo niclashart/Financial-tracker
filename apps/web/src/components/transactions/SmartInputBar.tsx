@@ -1,30 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { SmartParseOutput } from '@financeos/ai';
 import type { Account } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
-export function SmartInputBar({ currency = 'USD', locale = 'en' }: { currency?: string; locale?: string }) {
+export function SmartInputBar({ accounts, currency = 'USD', locale = 'en' }: { accounts: Account[]; currency?: string; locale?: string }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<SmartParseOutput | null>(null);
   const [success, setSuccess] = useState(false);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [selectedAccountId, setSelectedAccountId] = useState('');
-
-  useEffect(() => {
-    fetch('/api/accounts')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setAccounts(data);
-          if (data.length > 0) setSelectedAccountId(data[0].id);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const [selectedAccountId, setSelectedAccountId] = useState(accounts[0]?.id ?? '');
 
   async function handleParse() {
     if (!input.trim()) return;

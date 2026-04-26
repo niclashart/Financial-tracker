@@ -196,7 +196,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Smart Input */}
-      <SmartInputBar currency={currency} locale={locale} />
+      <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
       <TransactionList transactions={transactions.slice(0, 8)} currency={currency} locale={locale} />
 
