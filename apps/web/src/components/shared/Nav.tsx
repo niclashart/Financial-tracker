@@ -74,7 +74,9 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
                           { href: '/investments/import', label: 'Import' },
                         ]
                     ).map((sub) => {
-                      const subActive = pathname === sub.href || (sub.href !== '/' && pathname.startsWith(sub.href));
+                      const subActive = sub.href === '/investments'
+  ? pathname === '/investments'
+  : (pathname === sub.href || (sub.href !== '/' && pathname.startsWith(sub.href)));
                       return (
                         <a
                           key={sub.href}
