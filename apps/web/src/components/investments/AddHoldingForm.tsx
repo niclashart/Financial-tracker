@@ -14,6 +14,11 @@ const ASSET_TYPES: Record<string, { value: AssetType; label: string }[]> = {
     { value: 'bond', label: 'Anleihe' },
     { value: 'crypto', label: 'Krypto' },
     { value: 'mutual_fund', label: 'Fonds' },
+    { value: 'gold', label: 'Gold' },
+    { value: 'silver', label: 'Silber' },
+    { value: 'copper', label: 'Kupfer' },
+    { value: 'art', label: 'Kunst' },
+    { value: 'collectible', label: 'Sammlerstück' },
     { value: 'other', label: 'Sonstiges' },
   ],
   en: [
@@ -22,28 +27,40 @@ const ASSET_TYPES: Record<string, { value: AssetType; label: string }[]> = {
     { value: 'bond', label: 'Bond' },
     { value: 'crypto', label: 'Crypto' },
     { value: 'mutual_fund', label: 'Mutual Fund' },
+    { value: 'gold', label: 'Gold' },
+    { value: 'silver', label: 'Silver' },
+    { value: 'copper', label: 'Copper' },
+    { value: 'art', label: 'Art' },
+    { value: 'collectible', label: 'Collectible' },
     { value: 'other', label: 'Other' },
   ],
 };
 
+const MARKET_ASSET_TYPES: AssetType[] = ['stock', 'etf', 'bond', 'crypto', 'mutual_fund'];
+
 interface AddHoldingFormProps {
   accounts: Account[];
   locale?: string;
+  currency?: string;
 }
 
-export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: AddHoldingFormProps) {
+export function AddHoldingForm({ accounts: initialAccounts, locale = 'en', currency = 'USD' }: AddHoldingFormProps) {
   const router = useRouter();
   const [accounts, setAccounts] = useState(initialAccounts);
   const [open, setOpen] = useState(false);
   const [ticker, setTicker] = useState<TickerSearchResult | null>(null);
+  const [manualSymbol, setManualSymbol] = useState('');
+  const [manualName, setManualName] = useState('');
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [shares, setShares] = useState('');
   const [costBasis, setCostBasis] = useState('');
+  const [currentPrice, setCurrentPrice] = useState('');
   const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().split('T')[0]);
   const [assetType, setAssetType] = useState<AssetType>('stock');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [priceLoading, setPriceLoading] = useState(false);
 
   // Inline account creation state
   const [creatingAccount, setCreatingAccount] = useState(false);
@@ -86,20 +103,28 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!ticker) return;
+    const isMarketAsset = MARKET_ASSET_TYPES.includes(assetType);
+    if (isMarketAsset && !ticker) return;
+    if (!isMarketAsset && !manualName.trim()) return;
     setError(null);
     setLoading(true);
 
     try {
+      const symbol = isMarketAsset
+        ? ticker?.symbol
+        : (manualSymbol.trim() || manualName.trim()).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 20);
+      const holdingName = isMarketAsset ? ticker?.name : manualName.trim();
+
       const res = await fetch('/api/holdings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           account_id: accountId,
-          ticker: ticker.symbol,
-          name: ticker.name,
+          ticker: symbol,
+          name: holdingName,
           shares,
           avg_cost_basis: costBasis,
+          current_price: currentPrice,
           asset_type: assetType,
           purchase_date: purchaseDate,
           notes,
@@ -113,8 +138,11 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
 
       setOpen(false);
       setTicker(null);
+      setManualSymbol('');
+      setManualName('');
       setShares('');
       setCostBasis('');
+      setCurrentPrice('');
       setNotes('');
       router.refresh();
     } catch (err) {
@@ -132,7 +160,7 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
         </p>
         <button
           onClick={() => setCreatingAccount(true)}
-          className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42]"
+          className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] text-sm px-4 py-2"
         >
           + {locale === 'de' ? 'Investmentkonto erstellen' : 'Create Investment Account'}
         </button>
@@ -159,7 +187,7 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
           </div>
           <button
             type="submit"
-            className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42]"
+            className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] text-sm px-4 py-2"
           >
             {locale === 'de' ? 'Erstellen' : 'Create'}
           </button>
@@ -182,7 +210,7 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
     return (
       <button
         onClick={() => setOpen(true)}
-        className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42]"
+        className="bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] text-sm px-4 py-2"
       >
         + {locale === 'de' ? 'Wertpapier hinzufügen' : 'Add Holding'}
       </button>
@@ -200,18 +228,65 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Ticker' : 'Ticker'}</label>
-          <TickerSearch
-            onSelect={(result) => {
-              setTicker(result);
-              const type = result.type.toLowerCase();
-              if (type === 'etf') setAssetType('etf');
-              else if (type === 'mutualfund') setAssetType('mutual_fund');
-              else if (type === 'cryptocurrency') setAssetType('crypto');
-              else setAssetType('stock');
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Anlageart' : 'Asset Type'}</label>
+          <GlassSelect
+            value={assetType}
+            onChange={(v) => {
+              setAssetType(v as AssetType);
+              setTicker(null);
             }}
+            options={(ASSET_TYPES[locale] ?? ASSET_TYPES.en)}
           />
         </div>
+        {MARKET_ASSET_TYPES.includes(assetType) ? (
+          <div className="sm:col-span-2">
+            <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Ticker' : 'Ticker'}</label>
+            <TickerSearch
+              onSelect={async (result) => {
+                setTicker(result);
+                const type = result.type.toLowerCase();
+                if (type === 'etf') setAssetType('etf');
+                else if (type === 'mutualfund') setAssetType('mutual_fund');
+                else if (type === 'cryptocurrency') setAssetType('crypto');
+                else setAssetType('stock');
+
+                setPriceLoading(true);
+                try {
+                  const res = await fetch(`/api/stock/quote?ticker=${encodeURIComponent(result.symbol)}&currency=${encodeURIComponent(currency)}`);
+                  if (res.ok) {
+                    const quote = await res.json();
+                    if (quote.price) setCurrentPrice(String(quote.price));
+                  }
+                } catch { /* ignore */ }
+                setPriceLoading(false);
+              }}
+            />
+          </div>
+        ) : (
+          <>
+            <div>
+              <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Name' : 'Name'}</label>
+              <input
+                type="text"
+                value={manualName}
+                onChange={(e) => setManualName(e.target.value)}
+                required
+                placeholder={locale === 'de' ? 'z.B. Goldbarren, Gemälde' : 'e.g. Gold bars, painting'}
+                className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Symbol' : 'Symbol'}</label>
+              <input
+                type="text"
+                value={manualSymbol}
+                onChange={(e) => setManualSymbol(e.target.value)}
+                placeholder={locale === 'de' ? 'Optional' : 'Optional'}
+                className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm"
+              />
+            </div>
+          </>
+        )}
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Konto' : 'Account'}</label>
           <GlassSelect
@@ -221,15 +296,11 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
           />
         </div>
         <div>
-          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Anlageart' : 'Asset Type'}</label>
-          <GlassSelect
-            value={assetType}
-            onChange={(v) => setAssetType(v as AssetType)}
-            options={(ASSET_TYPES[locale] ?? ASSET_TYPES.en)}
-          />
-        </div>
-        <div>
-          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Anteile' : 'Shares'}</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
+            {MARKET_ASSET_TYPES.includes(assetType)
+              ? (locale === 'de' ? 'Anteile' : 'Shares')
+              : (locale === 'de' ? 'Menge' : 'Quantity')}
+          </label>
           <input
             type="number"
             step="any"
@@ -241,7 +312,7 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
           />
         </div>
         <div>
-          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Durchschn. Kaufpreis' : 'Avg Cost Basis'}</label>
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Kosten pro Einheit' : 'Cost per Unit'}</label>
           <input
             type="number"
             step="0.01"
@@ -250,6 +321,21 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
             placeholder="0.00"
             className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm"
           />
+        </div>
+        <div className="relative">
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Aktueller Wert pro Einheit' : 'Current Value per Unit'}</label>
+          <input
+            type="number"
+            step="0.01"
+            value={currentPrice}
+            onChange={(e) => setCurrentPrice(e.target.value)}
+            placeholder={priceLoading ? (locale === 'de' ? 'Laden...' : 'Fetching...') : '0.00'}
+            disabled={priceLoading}
+            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] px-3 py-1.5 text-sm disabled:opacity-50"
+          />
+          {priceLoading && (
+            <div className="absolute right-2 top-7 h-4 w-4 animate-spin rounded-full border-2 border-[#DA5427] border-t-transparent" />
+          )}
         </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Kaufdatum' : 'Purchase Date'}</label>
@@ -278,8 +364,8 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en' }: Add
 
       <button
         type="submit"
-        disabled={loading || !ticker}
-        className="mt-4 bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] disabled:opacity-50"
+        disabled={loading || (MARKET_ASSET_TYPES.includes(assetType) ? !ticker : !manualName.trim())}
+        className="mt-4 bg-[#DA5427] text-white rounded-xl font-semibold hover:bg-[#f26b42] disabled:opacity-50 text-sm px-4 py-2"
       >
         {loading ? (locale === 'de' ? 'Wird hinzugefügt…' : 'Adding...') : (locale === 'de' ? 'Hinzufügen' : 'Add Holding')}
       </button>

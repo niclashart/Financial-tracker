@@ -86,7 +86,36 @@ export async function GET(request: NextRequest) {
   const accountId = searchParams.get('account_id');
 
   if (!accountId) {
-    return NextResponse.json({ error: 'Missing account_id' }, { status: 400 });
+    const { data: accounts, error } = await supabase
+      .from('accounts')
+      .select('id, broker_api_key_encrypted')
+      .eq('user_id', user.id)
+      .not('broker_api_key_encrypted', 'is', null);
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    const storedKeys = (accounts ?? []).flatMap((account) => {
+      if (!account.broker_api_key_encrypted) return [];
+
+      try {
+        const decrypted = decrypt(account.broker_api_key_encrypted);
+        const credentials = parseStoredCredentials(decrypted);
+        const apiKey = credentials?.apiKey ?? decrypted;
+
+        return [{
+          account_id: account.id,
+          has_key: true,
+          masked: `****${apiKey.slice(-4)}`,
+          environment: credentials?.environment ?? 'live',
+        }];
+      } catch {
+        return [];
+      }
+    });
+
+    return NextResponse.json(storedKeys);
   }
 
   const { data: account } = await supabase

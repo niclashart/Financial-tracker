@@ -50,7 +50,7 @@ export function TransactionList({ transactions, currency = 'USD', locale = 'en' 
       </div>
       <div className="divide-y divide-white/[0.04]">
         {transactions.map((tx) => {
-          const isExpense = tx.amount < 0 || tx.category !== 'Income';
+          const isExpense = tx.amount < 0 && tx.category !== 'Income' && tx.category !== 'Dividend';
           const colorClass = CATEGORY_COLORS[tx.category ?? 'Other'] ?? CATEGORY_COLORS.Other;
           return (
             <div key={tx.id} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.03] transition-all">

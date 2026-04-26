@@ -96,6 +96,14 @@ export function getTotalAssets(accounts: Account[]): number {
     .reduce((sum, a) => sum + a.balance, 0);
 }
 
+export function getInvestmentHoldingsValue(holdings: InvestmentHolding[]): number {
+  return holdings.reduce((sum, h) => {
+    const units = Number(h.shares) || 0;
+    const unitValue = Number(h.current_price ?? h.avg_cost_basis ?? 0) || 0;
+    return sum + units * unitValue;
+  }, 0);
+}
+
 export function getTotalLiabilities(accounts: Account[]): number {
   return accounts
     .filter((a) => a.is_active)
@@ -109,7 +117,7 @@ export function calculateRiskScore(input: RiskEngineInput): RiskScoreResult {
   const { accounts, insurancePolicies, investmentHoldings, monthlyExpenses } = input;
 
   const liquidAssets = getLiquidAssets(accounts);
-  const totalAssets = getTotalAssets(accounts);
+  const totalAssets = getTotalAssets(accounts) + getInvestmentHoldingsValue(investmentHoldings);
   const totalLiabilities = getTotalLiabilities(accounts);
   const netWorth = totalAssets - totalLiabilities;
 

@@ -196,7 +196,7 @@ export async function POST(request: NextRequest) {
           .from('transactions')
           .insert({
             account_id,
-            amount: div.total,
+            amount: Math.abs(div.total),
             category: 'Dividend',
             description: `Dividend ${div.ticker}`,
             date: div.date.split('T')[0],

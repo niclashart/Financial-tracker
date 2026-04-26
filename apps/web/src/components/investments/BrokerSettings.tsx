@@ -80,6 +80,32 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
     }
   }
 
+  async function saveCurrentKey() {
+    const res = await fetch('/api/broker/api-key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        account_id: selectedAccountId,
+        api_key: apiKey,
+        api_secret: apiSecret,
+        environment,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(locale === 'de' ? 'API-Schlüssel konnte nicht gespeichert werden.' : 'Could not save API key.');
+    }
+
+    setHasStoredKey(true);
+    const check = await fetch(`/api/broker/api-key?account_id=${selectedAccountId}`);
+    if (check.ok) {
+      const d = await check.json();
+      setMaskedKey(d.masked ?? '');
+    }
+    setApiKey('');
+    setApiSecret('');
+  }
+
   async function handleDeleteKey() {
     if (!selectedAccountId) return;
     await fetch('/api/broker/api-key', {
@@ -98,14 +124,15 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
     setSyncing(true);
     setSyncResult(null);
     try {
+      if (!hasStoredKey && apiKey.trim() && apiSecret.trim()) {
+        await saveCurrentKey();
+      }
+
       // Send with or without api_key — server will use stored key if available
       const res = await fetch('/api/broker/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          account_id: selectedAccountId,
-          ...(apiKey.trim() && apiSecret.trim() ? { api_key: apiKey, api_secret: apiSecret, environment } : {}),
-        }),
+        body: JSON.stringify({ account_id: selectedAccountId }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -115,8 +142,13 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
         setSyncResult({ processed: 0, imported: 0, skipped: 0, errors: [data.error] });
         setTestResult('error');
       }
-    } catch {
-      setSyncResult({ processed: 0, imported: 0, skipped: 0, errors: ['Network error'] });
+    } catch (error) {
+      setSyncResult({
+        processed: 0,
+        imported: 0,
+        skipped: 0,
+        errors: [error instanceof Error ? error.message : (locale === 'de' ? 'Netzwerkfehler' : 'Network error')],
+      });
     } finally {
       setSyncing(false);
     }

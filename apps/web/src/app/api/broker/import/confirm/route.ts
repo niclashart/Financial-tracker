@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
         } else {
           const rec = row.original as T212DividendRecord;
           brokerTxId = rec.id;
-          txAmount = rec.total;
+          txAmount = Math.abs(rec.total);
           txDate = rec.date.split(' ')[0];
           txDescription = `Dividend ${rec.ticker}`;
           txCategory = 'Dividend';

@@ -3,7 +3,7 @@
 
 CREATE TYPE account_type AS ENUM ('bank', 'investment', 'insurance', 'credit', 'loan', 'cash');
 CREATE TYPE insurance_type AS ENUM ('health', 'auto', 'home', 'life', 'umbrella', 'disability', 'travel');
-CREATE TYPE asset_type AS ENUM ('stock', 'bond', 'etf', 'crypto', 'mutual_fund', 'other');
+CREATE TYPE asset_type AS ENUM ('stock', 'bond', 'etf', 'crypto', 'mutual_fund', 'gold', 'silver', 'copper', 'art', 'collectible', 'other');
 CREATE TYPE insight_type AS ENUM ('spending', 'risk', 'insurance', 'investment', 'general');
 CREATE TYPE insight_severity AS ENUM ('info', 'warning', 'critical');
 CREATE TYPE transaction_source AS ENUM ('manual', 'ai_parse', 'csv_import');

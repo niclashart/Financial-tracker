@@ -47,22 +47,22 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
             </div>
             <span className="text-[15px] font-bold tracking-tight text-white">FinanceOS</span>
           </div>
-          <nav className="hidden gap-1 sm:flex">
+          <nav className="hidden items-center gap-1 sm:flex">
             {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
 
               return item.href === '/investments' ? (
-                <div className="group relative" key={item.href}>
+                <div className="group relative flex items-center" key={item.href}>
                   <a
                     href={item.href}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    className={`inline-flex h-8 items-center rounded-md px-3 text-sm font-medium transition-colors ${
                       isActive
                         ? 'text-white/[0.9]'
                         : 'text-white/[0.4] hover:text-white/[0.7]'
                     }`}
                   >
                     {item.label}
-                    <svg className="ml-1 inline h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <svg className="ml-1 h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                   </a>
@@ -102,7 +102,7 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`inline-flex h-8 items-center rounded-md px-3 text-sm font-medium transition-colors ${
                     isActive
                       ? 'text-white/[0.9]'
                       : 'text-white/[0.4] hover:text-white/[0.7]'

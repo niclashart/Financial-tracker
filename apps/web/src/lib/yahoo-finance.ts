@@ -66,6 +66,16 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+export async function getExchangeRate(from: string, to: string): Promise<number> {
+  if (from === to) return 1;
+  const pair = `${from}${to}=X`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const q = (await yahooFinance.quote(pair, {}, { validateResult: false })) as any;
+  const rate = q?.regularMarketPrice;
+  if (typeof rate === 'number' && rate > 0) return rate;
+  return 1;
+}
+
 export async function getQuote(ticker: string): Promise<StockQuote> {
   const cached = await getCached<StockQuote>(ticker, 'quote');
   if (cached) return cached;

@@ -8,9 +8,58 @@ import { AllocationChart } from '@/components/investments/AllocationChart';
 import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 import { PortfolioValueChart } from '@/components/investments/PortfolioValueChart';
 import { PortfolioNews } from '@/components/investments/PortfolioNews';
+import { BrokerSyncButton } from '@/components/dashboard/BrokerSyncButton';
 import type { NewsArticle, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
+
+const MARKET_ASSET_TYPES = ['stock', 'etf', 'bond', 'crypto', 'mutual_fund'];
+
+function aggregateHoldingsByTicker(holdings: any[]) {
+  const byTicker = new Map<string, any>();
+
+  for (const holding of holdings) {
+    const ticker = String(holding.ticker ?? '').toUpperCase();
+    const key = `${ticker}:${holding.asset_type ?? ''}`;
+    const shares = Number(holding.shares) || 0;
+    const avgCost = Number(holding.avg_cost_basis);
+    const current = byTicker.get(key);
+
+    if (!current) {
+      byTicker.set(key, {
+        ...holding,
+        ticker,
+        shares,
+        avg_cost_basis: Number.isFinite(avgCost) ? avgCost : null,
+        current_price: holding.current_price != null ? Number(holding.current_price) : null,
+        holdingIds: [holding.id],
+      });
+      continue;
+    }
+
+    const currentShares = Number(current.shares) || 0;
+    const totalShares = currentShares + shares;
+    const currentAvgCost = Number(current.avg_cost_basis);
+    const hasCurrentCost = Number.isFinite(currentAvgCost) && currentAvgCost > 0;
+    const hasNextCost = Number.isFinite(avgCost) && avgCost > 0;
+
+    current.shares = totalShares;
+    current.avg_cost_basis = hasCurrentCost && hasNextCost
+      ? ((currentShares * currentAvgCost) + (shares * avgCost)) / totalShares
+      : hasNextCost
+        ? avgCost
+        : hasCurrentCost
+          ? currentAvgCost
+          : null;
+    current.current_price = holding.current_price != null ? Number(holding.current_price) : current.current_price;
+    current.name = current.name ?? holding.name;
+    current.purchase_date = current.purchase_date ?? holding.purchase_date;
+    current.notes = current.notes ?? holding.notes;
+    current.holdingIds.push(holding.id);
+  }
+
+  return [...byTicker.values()];
+}
 
 export default async function InvestmentsPage() {
   let holdings: any[] = [];
@@ -40,11 +89,12 @@ export default async function InvestmentsPage() {
         .from('investment_holdings')
         .select('*')
         .in('account_id', accountIds);
-      holdings = holdingsData ?? [];
+      holdings = aggregateHoldingsByTicker(holdingsData ?? []);
     }
 
     // Background: refresh prices and fetch quotes/logos for all tickers
-    const uniqueTickers = [...new Set(holdings.map((h: any) => h.ticker))];
+    const marketHoldings = holdings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
+    const uniqueTickers = [...new Set(marketHoldings.map((h: any) => h.ticker))];
     const [quoteResults, newsResults] = await Promise.all([
       Promise.allSettled(
         uniqueTickers.map(async (ticker) => {
@@ -115,7 +165,7 @@ export default async function InvestmentsPage() {
       asset_type: h.asset_type,
     }));
 
-    const chartHoldings = holdings.map((h: any) => ({
+    const chartHoldings = marketHoldings.map((h: any) => ({
       ticker: h.ticker,
       shares: Number(h.shares),
     }));
@@ -124,7 +174,10 @@ export default async function InvestmentsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
-          <AddHoldingForm accounts={accounts} locale={locale} />
+          <div className="flex items-center gap-3">
+            <BrokerSyncButton locale={locale} />
+            <AddHoldingForm accounts={accounts} locale={locale} currency={currency} />
+          </div>
         </div>
 
         <InvestmentTabs active="portfolio" locale={locale} />
@@ -140,11 +193,11 @@ export default async function InvestmentsPage() {
 
         <PortfolioValueChart holdings={chartHoldings} currency={currency} locale={locale} />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
             <HoldingsTable holdings={holdings} quotes={quotes} logos={logos} currency={currency} locale={locale} />
           </div>
-          <div>
+          <div className="min-w-0">
             <AllocationChart holdings={holdings} currency={currency} locale={locale} />
           </div>
         </div>

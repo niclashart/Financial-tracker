@@ -106,7 +106,7 @@ function parseDividends(rows: Record<string, string>[], headers: string[]): T212
     name: (row[colName] ?? '').trim(),
     quantity: num(row[colQuantity]),
     price_per_share: num(row[colPricePerShare]),
-    total: num(row[colTotal]),
+    total: Math.abs(num(row[colTotal])),
     currency: (row[colCurrency] ?? '').trim() || 'EUR',
     withholding_tax: num(row[colTax]),
   })).filter((r) => r.ticker.length > 0 && r.total > 0);

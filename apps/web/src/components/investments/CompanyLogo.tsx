@@ -75,13 +75,14 @@ export function CompanyLogo({ src, ticker, alt, size = 'sm' }: CompanyLogoProps)
     );
   }
 
-  const colorIndex = ticker.charCodeAt(0) % COLORS.length;
+  const safeTicker = ticker ?? '?';
+  const colorIndex = safeTicker.charCodeAt(0) % COLORS.length;
   return (
     <div
       className={`${COLORS[colorIndex]} flex items-center justify-center ${fontSize} font-bold text-white ${radius}`}
       style={{ width: px, height: px }}
     >
-      {ticker.charAt(0).toUpperCase()}
+      {safeTicker.charAt(0).toUpperCase()}
     </div>
   );
 }

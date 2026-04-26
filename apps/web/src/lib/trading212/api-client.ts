@@ -143,7 +143,7 @@ export async function fetchDividends(credentials: T212Credentials): Promise<T212
         name: d.instrument?.name ?? ticker.split('_')[0],
         quantity: d.quantity,
         price_per_share: d.grossAmountPerShare ?? 0,
-        total: d.amount,
+        total: Math.abs(d.amount),
         currency: d.currency,
         withholding_tax: 0,
       });

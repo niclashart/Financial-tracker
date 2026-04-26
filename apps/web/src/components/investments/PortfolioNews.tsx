@@ -27,7 +27,7 @@ export function PortfolioNews({
   emptyText,
   showTicker = true,
 }: PortfolioNewsProps) {
-  const heading = title ?? (locale === 'de' ? 'News fuer deine Holdings' : 'News for your holdings');
+  const heading = title ?? (locale === 'de' ? 'News für deine Holdings' : 'News for your holdings');
   const noArticles = emptyText ?? (locale === 'de' ? 'Keine aktuellen News gefunden.' : 'No recent news found.');
 
   return (

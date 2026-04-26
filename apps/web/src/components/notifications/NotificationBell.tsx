@@ -11,6 +11,7 @@ export function NotificationBell() {
   useEffect(() => {
     fetch('/api/notifications')
       .then(res => res.json())
+      .then(res => Array.isArray(res) ? res : res.notifications ?? res.data ?? [])
       .then(setNotifications);
   }, [open]);
 
