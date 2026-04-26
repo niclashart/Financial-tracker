@@ -8,6 +8,7 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { getTotalAssets, getTotalLiabilities, type StockQuote } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 import { getQuote } from '@/lib/yahoo-finance';
+import { syncDividendTransactions } from '@/lib/dividend-sync';
 
 import { BudgetOverview } from '@/components/budgets/BudgetOverview';
 import { GoalProgress } from '@/components/goals/GoalProgress';
@@ -54,6 +55,9 @@ export default async function DashboardPage() {
     accounts = accountsRes.data ?? [];
     insights = insightsRes.data ?? [];
     snapshots = snapshotsRes.data ?? [];
+
+    // Sync dividend transactions before fetching
+    try { await syncDividendTransactions(user.id); } catch {}
 
     // Fetch transactions for account IDs the user owns
     if (accounts.length > 0) {
