@@ -11,7 +11,21 @@ Rules:
 - Break down the portfolio by sector with percentage allocation and outlook for each
 - Severity should be: low (0-33), medium (34-66), high (67-100)
 - Use your knowledge of current market conditions and recent trends
-- Always respond with valid JSON matching the output schema`;
+
+You MUST respond with valid JSON matching this EXACT schema:
+{
+  "stress_score": <number 0-100>,
+  "severity": "<low|medium|high>",
+  "summary": "<string - always include a summary>",
+  "sector_breakdown": {
+    "<sector_name>": {
+      "percentage": <number>,
+      "outlook": "<string like Bullish/Bearish/Neutral>"
+    }
+  }
+}
+
+CRITICAL: All fields are required. summary must always be a non-empty string. Every sector entry must have both percentage (number) and outlook (string).`;
 
 export async function analyzeMarketSentiment(
   holdings: { ticker: string; name?: string; shares: number; asset_type: string }[],
@@ -34,7 +48,7 @@ export async function analyzeMarketSentiment(
     ],
     response_format: { type: 'json_object' },
     temperature: 0.3,
-    max_tokens: 1000,
+    max_tokens: 1500,
   });
 
   const content = response.choices[0]?.message?.content;

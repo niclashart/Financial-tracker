@@ -87,6 +87,18 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      // Create transaction for the additional shares bought
+      if (hasNewCost) {
+        await supabase.from('transactions').insert({
+          account_id,
+          amount: -(newShares * newAvgCostBasis),
+          category: 'Investment Buy',
+          description: `Buy ${newShares}x ${normalizedTicker}`,
+          date: purchase_date ?? new Date().toISOString().split('T')[0],
+          source: 'manual',
+        });
+      }
+
       return NextResponse.json(data, { status: 200 });
     }
 
@@ -108,6 +120,18 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Create transaction for the new holding purchase
+    if (newAvgCostBasis !== null && Number.isFinite(newAvgCostBasis) && newAvgCostBasis > 0) {
+      await supabase.from('transactions').insert({
+        account_id,
+        amount: -(newShares * newAvgCostBasis),
+        category: 'Investment Buy',
+        description: `Buy ${newShares}x ${normalizedTicker}`,
+        date: purchase_date ?? new Date().toISOString().split('T')[0],
+        source: 'manual',
+      });
     }
 
     return NextResponse.json(data, { status: 201 });

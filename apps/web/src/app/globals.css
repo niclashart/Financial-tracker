@@ -27,3 +27,12 @@ body {
   color: var(--foreground);
   background: var(--background);
 }
+
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background: #1a1a1a;
+  color: rgba(255, 255, 255, 0.9);
+}

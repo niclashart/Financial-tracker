@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { MarketSentimentOutput } from '@financeos/ai';
 
 interface SentimentCardProps {
@@ -37,6 +37,12 @@ export function SentimentCard({ holdings, locale = 'en' }: SentimentCardProps) {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (holdings.length > 0 && !result && !loading) {
+      handleAnalyze();
+    }
+  }, [holdings.length > 0]);
 
   const severityColors = {
     low: { bg: 'bg-[#4ADE80]/10', border: 'border-[#4ADE80]/20', text: 'text-[#4ADE80]' },

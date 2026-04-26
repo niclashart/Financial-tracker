@@ -54,15 +54,32 @@ export const MarketSentimentInputSchema = z.object({
 });
 
 export const MarketSentimentOutputSchema = z.object({
-  stress_score: z.number().min(0).max(100),
+  stress_score: z.coerce.number().min(0).max(100),
   severity: z.enum(['low', 'medium', 'high']),
-  summary: z.string(),
+  summary: z.string().default('Analysis complete.'),
   sector_breakdown: z.record(
     z.object({
-      percentage: z.number(),
-      outlook: z.string(),
+      percentage: z.coerce.number(),
+      outlook: z.string().default('Neutral'),
     })
-  ),
+  ).optional().default({}),
 });
 
 export type MarketSentimentOutput = z.infer<typeof MarketSentimentOutputSchema>;
+
+// --- Fear & Greed Index Schemas ---
+
+export const FearGreedOutputSchema = z.object({
+  value: z.coerce.number().min(0).max(100),
+  label: z.enum(['Extreme Fear', 'Fear', 'Neutral', 'Greed', 'Extreme Greed']),
+  summary: z.string().default('Market analysis complete.'),
+  factors: z.array(
+    z.object({
+      name: z.string(),
+      signal: z.enum(['Fear', 'Neutral', 'Greed']),
+      detail: z.string().default(''),
+    })
+  ).optional().default([]),
+});
+
+export type FearGreedOutput = z.infer<typeof FearGreedOutputSchema>;
