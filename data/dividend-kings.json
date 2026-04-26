@@ -1,0 +1,23 @@
+[
+  { "ticker": "ABBV", "name": "AbbVie Inc.", "years": 52, "sector": "Healthcare" },
+  { "ticker": "ABT", "name": "Abbott Laboratories", "years": 52, "sector": "Healthcare" },
+  { "ticker": "ED", "name": "Consolidated Edison", "years": 50, "sector": "Utilities" },
+  { "ticker": "EMR", "name": "Emerson Electric Co.", "years": 66, "sector": "Industrials" },
+  { "ticker": "FRT", "name": "Federal Realty Investment Trust", "years": 56, "sector": "Real Estate" },
+  { "ticker": "GWW", "name": "W.W. Grainger", "years": 53, "sector": "Industrials" },
+  { "ticker": "HRL", "name": "Hormel Foods Corporation", "years": 58, "sector": "Consumer Staples" },
+  { "ticker": "JNJ", "name": "Johnson & Johnson", "years": 62, "sector": "Healthcare" },
+  { "ticker": "KMB", "name": "Kimberly-Clark Corporation", "years": 50, "sector": "Consumer Staples" },
+  { "ticker": "KO", "name": "The Coca-Cola Company", "years": 61, "sector": "Consumer Staples" },
+  { "ticker": "LEG", "name": "Leggett & Platt", "years": 52, "sector": "Consumer Discretionary" },
+  { "ticker": "LOW", "name": "Lowe's Companies", "years": 61, "sector": "Consumer Discretionary" },
+  { "ticker": "MMM", "name": "3M Company", "years": 64, "sector": "Industrials" },
+  { "ticker": "MO", "name": "Altria Group", "years": 54, "sector": "Consumer Staples" },
+  { "ticker": "NUE", "name": "Nucor Corporation", "years": 51, "sector": "Materials" },
+  { "ticker": "PEP", "name": "PepsiCo Inc.", "years": 52, "sector": "Consumer Staples" },
+  { "ticker": "PG", "name": "Procter & Gamble", "years": 67, "sector": "Consumer Staples" },
+  { "ticker": "PPG", "name": "PPG Industries", "years": 52, "sector": "Materials" },
+  { "ticker": "SYY", "name": "Sysco Corporation", "years": 53, "sector": "Consumer Staples" },
+  { "ticker": "TGT", "name": "Target Corporation", "years": 52, "sector": "Consumer Discretionary" },
+  { "ticker": "VFC", "name": "V.F. Corporation", "years": 50, "sector": "Consumer Discretionary" }
+]
