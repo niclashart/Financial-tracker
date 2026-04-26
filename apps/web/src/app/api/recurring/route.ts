@@ -23,14 +23,14 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const body = await request.json();
-  const { vendor_name, amount, category, period, next_due_date } = body;
+  const { vendor_name, amount, category, period, next_due_date, logo_url } = body;
   if (!vendor_name || !amount || !period) {
     return NextResponse.json({ error: 'vendor_name, amount, period required' }, { status: 400 });
   }
 
   const { data, error } = await supabase
     .from('recurring_items')
-    .insert({ user_id: user.id, vendor_name, amount, category, period, next_due_date })
+    .insert({ user_id: user.id, vendor_name, amount, category, period, next_due_date, logo_url })
     .select()
     .single();
 
