@@ -3,19 +3,24 @@
 import { createClient } from '@/lib/supabase/client';
 import { useRouter, usePathname } from 'next/navigation';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]> = {
   de: [
     { href: '/', label: 'Dashboard', icon: '📊' },
     { href: '/transactions', label: 'Transaktionen', icon: '💳' },
     { href: '/investments', label: 'Investments', icon: '📈' },
-    { href: '/insurance', label: 'Versicherungen', icon: '🛡️' },
+    { href: '/budgets', label: 'Budgets', icon: '📊' },
+    { href: '/goals', label: 'Ziele', icon: '🎯' },
+    { href: '/subscriptions', label: 'Abos', icon: '🔄' },
   ],
   en: [
     { href: '/', label: 'Dashboard', icon: '📊' },
     { href: '/transactions', label: 'Transactions', icon: '💳' },
     { href: '/investments', label: 'Investments', icon: '📈' },
-    { href: '/insurance', label: 'Insurance', icon: '🛡️' },
+    { href: '/budgets', label: 'Budgets', icon: '📊' },
+    { href: '/goals', label: 'Goals', icon: '🎯' },
+    { href: '/subscriptions', label: 'Subs', icon: '🔄' },
   ],
 };
 
@@ -108,6 +113,10 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
               );
             })}
           </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <NotificationBell />
         </div>
 
         <DropdownMenu.Root>
