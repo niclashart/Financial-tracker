@@ -4,13 +4,23 @@ import { BudgetForm } from '@/components/budgets/BudgetForm';
 
 export const dynamic = 'force-dynamic';
 
+function toDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export default async function BudgetsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
   const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const month = toDateKey(monthStart);
+  const nextMonth = toDateKey(nextMonthStart);
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -28,16 +38,33 @@ export default async function BudgetsPage() {
     .eq('month', month)
     .order('category');
 
-  const budgetsWithSpend = await Promise.all((budgets ?? []).map(async (b) => {
+  const { data: accounts } = await supabase
+    .from('accounts')
+    .select('id')
+    .eq('user_id', user.id);
+
+  const accountIds = (accounts ?? []).map((account) => account.id);
+  const categories = [...new Set((budgets ?? []).map((budget) => budget.category))];
+  const spendByCategory = new Map<string, number>();
+
+  if (accountIds.length > 0 && categories.length > 0) {
     const { data: txs } = await supabase
       .from('transactions')
-      .select('amount')
-      .eq('user_id', user.id)
-      .eq('category', b.category)
-      .gte('date', `${month}-01`)
-      .lt('date', `${month}-32`);
-    const spent = (txs ?? []).reduce((sum: number, t: { amount: number }) => sum + Math.abs(t.amount), 0);
-    return { ...b, current_spend: spent };
+      .select('amount, category')
+      .in('account_id', accountIds)
+      .in('category', categories)
+      .gte('date', month)
+      .lt('date', nextMonth);
+
+    for (const tx of txs ?? []) {
+      const category = tx.category ?? 'Other';
+      spendByCategory.set(category, (spendByCategory.get(category) ?? 0) + Math.abs(Number(tx.amount)));
+    }
+  }
+
+  const budgetsWithSpend = (budgets ?? []).map((budget) => ({
+    ...budget,
+    current_spend: spendByCategory.get(budget.category) ?? 0,
   }));
 
   return (
@@ -46,7 +73,7 @@ export default async function BudgetsPage() {
         {locale === 'de' ? 'Budgets' : 'Budgets'}
       </h1>
       <p className="text-sm text-white/50">
-        {locale === 'de' ? `Monat: ${month}` : `Month: ${month}`}
+        {locale === 'de' ? `Monat: ${month.slice(0, 7)}` : `Month: ${month.slice(0, 7)}`}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

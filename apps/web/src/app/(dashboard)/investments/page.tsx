@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getQuote, getProfile, getNews } from '@/lib/yahoo-finance';
 import { HoldingsTable } from '@/components/investments/HoldingsTable';
 import { SentimentCard } from '@/components/investments/SentimentCard';
+import { FearGreedCard } from '@/components/investments/FearGreedCard';
 import { AddHoldingForm } from '@/components/investments/AddHoldingForm';
 import { PortfolioSummary } from '@/components/investments/PortfolioSummary';
 import { AllocationChart } from '@/components/investments/AllocationChart';
@@ -248,7 +249,10 @@ export default async function InvestmentsPage() {
           </div>
         </div>
 
-        <SentimentCard holdings={holdingsForSentiment} locale={locale} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <SentimentCard holdings={holdingsForSentiment} locale={locale} />
+          <FearGreedCard locale={locale} />
+        </div>
 
         <PortfolioNews articles={newsArticles} locale={locale} />
       </div>

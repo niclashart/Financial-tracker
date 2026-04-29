@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface BrokerAccount {
   account_id: string;
@@ -10,6 +11,8 @@ interface BrokerAccount {
 let hasRunAutoBrokerSync = false;
 
 export function AutoBrokerSync() {
+  const router = useRouter();
+
   useEffect(() => {
     if (hasRunAutoBrokerSync) return;
     hasRunAutoBrokerSync = true;
@@ -20,15 +23,21 @@ export function AutoBrokerSync() {
         if (!keysRes.ok) return;
 
         const accounts = (await keysRes.json()) as BrokerAccount[];
+        let synced = false;
 
         for (const account of accounts) {
           if (!account.has_key) continue;
 
-          await fetch('/api/broker/sync', {
+          const syncRes = await fetch('/api/broker/sync', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ account_id: account.account_id }),
           });
+          synced = synced || syncRes.ok;
+        }
+
+        if (synced) {
+          router.refresh();
         }
       } catch (error) {
         console.warn('Automatic broker sync failed:', error);
@@ -36,7 +45,7 @@ export function AutoBrokerSync() {
     }
 
     void syncAccountsWithStoredKeys();
-  }, []);
+  }, [router]);
 
   return null;
 }

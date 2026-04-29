@@ -5,22 +5,28 @@ import { InsightsPanel } from '@/components/dashboard/InsightsPanel';
 
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 import { TransactionList } from '@/components/transactions/TransactionList';
-import { getTotalAssets, getTotalLiabilities, type StockQuote } from '@financeos/core';
+import { getTotalAssets, getTotalLiabilities } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
-import { getQuote } from '@/lib/yahoo-finance';
-import { syncDividendTransactions } from '@/lib/dividend-sync';
 
 import { BudgetOverview } from '@/components/budgets/BudgetOverview';
 import { GoalProgress } from '@/components/goals/GoalProgress';
 import { UpcomingBills } from '@/components/recurring/UpcomingBills';
+import { SpendingBreakdown } from '@/components/dashboard/SpendingBreakdown';
+import { CashFlowForecast } from '@/components/dashboard/CashFlowForecast';
 
 export const dynamic = 'force-dynamic';
+
+function toDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 export default async function DashboardPage() {
   let accounts: any[] = [];
   let transactions: any[] = [];
   let holdings: any[] = [];
-  let quotes: Record<string, StockQuote> = {};
   let insights: any[] = [];
   let snapshots: any[] = [];
   let currency = 'USD';
@@ -56,9 +62,6 @@ export default async function DashboardPage() {
     insights = insightsRes.data ?? [];
     snapshots = snapshotsRes.data ?? [];
 
-    // Sync dividend transactions before fetching
-    try { await syncDividendTransactions(user.id); } catch {}
-
     // Fetch transactions for account IDs the user owns
     if (accounts.length > 0) {
       const accountIds = accounts.map((a: any) => a.id);
@@ -76,29 +79,14 @@ export default async function DashboardPage() {
       ]);
       transactions = transactionsRes.data ?? [];
       holdings = holdingsRes.data ?? [];
-
-      const uniqueTickers = [...new Set(
-        holdings
-          .map((h: any) => String(h.ticker ?? '').toUpperCase())
-          .filter(Boolean),
-      )];
-      const quoteResults = await Promise.allSettled(
-        uniqueTickers.map(async (ticker) => ({
-          ticker,
-          quote: await getQuote(ticker),
-        })),
-      );
-
-      for (const r of quoteResults) {
-        if (r.status === 'fulfilled') {
-          quotes[r.value.ticker] = r.value.quote;
-        }
-      }
     }
 
     // Tier 1 data
     const now = new Date();
-    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const month = toDateKey(monthStart);
+    const nextMonth = toDateKey(nextMonthStart);
 
     const [rawBudgets, rawGoals, rawRecurring] = await Promise.all([
       supabase.from('budgets').select('*').eq('user_id', user.id).eq('month', month).order('category'),
@@ -110,17 +98,30 @@ export default async function DashboardPage() {
     goals = (rawGoals.data ?? []) as import('@financeos/core').SavingsGoal[];
     recurring = (rawRecurring.data ?? []) as import('@financeos/core').RecurringItem[];
 
-    budgetsWithSpend = await Promise.all(budgets.map(async (b: any) => {
+    if (budgets.length > 0 && accounts.length > 0) {
+      const categories = budgets.map((b: any) => b.category);
+      const accountIds = accounts.map((a: any) => a.id);
       const { data: txs } = await supabase
         .from('transactions')
-        .select('amount')
-        .eq('user_id', user.id)
-        .eq('category', b.category)
-        .gte('date', `${month}-01`)
-        .lt('date', `${month}-32`);
-      const spent = (txs ?? []).reduce((sum: number, t: any) => sum + Math.abs(t.amount), 0);
-      return { ...b, current_spend: spent };
-    }));
+        .select('amount, category')
+        .in('account_id', accountIds)
+        .in('category', categories)
+        .gte('date', month)
+        .lt('date', nextMonth);
+
+      const spendByCategory = new Map<string, number>();
+      for (const tx of txs ?? []) {
+        const category = tx.category ?? 'Other';
+        spendByCategory.set(category, (spendByCategory.get(category) ?? 0) + Math.abs(Number(tx.amount)));
+      }
+
+      budgetsWithSpend = budgets.map((b: any) => ({
+        ...b,
+        current_spend: spendByCategory.get(b.category) ?? 0,
+      }));
+    } else {
+      budgetsWithSpend = budgets.map((b: any) => ({ ...b, current_spend: 0 }));
+    }
   } catch (e) {
     console.error('Dashboard data fetch error:', e);
   }
@@ -128,12 +129,10 @@ export default async function DashboardPage() {
   // Calculate dashboard metrics
   const nonInvestmentAccounts = accounts.filter((a: any) => a.type !== 'investment');
   const investmentHoldingsValue = holdings.reduce((sum: number, h: any) => {
-    const ticker = String(h.ticker ?? '').toUpperCase();
     const shares = Number(h.shares) || 0;
-    const quotePrice = quotes[ticker]?.price;
     const storedPrice = h.current_price != null ? Number(h.current_price) : null;
     const costBasis = h.avg_cost_basis != null ? Number(h.avg_cost_basis) : null;
-    const price = quotePrice ?? storedPrice ?? costBasis ?? 0;
+    const price = storedPrice ?? costBasis ?? 0;
 
     return sum + shares * price;
   }, 0);
@@ -196,9 +195,14 @@ export default async function DashboardPage() {
       </div>
 
       {/* Smart Input */}
-      <SmartInputBar currency={currency} locale={locale} />
+      <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
       <TransactionList transactions={transactions.slice(0, 8)} currency={currency} locale={locale} />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SpendingBreakdown transactions={recentTxns} currency={currency} locale={locale} />
+        <CashFlowForecast items={recurring} currency={currency} locale={locale} />
+      </div>
 
       {/* Tier 1 Widgets */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

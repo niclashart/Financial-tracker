@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import type { BrokerSyncResult, T212Environment } from '@/lib/trading212/types';
 import { GlassSelect } from '@/components/shared/GlassSelect';
 
@@ -20,6 +21,7 @@ interface BrokerSettingsProps {
 }
 
 export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps) {
+  const router = useRouter();
   const [apiKey, setApiKey] = useState('');
   const [apiSecret, setApiSecret] = useState('');
   const [environment, setEnvironment] = useState<T212Environment>('live');
@@ -138,6 +140,7 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
       if (res.ok) {
         setSyncResult(data);
         setTestResult('success');
+        router.refresh();
       } else {
         setSyncResult({ processed: 0, imported: 0, skipped: 0, errors: [data.error] });
         setTestResult('error');

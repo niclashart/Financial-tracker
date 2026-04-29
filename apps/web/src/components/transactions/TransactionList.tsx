@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import type { Transaction } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
@@ -26,8 +27,49 @@ const CATEGORY_COLORS: Record<string, string> = {
   Other: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
 };
 
+type TransactionFilter = 'all' | 'income' | 'expenses';
+type TransactionSort = 'newest' | 'oldest' | 'amount_desc' | 'amount_asc';
+
 export function TransactionList({ transactions, currency = 'USD', locale = 'en' }: TransactionListProps) {
   const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<TransactionFilter>('all');
+  const [sort, setSort] = useState<TransactionSort>('newest');
+  const incomeCategories = useMemo(() => new Set(['Income', 'Dividend']), []);
+
+  const filteredTransactions = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    return transactions
+      .filter((tx) => {
+        const isIncome = tx.amount > 0 || incomeCategories.has(tx.category ?? '');
+        if (filter === 'income' && !isIncome) return false;
+        if (filter === 'expenses' && isIncome) return false;
+        if (!normalizedQuery) return true;
+
+        return [tx.vendor, tx.description, tx.category]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(normalizedQuery));
+      })
+      .sort((a, b) => {
+        if (sort === 'oldest') return new Date(a.date).getTime() - new Date(b.date).getTime();
+        if (sort === 'amount_desc') return Math.abs(b.amount) - Math.abs(a.amount);
+        if (sort === 'amount_asc') return Math.abs(a.amount) - Math.abs(b.amount);
+        return new Date(b.date).getTime() - new Date(a.date).getTime();
+      });
+  }, [filter, incomeCategories, query, sort, transactions]);
+
+  const totals = useMemo(() => {
+    return filteredTransactions.reduce(
+      (acc, tx) => {
+        const isIncome = tx.amount > 0 || incomeCategories.has(tx.category ?? '');
+        if (isIncome) acc.income += Math.abs(tx.amount);
+        else acc.expenses += Math.abs(tx.amount);
+        return acc;
+      },
+      { income: 0, expenses: 0 },
+    );
+  }, [filteredTransactions, incomeCategories]);
 
   if (transactions.length === 0) {
     return (
@@ -44,13 +86,65 @@ export function TransactionList({ transactions, currency = 'USD', locale = 'en' 
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
       <div className="border-t border-white/[0.04] px-5 py-3">
-        <h3 className="text-sm font-semibold text-white/[0.9]">
-          {locale === 'de' ? 'Letzte Transaktionen' : 'Recent Transactions'}
-        </h3>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-white/[0.9]">
+              {locale === 'de' ? 'Letzte Transaktionen' : 'Recent Transactions'}
+            </h3>
+            <p className="mt-1 text-[11px] text-white/[0.4]">
+              {locale === 'de'
+                ? `${filteredTransactions.length} von ${transactions.length} · Einnahmen ${formatCurrency(totals.income, currency, locale)} · Ausgaben ${formatCurrency(totals.expenses, currency, locale)}`
+                : `${filteredTransactions.length} of ${transactions.length} · Income ${formatCurrency(totals.income, currency, locale)} · Expenses ${formatCurrency(totals.expenses, currency, locale)}`}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={locale === 'de' ? 'Suchen' : 'Search'}
+              className="h-9 min-w-0 rounded-none border border-white/[0.08] bg-white/[0.03] px-3 text-sm text-white placeholder:text-white/[0.3] focus:border-white/[0.2] focus:ring-2 focus:ring-white/[0.2] sm:w-44"
+            />
+            <div className="flex h-9 overflow-hidden rounded-none border border-white/[0.08]">
+              {(['all', 'expenses', 'income'] as TransactionFilter[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setFilter(value)}
+                  className={`px-3 text-xs transition-all ${
+                    filter === value
+                      ? 'bg-white/[0.12] text-white'
+                      : 'bg-white/[0.03] text-white/[0.55] hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {value === 'all'
+                    ? (locale === 'de' ? 'Alle' : 'All')
+                    : value === 'expenses'
+                      ? (locale === 'de' ? 'Ausgaben' : 'Expenses')
+                      : (locale === 'de' ? 'Einnahmen' : 'Income')}
+                </button>
+              ))}
+            </div>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as TransactionSort)}
+              className="h-9 rounded-none border border-white/[0.08] bg-white/[0.03] px-3 text-sm text-white focus:border-white/[0.2] focus:ring-2 focus:ring-white/[0.2]"
+            >
+              <option value="newest">{locale === 'de' ? 'Neueste' : 'Newest'}</option>
+              <option value="oldest">{locale === 'de' ? 'Älteste' : 'Oldest'}</option>
+              <option value="amount_desc">{locale === 'de' ? 'Betrag hoch' : 'Amount high'}</option>
+              <option value="amount_asc">{locale === 'de' ? 'Betrag niedrig' : 'Amount low'}</option>
+            </select>
+          </div>
+        </div>
       </div>
       <div className="divide-y divide-white/[0.04]">
-        {transactions.map((tx) => {
-          const isExpense = tx.amount < 0 && tx.category !== 'Income' && tx.category !== 'Dividend';
+        {filteredTransactions.length === 0 ? (
+          <div className="px-5 py-8 text-center text-sm text-white/[0.45]">
+            {locale === 'de' ? 'Keine Treffer.' : 'No matches.'}
+          </div>
+        ) : filteredTransactions.map((tx) => {
+          const isExpense = tx.amount < 0 && !incomeCategories.has(tx.category ?? '');
           const colorClass = CATEGORY_COLORS[tx.category ?? 'Other'] ?? CATEGORY_COLORS.Other;
           return (
             <div key={tx.id} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.03] transition-all">

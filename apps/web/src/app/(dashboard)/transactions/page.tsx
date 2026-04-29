@@ -2,14 +2,37 @@ import { createClient } from '@/lib/supabase/server';
 import { TransactionList } from '@/components/transactions/TransactionList';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
+import { SpendingBreakdown } from '@/components/dashboard/SpendingBreakdown';
 
 export const dynamic = 'force-dynamic';
 
-export default async function TransactionsPage() {
+function normalizeMonthKey(month: string) {
+  return month.length === 7 ? `${month}-01` : month;
+}
+
+function nextMonthKey(month: string) {
+  const start = new Date(normalizeMonthKey(month));
+  const next = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+  const year = next.getFullYear();
+  const nextMonth = String(next.getMonth() + 1).padStart(2, '0');
+  return `${year}-${nextMonth}-01`;
+}
+
+interface TransactionsPageProps {
+  searchParams?: Promise<{
+    category?: string;
+    month?: string;
+  }>;
+}
+
+export default async function TransactionsPage({ searchParams }: TransactionsPageProps) {
   let accounts: any[] = [];
   let transactions: any[] = [];
   let currency = 'USD';
   let locale = 'en';
+  const params = await searchParams;
+  const categoryFilter = params?.category;
+  const monthFilter = params?.month ? normalizeMonthKey(params.month) : null;
 
   try {
     const supabase = await createClient();
@@ -31,12 +54,20 @@ export default async function TransactionsPage() {
 
     if (accounts.length > 0) {
       const accountIds = accounts.map((a: any) => a.id);
-      const { data: txData } = await supabase
+      let txQuery = supabase
         .from('transactions')
         .select('*')
         .in('account_id', accountIds)
-        .order('date', { ascending: false })
-        .limit(50);
+        .order('date', { ascending: false });
+
+      if (categoryFilter) txQuery = txQuery.eq('category', categoryFilter);
+      if (monthFilter) {
+        txQuery = txQuery
+          .gte('date', monthFilter)
+          .lt('date', nextMonthKey(monthFilter));
+      }
+
+      const { data: txData } = await txQuery.limit(100);
       transactions = txData ?? [];
     }
   } catch (e) {
@@ -48,10 +79,22 @@ export default async function TransactionsPage() {
       <h1 className="text-xl font-bold text-white/[0.9]">
         {locale === 'de' ? 'Transaktionen' : 'Transactions'}
       </h1>
+      {(categoryFilter || monthFilter) && (
+        <p className="text-sm text-white/[0.5]">
+          {locale === 'de' ? 'Filter' : 'Filter'}: {[categoryFilter, monthFilter?.slice(0, 7)].filter(Boolean).join(' · ')}
+        </p>
+      )}
 
-      <SmartInputBar currency={currency} locale={locale} />
+      <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
       <TransactionForm accounts={accounts} locale={locale} />
+
+      <SpendingBreakdown
+        transactions={transactions}
+        currency={currency}
+        locale={locale}
+        title={locale === 'de' ? 'Ausgaben nach Kategorie' : 'Expenses by Category'}
+      />
 
       <TransactionList transactions={transactions} currency={currency} locale={locale} />
     </div>

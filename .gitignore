@@ -1,6 +1,8 @@
 node_modules
 .next
 dist
+target
+apps/web/src-tauri/target
 .turbo
 .env
 .env.local

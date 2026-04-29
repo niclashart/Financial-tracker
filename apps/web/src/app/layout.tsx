@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, JetBrains_Mono, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -14,6 +14,13 @@ const mono = JetBrains_Mono({
   weight: ['300', '400', '500'],
 });
 
+const serif = Instrument_Serif({
+  subsets: ['latin'],
+  variable: '--font-serif',
+  style: ['normal', 'italic'],
+  weight: '400',
+});
+
 export const metadata: Metadata = {
   title: 'FinanceOS — Unified Financial Tracker',
   description: 'Track spending, investments, and insurance in one place',
@@ -22,7 +29,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${jakarta.variable} ${mono.variable} font-sans min-h-screen bg-[#0f0f0f] antialiased`}>
+      <body className={`${jakarta.variable} ${mono.variable} ${serif.variable} font-sans min-h-screen bg-[#0a0a0a] antialiased noise-overlay`}>
         {children}
       </body>
     </html>

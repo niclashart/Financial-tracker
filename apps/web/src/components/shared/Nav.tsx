@@ -7,7 +7,7 @@ import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]> = {
   de: [
-    { href: '/', label: 'Dashboard', icon: '📊' },
+    { href: '/dashboard', label: 'Dashboard', icon: '📊' },
     { href: '/transactions', label: 'Transaktionen', icon: '💳' },
     { href: '/investments', label: 'Investments', icon: '📈' },
     { href: '/budgets', label: 'Budgets', icon: '📊' },
@@ -15,7 +15,7 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/subscriptions', label: 'Abos', icon: '🔄' },
   ],
   en: [
-    { href: '/', label: 'Dashboard', icon: '📊' },
+    { href: '/dashboard', label: 'Dashboard', icon: '📊' },
     { href: '/transactions', label: 'Transactions', icon: '💳' },
     { href: '/investments', label: 'Investments', icon: '📈' },
     { href: '/budgets', label: 'Budgets', icon: '📊' },

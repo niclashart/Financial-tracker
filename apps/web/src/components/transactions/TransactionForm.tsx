@@ -124,6 +124,7 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
   const [vendor, setVendor] = useState(initialData?.vendor ?? '');
   const [date, setDate] = useState(initialData?.date ?? new Date().toISOString().split('T')[0]);
   const [description, setDescription] = useState(initialData?.description ?? '');
+  const [direction, setDirection] = useState<'expense' | 'income'>('expense');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -181,7 +182,7 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           account_id: accountId,
-          amount: parseFloat(amount),
+          amount: direction === 'expense' ? -Math.abs(parseFloat(amount)) : Math.abs(parseFloat(amount)),
           category,
           vendor,
           date,
@@ -202,10 +203,12 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
       }
 
       setAmount('');
+      setDirection('expense');
       setCategory('');
       setVendor('');
       setDescription('');
       setSuccess(true);
+      router.refresh();
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save transaction');
@@ -229,6 +232,35 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
         {locale === 'de' ? 'Transaktion hinzufügen' : 'Add Transaction'}
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
+            {locale === 'de' ? 'Typ' : 'Type'}
+          </label>
+          <div className="mt-1 flex rounded-none border border-white/[0.08] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setDirection('expense')}
+              className={`flex-1 px-3 py-1.5 text-sm font-medium transition-all ${
+                direction === 'expense'
+                  ? 'bg-[#ef4444]/20 text-[#ef4444] border-b-2 border-[#ef4444]'
+                  : 'bg-white/[0.03] text-white/[0.5] hover:bg-white/[0.06]'
+              }`}
+            >
+              {locale === 'de' ? 'Ausgabe' : 'Expense'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDirection('income')}
+              className={`flex-1 px-3 py-1.5 text-sm font-medium transition-all ${
+                direction === 'income'
+                  ? 'bg-[#4ADE80]/20 text-[#4ADE80] border-b-2 border-[#4ADE80]'
+                  : 'bg-white/[0.03] text-white/[0.5] hover:bg-white/[0.06]'
+              }`}
+            >
+              {locale === 'de' ? 'Einnahme' : 'Income'}
+            </button>
+          </div>
+        </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Account</label>
           <select

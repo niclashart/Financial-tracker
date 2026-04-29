@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { SettingsForm } from '@/components/settings/SettingsForm';
 import { BrokerSettings } from '@/components/investments/BrokerSettings';
+import { BillingSection } from '@/components/settings/BillingSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -87,6 +88,8 @@ export default async function SettingsPage() {
         </p>
         <BrokerSettings accounts={accounts ?? []} locale={locale} />
       </div>
+
+      <BillingSection locale={locale} />
     </div>
   );
 }

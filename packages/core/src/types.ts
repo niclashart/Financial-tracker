@@ -214,6 +214,7 @@ export interface RecurringItem {
   next_due_date: string | null;
   last_seen_date: string | null;
   is_active: boolean;
+  logo_url: string | null;
   created_at: string;
 }
 

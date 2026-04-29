@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { fetchPositions, fetchTransactions, fetchDividends, T212ApiError } from '@/lib/trading212/api-client';
 import { decrypt } from '@/lib/crypto';
@@ -223,6 +224,9 @@ export async function POST(request: NextRequest) {
       records_skipped: totalSkipped,
       error_details: errors.length > 0 ? { errors } : null,
     });
+
+    revalidatePath('/investments');
+    revalidatePath('/dashboard');
 
     return NextResponse.json({
       imported: totalImported,

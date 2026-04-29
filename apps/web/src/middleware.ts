@@ -29,17 +29,24 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Protect dashboard routes
-  if (!user && !request.nextUrl.pathname.startsWith('/auth')) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/auth/login';
-    return NextResponse.redirect(url);
+  const isPublicRoute = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/auth');
+  const isPricingPage = request.nextUrl.pathname.startsWith('/pricing');
+  const isWebhook = request.nextUrl.pathname.startsWith('/api/webhooks');
+
+  // Webhooks skip auth/subscription checks
+  if (isWebhook) {
+    return supabaseResponse;
   }
 
-  // Redirect logged-in users away from auth pages
-  if (user && request.nextUrl.pathname.startsWith('/auth')) {
+  // Public routes always accessible
+  if (isPublicRoute || isPricingPage) {
+    return supabaseResponse;
+  }
+
+  // Protect all other routes — must be authenticated
+  if (!user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/';
+    url.pathname = '/auth/login';
     return NextResponse.redirect(url);
   }
 

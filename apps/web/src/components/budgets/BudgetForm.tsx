@@ -9,6 +9,13 @@ const CATEGORIES = [
   'Subscriptions', 'Travel', 'Income', 'Other',
 ];
 
+function currentMonthKey() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}-01`;
+}
+
 interface BudgetFormProps {
   locale?: string;
   currency?: string;
@@ -20,9 +27,7 @@ export function BudgetForm({ locale = 'en' }: BudgetFormProps) {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [limit, setLimit] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const month = currentMonthKey();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
