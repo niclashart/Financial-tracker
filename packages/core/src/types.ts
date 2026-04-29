@@ -164,7 +164,7 @@ export interface NewsArticle {
   relatedTickers: string[];
 }
 
-export type ChartRange = '1D' | '5D' | '1M' | '3M' | '6M' | '1Y' | '5Y' | 'MAX';
+export type ChartRange = '1D' | '5D' | '1W' | '1M' | '3M' | '6M' | '1Y' | '5Y' | 'MAX';
 
 export interface AiInsight {
   id: string;

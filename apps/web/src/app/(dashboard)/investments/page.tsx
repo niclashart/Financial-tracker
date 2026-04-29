@@ -207,6 +207,8 @@ export default async function InvestmentsPage() {
       ticker: String(h.ticker ?? '').toUpperCase(),
       shares: Number(h.shares),
       purchaseDate: h.purchase_date ?? h.last_updated?.split('T')[0] ?? null,
+      currentPrice: quotes[String(h.ticker ?? '').toUpperCase()]?.price
+        ?? (h.current_price != null ? Number(h.current_price) : null),
     }));
 
     return (

@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import type { ChartRange, StockChartData } from '@financeos/core';
 
-const RANGES: ChartRange[] = ['1D', '5D', '1M', '3M', '6M', '1Y', '5Y', 'MAX'];
+const RANGES: ChartRange[] = ['1D', '5D', '1W', '1M', '3M', '6M', '1Y', '5Y', 'MAX'];
 
 interface StockPriceChartProps {
   ticker: string;
@@ -19,7 +19,7 @@ interface StockPriceChartProps {
 
 function formatXAxis(timestamp: number, range: ChartRange) {
   const d = new Date(timestamp);
-  if (range === '1D' || range === '5D') {
+  if (range === '1D' || range === '5D' || range === '1W') {
     return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   }
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });

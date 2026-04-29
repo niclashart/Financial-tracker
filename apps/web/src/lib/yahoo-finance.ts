@@ -127,6 +127,7 @@ export async function getChart(
   const intervalMap: Record<ChartRange, string> = {
     '1D': '5m',
     '5D': '15m',
+    '1W': '30m',
     '1M': '1h',
     '3M': '1h',
     '6M': '1d',
@@ -139,6 +140,7 @@ export async function getChart(
   const period1Map: Record<ChartRange, Date> = {
     '1D': new Date(now.getTime() - 24 * 60 * 60 * 1000),
     '5D': new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+    '1W': new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
     '1M': new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()),
     '3M': new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()),
     '6M': new Date(now.getFullYear(), now.getMonth() - 6, now.getDate()),

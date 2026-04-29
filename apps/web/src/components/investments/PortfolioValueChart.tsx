@@ -12,12 +12,13 @@ import {
 import type { ChartRange } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
-const RANGES: ChartRange[] = ['1M', '3M', '6M', '1Y', '5Y', 'MAX'];
+const RANGES: ChartRange[] = ['1D', '1W', '1M', '3M', '6M', '1Y', '5Y', 'MAX'];
 
 interface Holding {
   ticker: string;
   shares: number;
   purchaseDate?: string | null;
+  currentPrice?: number | null;
 }
 
 interface InvestmentTransaction {
@@ -37,10 +38,86 @@ interface PortfolioValueChartProps {
 function formatDate(ts: number, range: ChartRange, locale: string) {
   const d = new Date(ts);
   const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
-  if (range === '1M' || range === '3M') {
+  if (range === '1D') {
+    return d.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' });
+  }
+  if (range === '1W' || range === '5D' || range === '1M' || range === '3M') {
     return d.toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' });
   }
   return d.toLocaleDateString(dateLocale, { month: 'short', year: '2-digit' });
+}
+
+function formatTooltipDate(ts: number, range: ChartRange, locale: string) {
+  const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
+  const d = new Date(ts);
+  if (range === '1D' || range === '1W' || range === '5D') {
+    return d.toLocaleString(dateLocale, {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  return d.toLocaleDateString(dateLocale, { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function bucketTimestamp(timestamp: number, range: ChartRange) {
+  if (range === '1D' || range === '1W' || range === '5D') return timestamp;
+
+  return toDay(timestamp);
+}
+
+function currentSharesByTicker(holdings: Holding[]) {
+  const shares = new Map<string, number>();
+  for (const holding of holdings) {
+    shares.set(holding.ticker, (shares.get(holding.ticker) ?? 0) + holding.shares);
+  }
+  return shares;
+}
+
+function buildValidTransactionsByTicker(
+  holdings: Holding[],
+  transactions: InvestmentTransaction[],
+) {
+  const currentShares = currentSharesByTicker(holdings);
+  const transactionsByTicker = new Map<string, InvestmentTransaction[]>();
+
+  for (const tx of transactions) {
+    const list = transactionsByTicker.get(tx.ticker) ?? [];
+    list.push(tx);
+    transactionsByTicker.set(tx.ticker, list);
+  }
+
+  for (const [ticker, list] of transactionsByTicker) {
+    const transactionShares = list.reduce(
+      (sum, tx) => sum + (tx.action === 'buy' ? tx.shares : -tx.shares),
+      0,
+    );
+    const holdingShares = currentShares.get(ticker) ?? 0;
+    if (Math.abs(transactionShares - holdingShares) > 0.0001) {
+      transactionsByTicker.delete(ticker);
+    }
+  }
+
+  return transactionsByTicker;
+}
+
+function currentPriceByTicker(holdings: Holding[]) {
+  const prices = new Map<string, number>();
+  for (const holding of holdings) {
+    if (holding.currentPrice == null) continue;
+    prices.set(holding.ticker, holding.currentPrice);
+  }
+  return prices;
+}
+
+function currentMarketValue(holdings: Holding[]) {
+  return holdings.reduce((sum, holding) => {
+    if (holding.currentPrice == null) return sum;
+    return sum + holding.shares * holding.currentPrice;
+  }, 0);
 }
 
 function toDay(value: number | string) {
@@ -130,12 +207,7 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
         }
 
         const portfolioStart = getHoldingStart(holdings, transactions);
-        const transactionsByTicker = new Map<string, InvestmentTransaction[]>();
-        for (const tx of transactions) {
-          const list = transactionsByTicker.get(tx.ticker) ?? [];
-          list.push(tx);
-          transactionsByTicker.set(tx.ticker, list);
-        }
+        const transactionsByTicker = buildValidTransactionsByTicker(holdings, transactions);
 
         const pricesByTicker = new Map<string, Map<number, number>>();
         const allDays = new Set<number>();
@@ -143,31 +215,39 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
           const prices = new Map<number, number>();
           for (const point of result.prices) {
             if (point.close == null) continue;
-            const day = toDay(point.timestamp);
-            if (portfolioStart != null && day < portfolioStart) continue;
-            prices.set(day, point.close);
-            allDays.add(day);
+            const bucket = bucketTimestamp(point.timestamp, range);
+            if (portfolioStart != null && toDay(bucket) < portfolioStart) continue;
+            prices.set(bucket, point.close);
+            allDays.add(bucket);
           }
           pricesByTicker.set(result.ticker, prices);
         }
 
         const lastCloseByTicker = new Map<string, number>();
+        const livePrices = currentPriceByTicker(holdings);
+        const liveValue = currentMarketValue(holdings);
         const sortedDays = [...allDays].sort((a, b) => a - b);
         const merged = sortedDays
-          .map((day) => {
+          .map((timestamp, index) => {
             for (const [ticker, prices] of pricesByTicker) {
-              const close = prices.get(day);
+              const close = prices.get(timestamp);
               if (close != null) lastCloseByTicker.set(ticker, close);
             }
 
+            const isLatestPoint = index === sortedDays.length - 1;
             let value = 0;
             for (const ticker of tickers) {
-              const shares = Math.max(0, sharesHeldOnDay(ticker, day, holdings, transactionsByTicker));
-              const close = lastCloseByTicker.get(ticker);
+              const shares = Math.max(0, sharesHeldOnDay(ticker, timestamp, holdings, transactionsByTicker));
+              const close = isLatestPoint
+                ? livePrices.get(ticker) ?? lastCloseByTicker.get(ticker)
+                : lastCloseByTicker.get(ticker);
               if (shares > 0 && close != null) value += shares * close;
             }
 
-            return { timestamp: day, value };
+            return {
+              timestamp,
+              value: isLatestPoint && liveValue > 0 ? liveValue : value,
+            };
           })
           .filter((point) => point.value > 0);
 
@@ -250,12 +330,7 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
                 backgroundColor: 'rgba(255,255,255,0.03)',
                 color: 'rgba(255,255,255,0.9)',
               }}
-              labelFormatter={(ts) =>
-                new Date(ts as number).toLocaleDateString(
-                  locale === 'de' ? 'de-DE' : 'en-US',
-                  { month: 'long', day: 'numeric', year: 'numeric' }
-                )
-              }
+              labelFormatter={(ts) => formatTooltipDate(ts as number, range, locale)}
               formatter={(value: number) => [
                 formatCurrency(value, currency, locale),
                 locale === 'de' ? 'Portfoliowert' : 'Portfolio Value',
