@@ -19,8 +19,16 @@ interface Holding {
   shares: number;
 }
 
+interface InvestmentTransaction {
+  ticker: string;
+  shares: number;
+  action: 'buy' | 'sell';
+  date: string;
+}
+
 interface PortfolioValueChartProps {
   holdings: Holding[];
+  transactions?: InvestmentTransaction[];
   currency?: string;
   locale?: string;
 }
@@ -34,7 +42,44 @@ function formatDate(ts: number, range: ChartRange, locale: string) {
   return d.toLocaleDateString(dateLocale, { month: 'short', year: '2-digit' });
 }
 
-export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' }: PortfolioValueChartProps) {
+function toDay(value: number | string) {
+  return new Date(value).setHours(0, 0, 0, 0);
+}
+
+function getHoldingStart(holdings: Holding[], transactions: InvestmentTransaction[]) {
+  const dates = [
+    ...holdings.map((h) => h.purchaseDate).filter(Boolean).map((date) => toDay(date as string)),
+    ...transactions.map((tx) => toDay(tx.date)),
+  ].filter((date) => Number.isFinite(date));
+
+  return dates.length > 0 ? Math.min(...dates) : null;
+}
+
+function sharesHeldOnDay(
+  ticker: string,
+  day: number,
+  holdings: Holding[],
+  transactionsByTicker: Map<string, InvestmentTransaction[]>,
+) {
+  const tickerTransactions = transactionsByTicker.get(ticker);
+
+  if (tickerTransactions && tickerTransactions.length > 0) {
+    return tickerTransactions.reduce((sum, tx) => {
+      if (toDay(tx.date) > day) return sum;
+      return sum + (tx.action === 'buy' ? tx.shares : -tx.shares);
+    }, 0);
+  }
+
+  return holdings
+    .filter((holding) => holding.ticker === ticker)
+    .reduce((sum, holding) => {
+      const purchaseDay = holding.purchaseDate ? toDay(holding.purchaseDate) : null;
+      if (purchaseDay != null && day < purchaseDay) return sum;
+      return sum + holding.shares;
+    }, 0);
+}
+
+export function PortfolioValueChart({ holdings, transactions = [], currency = 'USD', locale = 'en' }: PortfolioValueChartProps) {
   const [range, setRange] = useState<ChartRange>('1Y');
   const gradientId = `portfolioGradient-${useId()}`;
   const [data, setData] = useState<{ timestamp: number; value: number }[]>([]);
@@ -52,21 +97,31 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
     setLoading(true);
     setError(null);
 
+    const tickers = [...new Set(holdings.map((h) => h.ticker).filter(Boolean))];
+
     Promise.allSettled(
-      holdings.filter((h) => h.ticker).map(async (h) => {
+      tickers.map(async (ticker) => {
         const res = await fetch(
-          `/api/stock/chart?ticker=${encodeURIComponent(h.ticker)}&range=${range}`
+          `/api/stock/chart?ticker=${encodeURIComponent(ticker)}&range=${range}`
         );
-        if (!res.ok) throw new Error(`Failed to fetch ${h.ticker}`);
+        if (!res.ok) throw new Error(`Failed to fetch ${ticker}`);
         const json = await res.json();
+<<<<<<< Updated upstream
         return { ticker: h.ticker, shares: h.shares, prices: json.data ?? [] };
+=======
+        return { ticker, prices: json.data ?? [] };
+>>>>>>> Stashed changes
       })
     )
       .then((results) => {
         if (cancelled) return;
 
         const successfulResults = results
+<<<<<<< Updated upstream
           .filter((result): result is PromiseFulfilledResult<{ ticker: string; shares: number; prices: { timestamp: number; close: number | null }[] }> => result.status === 'fulfilled')
+=======
+          .filter((result): result is PromiseFulfilledResult<{ ticker: string; prices: { timestamp: number; close: number | null }[] }> => result.status === 'fulfilled')
+>>>>>>> Stashed changes
           .map((result) => result.value);
 
         if (successfulResults.length === 0) {
@@ -81,6 +136,7 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
           return;
         }
 
+<<<<<<< Updated upstream
         // Build a map of date -> sum(shares * close) across all holdings
         const dateMap = new Map<number, number>();
 
@@ -91,12 +147,49 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
             const contribution = result.shares * point.close;
             dateMap.set(day, (dateMap.get(day) ?? 0) + contribution);
           }
+=======
+        const portfolioStart = getHoldingStart(holdings, transactions);
+        const transactionsByTicker = new Map<string, InvestmentTransaction[]>();
+        for (const tx of transactions) {
+          const list = transactionsByTicker.get(tx.ticker) ?? [];
+          list.push(tx);
+          transactionsByTicker.set(tx.ticker, list);
+>>>>>>> Stashed changes
         }
 
-        // Sort by date
-        const merged = Array.from(dateMap.entries())
-          .map(([timestamp, value]) => ({ timestamp, value }))
-          .sort((a, b) => a.timestamp - b.timestamp);
+        const pricesByTicker = new Map<string, Map<number, number>>();
+        const allDays = new Set<number>();
+        for (const result of successfulResults) {
+          const prices = new Map<number, number>();
+          for (const point of result.prices) {
+            if (point.close == null) continue;
+            const day = toDay(point.timestamp);
+            if (portfolioStart != null && day < portfolioStart) continue;
+            prices.set(day, point.close);
+            allDays.add(day);
+          }
+          pricesByTicker.set(result.ticker, prices);
+        }
+
+        const lastCloseByTicker = new Map<string, number>();
+        const sortedDays = [...allDays].sort((a, b) => a - b);
+        const merged = sortedDays
+          .map((day) => {
+            for (const [ticker, prices] of pricesByTicker) {
+              const close = prices.get(day);
+              if (close != null) lastCloseByTicker.set(ticker, close);
+            }
+
+            let value = 0;
+            for (const ticker of tickers) {
+              const shares = Math.max(0, sharesHeldOnDay(ticker, day, holdings, transactionsByTicker));
+              const close = lastCloseByTicker.get(ticker);
+              if (shares > 0 && close != null) value += shares * close;
+            }
+
+            return { timestamp: day, value };
+          })
+          .filter((point) => point.value > 0);
 
         setData(merged);
         setLoading(false);
@@ -109,7 +202,7 @@ export function PortfolioValueChart({ holdings, currency = 'USD', locale = 'en' 
       });
 
     return () => { cancelled = true; };
-  }, [holdings, range]);
+  }, [holdings, transactions, range]);
 
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">

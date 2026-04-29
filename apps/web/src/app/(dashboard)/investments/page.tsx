@@ -61,8 +61,32 @@ function aggregateHoldingsByTicker(holdings: any[]) {
   return [...byTicker.values()];
 }
 
+function earliestDate(current: string | null | undefined, next: string | null | undefined) {
+  if (!current) return next ?? null;
+  if (!next) return current;
+
+  return new Date(next).getTime() < new Date(current).getTime() ? next : current;
+}
+
+function parseInvestmentTransaction(tx: any) {
+  const description = String(tx.description ?? '');
+  const match = description.match(/\b(Buy|Sell)\s+([0-9]+(?:[.,][0-9]+)?)x\s+([A-Z0-9.-]+)\b/i);
+  const shares = match ? Number(match[2].replace(',', '.')) : NaN;
+
+  if (!match || !Number.isFinite(shares) || shares <= 0) return null;
+
+  return {
+    ticker: match[3].toUpperCase(),
+    shares,
+    action: match[1].toLowerCase() === 'sell' ? 'sell' as const : 'buy' as const,
+    date: tx.date,
+  };
+}
+
 export default async function InvestmentsPage() {
+  let rawHoldings: any[] = [];
   let holdings: any[] = [];
+  let investmentTransactions: any[] = [];
   let accounts: any[] = [];
   let currency = 'USD';
   let locale = 'en';
@@ -85,15 +109,29 @@ export default async function InvestmentsPage() {
     const accountIds = accounts.map((a: any) => a.id);
 
     if (accountIds.length > 0) {
-      const { data: holdingsData } = await supabase
-        .from('investment_holdings')
-        .select('*')
-        .in('account_id', accountIds);
-      holdings = aggregateHoldingsByTicker(holdingsData ?? []);
+      const [holdingsRes, transactionsRes] = await Promise.all([
+        supabase
+          .from('investment_holdings')
+          .select('*')
+          .in('account_id', accountIds),
+        supabase
+          .from('transactions')
+          .select('description, date')
+          .in('account_id', accountIds)
+          .in('category', ['Investment Buy', 'Investment Sell'])
+          .order('date', { ascending: true }),
+      ]);
+
+      rawHoldings = holdingsRes.data ?? [];
+      holdings = aggregateHoldingsByTicker(rawHoldings);
+      investmentTransactions = (transactionsRes.data ?? [])
+        .map(parseInvestmentTransaction)
+        .filter(Boolean);
     }
 
     // Background: refresh prices and fetch quotes/logos for all tickers
     const marketHoldings = holdings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
+    const marketRawHoldings = rawHoldings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
     const uniqueTickers = [...new Set(marketHoldings.map((h: any) => h.ticker))];
     const [quoteResults, newsResults] = await Promise.all([
       Promise.allSettled(
@@ -165,9 +203,10 @@ export default async function InvestmentsPage() {
       asset_type: h.asset_type,
     }));
 
-    const chartHoldings = marketHoldings.map((h: any) => ({
-      ticker: h.ticker,
+    const chartHoldings = marketRawHoldings.map((h: any) => ({
+      ticker: String(h.ticker ?? '').toUpperCase(),
       shares: Number(h.shares),
+      purchaseDate: h.purchase_date ?? h.last_updated?.split('T')[0] ?? null,
     }));
 
     return (
@@ -191,7 +230,12 @@ export default async function InvestmentsPage() {
           locale={locale}
         />
 
-        <PortfolioValueChart holdings={chartHoldings} currency={currency} locale={locale} />
+        <PortfolioValueChart
+          holdings={chartHoldings}
+          transactions={investmentTransactions}
+          currency={currency}
+          locale={locale}
+        />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
