@@ -53,7 +53,7 @@ function aggregateHoldingsByTicker(holdings: any[]) {
           : null;
     current.current_price = holding.current_price != null ? Number(holding.current_price) : current.current_price;
     current.name = current.name ?? holding.name;
-    current.purchase_date = current.purchase_date ?? holding.purchase_date;
+    current.purchase_date = earliestDate(current.purchase_date, holding.purchase_date);
     current.notes = current.notes ?? holding.notes;
     current.holdingIds.push(holding.id);
   }

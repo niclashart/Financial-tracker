@@ -17,6 +17,7 @@ const RANGES: ChartRange[] = ['1M', '3M', '6M', '1Y', '5Y', 'MAX'];
 interface Holding {
   ticker: string;
   shares: number;
+  purchaseDate?: string | null;
 }
 
 interface InvestmentTransaction {
@@ -106,22 +107,14 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
         );
         if (!res.ok) throw new Error(`Failed to fetch ${ticker}`);
         const json = await res.json();
-<<<<<<< Updated upstream
-        return { ticker: h.ticker, shares: h.shares, prices: json.data ?? [] };
-=======
         return { ticker, prices: json.data ?? [] };
->>>>>>> Stashed changes
       })
     )
       .then((results) => {
         if (cancelled) return;
 
         const successfulResults = results
-<<<<<<< Updated upstream
-          .filter((result): result is PromiseFulfilledResult<{ ticker: string; shares: number; prices: { timestamp: number; close: number | null }[] }> => result.status === 'fulfilled')
-=======
           .filter((result): result is PromiseFulfilledResult<{ ticker: string; prices: { timestamp: number; close: number | null }[] }> => result.status === 'fulfilled')
->>>>>>> Stashed changes
           .map((result) => result.value);
 
         if (successfulResults.length === 0) {
@@ -136,25 +129,12 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
           return;
         }
 
-<<<<<<< Updated upstream
-        // Build a map of date -> sum(shares * close) across all holdings
-        const dateMap = new Map<number, number>();
-
-        for (const result of successfulResults) {
-          for (const point of result.prices) {
-            const day = new Date(point.timestamp).setHours(0, 0, 0, 0);
-            if (point.close == null) continue;
-            const contribution = result.shares * point.close;
-            dateMap.set(day, (dateMap.get(day) ?? 0) + contribution);
-          }
-=======
         const portfolioStart = getHoldingStart(holdings, transactions);
         const transactionsByTicker = new Map<string, InvestmentTransaction[]>();
         for (const tx of transactions) {
           const list = transactionsByTicker.get(tx.ticker) ?? [];
           list.push(tx);
           transactionsByTicker.set(tx.ticker, list);
->>>>>>> Stashed changes
         }
 
         const pricesByTicker = new Map<string, Map<number, number>>();
