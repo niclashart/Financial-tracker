@@ -9,3 +9,4 @@ apps/web/src-tauri/target
 .env*.local
 *.tsbuildinfo
 .superpowers
+graphify-out/cache/

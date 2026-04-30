@@ -40,10 +40,10 @@ export function NetWorthChart({ data, currency = 'USD', locale = 'en' }: NetWort
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
       <p className="mb-4 text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
-        {locale === 'de' ? 'Vermöensentwicklung' : 'Net Worth Over Time'}
+        {locale === 'de' ? 'Vermögensentwicklung' : 'Net Worth Over Time'}
       </p>
       <ResponsiveContainer width="100%" height={240}>
-        <AreaChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+        <AreaChart data={data} margin={{ top: 5, right: 12, left: 4, bottom: 5 }}>
           <defs>
             <linearGradient id="netWorthGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#DA5427" stopOpacity={0.3} />
@@ -62,6 +62,7 @@ export function NetWorthChart({ data, currency = 'USD', locale = 'en' }: NetWort
           <YAxis
             tick={{ fontSize: 11, fill: 'rgba(255,255,255,0.35)' }}
             tickFormatter={(val: number) => formatCurrency(val, currency, locale)}
+            width={92}
           />
           <Tooltip
             contentStyle={{

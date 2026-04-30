@@ -1,6 +1,6 @@
 import YahooFinance from 'yahoo-finance2';
 
-const yahooFinance = new YahooFinance();
+const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 import { createClient } from '@/lib/supabase/server';
 import type {
   StockQuote,
@@ -21,6 +21,15 @@ const CACHE_TTL: Record<string, number> = {
   events: 60 * 60 * 1000,
   news: 30 * 60 * 1000,
 };
+
+const YAHOO_TICKER_ALIASES: Record<string, string[]> = {
+  VWCED: ['VWCE.DE'],
+};
+
+function yahooTickerCandidates(ticker: string) {
+  const normalized = ticker.trim().toUpperCase();
+  return [normalized, ...(YAHOO_TICKER_ALIASES[normalized] ?? [])];
+}
 
 function logoFromWebsite(website: string | null | undefined): string | null {
   if (!website) return null;
@@ -81,9 +90,22 @@ export async function getQuote(ticker: string): Promise<StockQuote> {
   if (cached) return cached;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const q = (await withRetry(() =>
-    yahooFinance.quote(ticker, {}, { validateResult: false }),
-  )) as any;
+  let q: any = null;
+  for (const yahooTicker of yahooTickerCandidates(ticker)) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const quote = (await withRetry(() =>
+        yahooFinance.quote(yahooTicker, {}, { validateResult: false }),
+      )) as any;
+      if (typeof quote?.regularMarketPrice === 'number' && quote.regularMarketPrice > 0) {
+        q = quote;
+        break;
+      }
+    } catch {
+      // Try next Yahoo symbol candidate.
+    }
+  }
+  if (!q) throw new Error(`No quote data found for ${ticker}`);
 
   const result: StockQuote = {
     ticker,
@@ -149,14 +171,26 @@ export async function getChart(
     MAX: new Date(1970, 0, 1),
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const result = (await withRetry(() =>
-    yahooFinance.chart(ticker, {
-      period1: period1Map[range],
-      period2: now,
-      interval: intervalMap[range] as any,
-    }),
-  )) as any;
+  let result: any = null;
+  for (const yahooTicker of yahooTickerCandidates(ticker)) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const chart = (await withRetry(() =>
+        yahooFinance.chart(yahooTicker, {
+          period1: period1Map[range],
+          period2: now,
+          interval: intervalMap[range] as any,
+        }),
+      )) as any;
+      if ((chart.quotes ?? []).some((q: any) => q.close !== null)) {
+        result = chart;
+        break;
+      }
+    } catch {
+      // Try next Yahoo symbol candidate.
+    }
+  }
+  if (!result) throw new Error(`No chart data found for ${ticker}`);
 
   const data: StockChartData[] = (result.quotes ?? [])
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -180,11 +214,24 @@ export async function getProfile(ticker: string): Promise<CompanyProfile> {
   if (cached) return cached;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const s = (await withRetry(() =>
-    yahooFinance.quoteSummary(ticker, {
-      modules: ['assetProfile', 'price'],
-    }),
-  )) as any;
+  let s: any = null;
+  for (const yahooTicker of yahooTickerCandidates(ticker)) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const summary = (await withRetry(() =>
+        yahooFinance.quoteSummary(yahooTicker, {
+          modules: ['assetProfile', 'price'],
+        }),
+      )) as any;
+      if (summary?.price || summary?.assetProfile) {
+        s = summary;
+        break;
+      }
+    } catch {
+      // Try next Yahoo symbol candidate.
+    }
+  }
+  if (!s) throw new Error(`No profile data found for ${ticker}`);
 
   const website: string | null = s.assetProfile?.website ?? null;
   const logo = logoFromWebsite(website);

@@ -23,6 +23,178 @@ function toDateKey(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+function buildNetWorthChartData(snapshots: any[], netWorth: number, transactions: any[]) {
+  const today = new Date();
+  const todayKey = toDateKey(today);
+
+  if (snapshots.length > 0) {
+    const points = snapshots
+      .map((s: any) => ({
+        date: s.snapshot_date,
+        netWorth: Number(s.net_worth),
+      }))
+      .filter((point) => point.date && Number.isFinite(point.netWorth));
+    const todayIndex = points.findIndex((point) => point.date === todayKey);
+
+    if (todayIndex >= 0) {
+      points[todayIndex] = { date: todayKey, netWorth };
+    } else {
+      points.push({ date: todayKey, netWorth });
+    }
+
+    return points.sort((a, b) => a.date.localeCompare(b.date)).slice(-90);
+  }
+
+  const ignoredCategories = new Set(['Investment Buy', 'Investment Sell']);
+  const points: { date: string; netWorth: number }[] = [];
+
+  for (let daysAgo = 84; daysAgo >= 0; daysAgo -= 7) {
+    const pointDate = new Date(today);
+    pointDate.setDate(today.getDate() - daysAgo);
+    const dateKey = toDateKey(pointDate);
+    const futureCashFlow = transactions
+      .filter((tx: any) => !ignoredCategories.has(tx.category))
+      .filter((tx: any) => tx.date > dateKey)
+      .reduce((sum: number, tx: any) => sum + Number(tx.amount), 0);
+
+    points.push({
+      date: dateKey,
+      netWorth: netWorth - futureCashFlow,
+    });
+  }
+
+  if (points.length === 0) {
+    return [
+      { date: toDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30)), netWorth },
+      { date: toDateKey(today), netWorth },
+    ];
+  }
+
+  return points;
+}
+
+function buildDashboardInsights({
+  netWorth,
+  cashFlow,
+  income,
+  expenses,
+  budgetsWithSpend,
+  recurring,
+  goals,
+  holdings,
+  currency,
+  locale,
+}: {
+  netWorth: number;
+  cashFlow: number;
+  income: number;
+  expenses: number;
+  budgetsWithSpend: any[];
+  recurring: any[];
+  goals: any[];
+  holdings: any[];
+  currency: string;
+  locale: string;
+}) {
+  const now = new Date().toISOString();
+  const generated = [];
+  const t = {
+    positiveCashFlow: locale === 'de'
+      ? `Dein 30-Tage-Cashflow ist positiv: ${formatCurrency(cashFlow, currency, locale)}.`
+      : `Your 30-day cash flow is positive: ${formatCurrency(cashFlow, currency, locale)}.`,
+    negativeCashFlow: locale === 'de'
+      ? `Dein 30-Tage-Cashflow ist negativ: ${formatCurrency(cashFlow, currency, locale)}. Pruefe groesste Ausgabentreiber.`
+      : `Your 30-day cash flow is negative: ${formatCurrency(cashFlow, currency, locale)}. Review biggest spending drivers.`,
+    noIncome: locale === 'de'
+      ? 'Keine Einnahmen in den letzten 30 Tagen erkannt.'
+      : 'No income detected in the last 30 days.',
+    noBudget: locale === 'de'
+      ? 'Noch keine Budgets fuer diesen Monat. Lege Limits fuer deine groessten Kategorien fest.'
+      : 'No budgets for this month yet. Add limits for your biggest categories.',
+    overBudget: (category: string) => locale === 'de'
+      ? `${category} liegt ueber Budget. Reduziere Ausgaben oder erhoehe Limit bewusst.`
+      : `${category} is over budget. Reduce spend or raise the limit intentionally.`,
+    upcomingBills: locale === 'de'
+      ? `${recurring.length} aktive wiederkehrende Zahlungen erkannt. Cashflow-Prognose bleibt dadurch planbarer.`
+      : `${recurring.length} active recurring payments detected. Cash-flow forecast is more predictable.`,
+    noGoals: locale === 'de'
+      ? 'Noch keine Sparziele. Ein Ziel macht ueberschuessigen Cashflow sichtbarer.'
+      : 'No savings goals yet. A goal makes surplus cash flow easier to direct.',
+    holdings: locale === 'de'
+      ? `${holdings.length} Investment-Positionen im Vermoegen beruecksichtigt.`
+      : `${holdings.length} investment positions included in net worth.`,
+  };
+
+  generated.push({
+    id: 'generated-cash-flow',
+    insight_text: cashFlow >= 0 ? t.positiveCashFlow : t.negativeCashFlow,
+    type: 'cashflow',
+    severity: cashFlow >= 0 ? 'info' : 'warning',
+    created_at: now,
+  });
+
+  if (income === 0 && expenses > 0) {
+    generated.push({
+      id: 'generated-income',
+      insight_text: t.noIncome,
+      type: 'income',
+      severity: 'warning',
+      created_at: now,
+    });
+  }
+
+  const overBudget = budgetsWithSpend.find((budget: any) => Number(budget.current_spend) > Number(budget.monthly_limit));
+  if (overBudget) {
+    generated.push({
+      id: 'generated-budget-over',
+      insight_text: t.overBudget(overBudget.category),
+      type: 'budget',
+      severity: 'warning',
+      created_at: now,
+    });
+  } else if (budgetsWithSpend.length === 0) {
+    generated.push({
+      id: 'generated-budget-empty',
+      insight_text: t.noBudget,
+      type: 'budget',
+      severity: 'info',
+      created_at: now,
+    });
+  }
+
+  if (recurring.length > 0) {
+    generated.push({
+      id: 'generated-recurring',
+      insight_text: t.upcomingBills,
+      type: 'recurring',
+      severity: 'info',
+      created_at: now,
+    });
+  }
+
+  if (goals.length === 0 && netWorth > 0) {
+    generated.push({
+      id: 'generated-goals',
+      insight_text: t.noGoals,
+      type: 'goals',
+      severity: 'info',
+      created_at: now,
+    });
+  }
+
+  if (holdings.length > 0) {
+    generated.push({
+      id: 'generated-holdings',
+      insight_text: t.holdings,
+      type: 'investment',
+      severity: 'info',
+      created_at: now,
+    });
+  }
+
+  return generated.slice(0, 5);
+}
+
 export default async function DashboardPage() {
   let accounts: any[] = [];
   let transactions: any[] = [];
@@ -154,17 +326,28 @@ export default async function DashboardPage() {
   const cashFlow = income - expenses;
 
   // Chart data
-  const chartData = snapshots.map((s: any) => ({
-    date: s.snapshot_date,
-    netWorth: Number(s.net_worth),
-  }));
+  const chartData = buildNetWorthChartData(snapshots, netWorth, transactions);
 
   // Net worth trend
-  const lastSnapshot = snapshots[snapshots.length - 1];
-  const prevSnapshot = snapshots[snapshots.length - 2];
-  const netWorthChange = lastSnapshot && prevSnapshot
-    ? ((Number(lastSnapshot.net_worth) - Number(prevSnapshot.net_worth)) / Number(prevSnapshot.net_worth)) * 100
+  const lastSnapshot = chartData[chartData.length - 1];
+  const prevSnapshot = chartData[chartData.length - 2];
+  const netWorthChange = lastSnapshot && prevSnapshot && Number(prevSnapshot.netWorth) !== 0
+    ? ((Number(lastSnapshot.netWorth) - Number(prevSnapshot.netWorth)) / Number(prevSnapshot.netWorth)) * 100
     : null;
+  const dashboardInsights = insights.length > 0
+    ? insights
+    : buildDashboardInsights({
+        netWorth,
+        cashFlow,
+        income,
+        expenses,
+        budgetsWithSpend,
+        recurring,
+        goals,
+        holdings,
+        currency,
+        locale,
+      });
 
   return (
     <div className="space-y-6">
@@ -191,7 +374,7 @@ export default async function DashboardPage() {
         <div className="lg:col-span-2">
           <NetWorthChart data={chartData} currency={currency} locale={locale} />
         </div>
-        <InsightsPanel insights={insights} locale={locale} />
+        <InsightsPanel insights={dashboardInsights} locale={locale} />
       </div>
 
       {/* Smart Input */}

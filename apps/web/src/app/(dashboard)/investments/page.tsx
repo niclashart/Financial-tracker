@@ -5,12 +5,14 @@ import { SentimentCard } from '@/components/investments/SentimentCard';
 import { FearGreedCard } from '@/components/investments/FearGreedCard';
 import { AddHoldingForm } from '@/components/investments/AddHoldingForm';
 import { PortfolioSummary } from '@/components/investments/PortfolioSummary';
+import { PortfolioInsights } from '@/components/investments/PortfolioInsights';
 import { AllocationChart } from '@/components/investments/AllocationChart';
 import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 import { PortfolioValueChart } from '@/components/investments/PortfolioValueChart';
+import { PortfolioXRay } from '@/components/investments/PortfolioXRay';
 import { PortfolioNews } from '@/components/investments/PortfolioNews';
 import { BrokerSyncButton } from '@/components/dashboard/BrokerSyncButton';
-import type { NewsArticle, StockQuote } from '@financeos/core';
+import type { CompanyProfile, NewsArticle, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
 
@@ -132,7 +134,6 @@ export default async function InvestmentsPage() {
 
     // Background: refresh prices and fetch quotes/logos for all tickers
     const marketHoldings = holdings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
-    const marketRawHoldings = rawHoldings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
     const uniqueTickers = [...new Set(marketHoldings.map((h: any) => h.ticker))];
     const [quoteResults, newsResults] = await Promise.all([
       Promise.allSettled(
@@ -144,7 +145,7 @@ export default async function InvestmentsPage() {
           return {
             ticker,
             quote: quote.status === 'fulfilled' ? quote.value : null,
-            logo: profile.status === 'fulfilled' ? profile.value.logo : null,
+            profile: profile.status === 'fulfilled' ? profile.value : null,
           };
         }),
       ),
@@ -158,11 +159,13 @@ export default async function InvestmentsPage() {
 
     const quotes: Record<string, StockQuote> = {};
     const logos: Record<string, string | null> = {};
+    const profiles: Record<string, CompanyProfile> = {};
 
     for (const r of quoteResults) {
       if (r.status === 'fulfilled' && r.value) {
         if (r.value.quote) quotes[r.value.ticker] = r.value.quote;
-        logos[r.value.ticker] = r.value.logo ?? null;
+        if (r.value.profile) profiles[r.value.ticker] = r.value.profile;
+        logos[r.value.ticker] = r.value.profile?.logo ?? null;
       }
     }
 
@@ -204,7 +207,7 @@ export default async function InvestmentsPage() {
       asset_type: h.asset_type,
     }));
 
-    const chartHoldings = marketRawHoldings.map((h: any) => ({
+    const chartHoldings = holdings.map((h: any) => ({
       ticker: String(h.ticker ?? '').toUpperCase(),
       shares: Number(h.shares),
       purchaseDate: h.purchase_date ?? h.last_updated?.split('T')[0] ?? null,
@@ -233,12 +236,16 @@ export default async function InvestmentsPage() {
           locale={locale}
         />
 
+        <PortfolioInsights holdings={holdings} quotes={quotes} currency={currency} locale={locale} />
+
         <PortfolioValueChart
           holdings={chartHoldings}
           transactions={investmentTransactions}
           currency={currency}
           locale={locale}
         />
+
+        <PortfolioXRay holdings={holdings} quotes={quotes} profiles={profiles} currency={currency} locale={locale} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
