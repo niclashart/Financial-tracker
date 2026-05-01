@@ -9,7 +9,7 @@
       "source_file": "vitest.config.ts",
       "source_location": "L1",
       "id": "vitest_config_ts",
-      "community": 75,
+      "community": 85,
       "norm_label": "vitest.config.ts"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "apps/web/tailwind.config.ts",
       "source_location": "L1",
       "id": "apps_web_tailwind_config_ts",
-      "community": 76,
+      "community": 86,
       "norm_label": "tailwind.config.ts"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "apps/web/next.config.ts",
       "source_location": "L1",
       "id": "apps_web_next_config_ts",
-      "community": 77,
+      "community": 87,
       "norm_label": "next.config.ts"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "apps/web/next-env.d.ts",
       "source_location": "L1",
       "id": "apps_web_next_env_d_ts",
-      "community": 78,
+      "community": 88,
       "norm_label": "next-env.d.ts"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "apps/web/postcss.config.js",
       "source_location": "L1",
       "id": "apps_web_postcss_config_js",
-      "community": 79,
+      "community": 89,
       "norm_label": "postcss.config.js"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "apps/web/src/middleware.ts",
       "source_location": "L1",
       "id": "apps_web_src_middleware_ts",
-      "community": 0,
+      "community": 17,
       "norm_label": "middleware.ts"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "apps/web/src/middleware.ts",
       "source_location": "L4",
       "id": "src_middleware_middleware",
-      "community": 0,
+      "community": 17,
       "norm_label": "middleware()"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "apps/web/src/data/subscription-presets.ts",
       "source_location": "L1",
       "id": "apps_web_src_data_subscription_presets_ts",
-      "community": 80,
+      "community": 90,
       "norm_label": "subscription-presets.ts"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "apps/web/src/app/layout.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_layout_tsx",
-      "community": 42,
+      "community": 47,
       "norm_label": "layout.tsx"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "apps/web/src/app/layout.tsx",
       "source_location": "L29",
       "id": "app_layout_rootlayout",
-      "community": 42,
+      "community": 47,
       "norm_label": "rootlayout()"
     },
     {
@@ -99,8 +99,17 @@
       "source_file": "apps/web/src/app/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_page_tsx",
-      "community": 81,
+      "community": 48,
       "norm_label": "page.tsx"
+    },
+    {
+      "label": "LandingPage()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/page.tsx",
+      "source_location": "L51",
+      "id": "app_page_landingpage",
+      "community": 48,
+      "norm_label": "landingpage()"
     },
     {
       "label": "layout.tsx",
@@ -108,7 +117,7 @@
       "source_file": "apps/web/src/app/(dashboard)/layout.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_layout_tsx",
-      "community": 82,
+      "community": 91,
       "norm_label": "layout.tsx"
     },
     {
@@ -117,7 +126,7 @@
       "source_file": "apps/web/src/app/(dashboard)/error.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_error_tsx",
-      "community": 43,
+      "community": 49,
       "norm_label": "error.tsx"
     },
     {
@@ -126,7 +135,7 @@
       "source_file": "apps/web/src/app/(dashboard)/error.tsx",
       "source_location": "L3",
       "id": "dashboard_error_errorpage",
-      "community": 43,
+      "community": 49,
       "norm_label": "errorpage()"
     },
     {
@@ -135,7 +144,7 @@
       "source_file": "apps/web/src/app/(dashboard)/goals/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_goals_page_tsx",
-      "community": 83,
+      "community": 92,
       "norm_label": "page.tsx"
     },
     {
@@ -189,7 +198,7 @@
       "source_file": "apps/web/src/app/(dashboard)/investments/import/CSVImportClient.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_investments_import_csvimportclient_tsx",
-      "community": 84,
+      "community": 93,
       "norm_label": "csvimportclient.tsx"
     },
     {
@@ -216,7 +225,7 @@
       "source_file": "apps/web/src/app/(dashboard)/investments/dividends/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_investments_dividends_page_tsx",
-      "community": 85,
+      "community": 94,
       "norm_label": "page.tsx"
     },
     {
@@ -225,7 +234,7 @@
       "source_file": "apps/web/src/app/(dashboard)/investments/[ticker]/loading.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_investments_ticker_loading_tsx",
-      "community": 44,
+      "community": 50,
       "norm_label": "loading.tsx"
     },
     {
@@ -234,7 +243,7 @@
       "source_file": "apps/web/src/app/(dashboard)/investments/[ticker]/loading.tsx",
       "source_location": "L1",
       "id": "ticker_loading_loading",
-      "community": 44,
+      "community": 50,
       "norm_label": "loading()"
     },
     {
@@ -261,44 +270,98 @@
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_dashboard_page_tsx",
-      "community": 5,
+      "community": 2,
       "norm_label": "page.tsx"
     },
     {
       "label": "toDateKey()",
       "file_type": "code",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "id": "dashboard_page_todatekey",
-      "community": 5,
+      "community": 2,
       "norm_label": "todatekey()"
     },
     {
       "label": "buildNetWorthChartData()",
       "file_type": "code",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "id": "dashboard_page_buildnetworthchartdata",
-      "community": 5,
+      "community": 2,
       "norm_label": "buildnetworthchartdata()"
     },
     {
       "label": "buildDashboardInsights()",
       "file_type": "code",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "id": "dashboard_page_builddashboardinsights",
-      "community": 5,
+      "community": 2,
       "norm_label": "builddashboardinsights()"
+    },
+    {
+      "label": "clamp()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L199",
+      "id": "dashboard_page_clamp",
+      "community": 2,
+      "norm_label": "clamp()"
+    },
+    {
+      "label": "monthlyRecurringAmount()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L203",
+      "id": "dashboard_page_monthlyrecurringamount",
+      "community": 2,
+      "norm_label": "monthlyrecurringamount()"
+    },
+    {
+      "label": "formatSignedPercent()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L210",
+      "id": "dashboard_page_formatsignedpercent",
+      "community": 2,
+      "norm_label": "formatsignedpercent()"
+    },
+    {
+      "label": "buildDashboardHealth()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L215",
+      "id": "dashboard_page_builddashboardhealth",
+      "community": 2,
+      "norm_label": "builddashboardhealth()"
+    },
+    {
+      "label": "DashboardHealthStrip()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L295",
+      "id": "dashboard_page_dashboardhealthstrip",
+      "community": 2,
+      "norm_label": "dashboardhealthstrip()"
     },
     {
       "label": "DashboardPage()",
       "file_type": "code",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L198",
+      "source_location": "L347",
       "id": "dashboard_page_dashboardpage",
-      "community": 5,
+      "community": 2,
       "norm_label": "dashboardpage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/tax/page.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_app_dashboard_tax_page_tsx",
+      "community": 95,
+      "norm_label": "page.tsx"
     },
     {
       "label": "page.tsx",
@@ -306,7 +369,7 @@
       "source_file": "apps/web/src/app/(dashboard)/insurance/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_insurance_page_tsx",
-      "community": 3,
+      "community": 4,
       "norm_label": "page.tsx"
     },
     {
@@ -315,7 +378,7 @@
       "source_file": "apps/web/src/app/(dashboard)/insurance/page.tsx",
       "source_location": "L9",
       "id": "insurance_page_insurancepage",
-      "community": 3,
+      "community": 4,
       "norm_label": "insurancepage()"
     },
     {
@@ -324,7 +387,7 @@
       "source_file": "apps/web/src/app/(dashboard)/budgets/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_budgets_page_tsx",
-      "community": 45,
+      "community": 51,
       "norm_label": "page.tsx"
     },
     {
@@ -333,7 +396,7 @@
       "source_file": "apps/web/src/app/(dashboard)/budgets/page.tsx",
       "source_location": "L7",
       "id": "budgets_page_todatekey",
-      "community": 45,
+      "community": 51,
       "norm_label": "todatekey()"
     },
     {
@@ -342,17 +405,26 @@
       "source_file": "apps/web/src/app/(dashboard)/settings/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_settings_page_tsx",
+      "community": 96,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(dashboard)/reports/page.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_app_dashboard_reports_page_tsx",
       "community": 0,
       "norm_label": "page.tsx"
     },
     {
-      "label": "SettingsPage()",
+      "label": "ReportsPage()",
       "file_type": "code",
-      "source_file": "apps/web/src/app/(dashboard)/settings/page.tsx",
-      "source_location": "L8",
-      "id": "settings_page_settingspage",
+      "source_file": "apps/web/src/app/(dashboard)/reports/page.tsx",
+      "source_location": "L22",
+      "id": "reports_page_reportspage",
       "community": 0,
-      "norm_label": "settingspage()"
+      "norm_label": "reportspage()"
     },
     {
       "label": "page.tsx",
@@ -360,25 +432,25 @@
       "source_file": "apps/web/src/app/(dashboard)/transactions/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_transactions_page_tsx",
-      "community": 33,
+      "community": 36,
       "norm_label": "page.tsx"
     },
     {
       "label": "normalizeMonthKey()",
       "file_type": "code",
       "source_file": "apps/web/src/app/(dashboard)/transactions/page.tsx",
-      "source_location": "L9",
+      "source_location": "L10",
       "id": "transactions_page_normalizemonthkey",
-      "community": 33,
+      "community": 36,
       "norm_label": "normalizemonthkey()"
     },
     {
       "label": "nextMonthKey()",
       "file_type": "code",
       "source_file": "apps/web/src/app/(dashboard)/transactions/page.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "id": "transactions_page_nextmonthkey",
-      "community": 33,
+      "community": 36,
       "norm_label": "nextmonthkey()"
     },
     {
@@ -387,7 +459,7 @@
       "source_file": "apps/web/src/app/(dashboard)/subscriptions/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_dashboard_subscriptions_page_tsx",
-      "community": 86,
+      "community": 97,
       "norm_label": "page.tsx"
     },
     {
@@ -459,7 +531,7 @@
       "source_file": "apps/web/src/app/api/analyze-policy/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_analyze_policy_route_ts",
-      "community": 17,
+      "community": 19,
       "norm_label": "route.ts"
     },
     {
@@ -468,7 +540,7 @@
       "source_file": "apps/web/src/app/api/analyze-policy/route.ts",
       "source_location": "L4",
       "id": "analyze_policy_route_post",
-      "community": 17,
+      "community": 19,
       "norm_label": "post()"
     },
     {
@@ -522,7 +594,7 @@
       "source_file": "apps/web/src/app/api/recurring/detect/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_recurring_detect_route_ts",
-      "community": 8,
+      "community": 7,
       "norm_label": "route.ts"
     },
     {
@@ -531,7 +603,106 @@
       "source_file": "apps/web/src/app/api/recurring/detect/route.ts",
       "source_location": "L5",
       "id": "detect_route_post",
-      "community": 8,
+      "community": 7,
+      "norm_label": "post()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L1",
+      "id": "apps_web_src_app_api_categories_route_ts",
+      "community": 0,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L4",
+      "id": "categories_route_get",
+      "community": 0,
+      "norm_label": "get()"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L26",
+      "id": "categories_route_post",
+      "community": 0,
+      "norm_label": "post()"
+    },
+    {
+      "label": "PATCH()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L49",
+      "id": "categories_route_patch",
+      "community": 0,
+      "norm_label": "patch()"
+    },
+    {
+      "label": "DELETE()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L80",
+      "id": "categories_route_delete",
+      "community": 0,
+      "norm_label": "delete()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L1",
+      "id": "apps_web_src_app_api_categories_rules_route_ts",
+      "community": 0,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L4",
+      "id": "rules_route_get",
+      "community": 0,
+      "norm_label": "get()"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L19",
+      "id": "rules_route_post",
+      "community": 0,
+      "norm_label": "post()"
+    },
+    {
+      "label": "DELETE()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L40",
+      "id": "rules_route_delete",
+      "community": 0,
+      "norm_label": "delete()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/auto-categorize/route.ts",
+      "source_location": "L1",
+      "id": "apps_web_src_app_api_categories_auto_categorize_route_ts",
+      "community": 0,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/categories/auto-categorize/route.ts",
+      "source_location": "L4",
+      "id": "auto_categorize_route_post",
+      "community": 0,
       "norm_label": "post()"
     },
     {
@@ -540,7 +711,7 @@
       "source_file": "apps/web/src/app/api/risk-score/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_risk_score_route_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "route.ts"
     },
     {
@@ -549,7 +720,7 @@
       "source_file": "apps/web/src/app/api/risk-score/route.ts",
       "source_location": "L5",
       "id": "risk_score_route_post",
-      "community": 3,
+      "community": 4,
       "norm_label": "post()"
     },
     {
@@ -558,7 +729,7 @@
       "source_file": "apps/web/src/app/api/dividends/sync/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_dividends_sync_route_ts",
-      "community": 2,
+      "community": 3,
       "norm_label": "route.ts"
     },
     {
@@ -567,7 +738,7 @@
       "source_file": "apps/web/src/app/api/broker/sync/route.ts",
       "source_location": "L41",
       "id": "sync_route_post",
-      "community": 2,
+      "community": 3,
       "norm_label": "post()"
     },
     {
@@ -594,7 +765,7 @@
       "source_file": "apps/web/src/app/api/dividend/seeking-alpha/news/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_dividend_seeking_alpha_news_route_ts",
-      "community": 18,
+      "community": 24,
       "norm_label": "route.ts"
     },
     {
@@ -603,7 +774,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/news/route.ts",
       "source_location": "L22",
       "id": "news_route_get",
-      "community": 18,
+      "community": 24,
       "norm_label": "get()"
     },
     {
@@ -612,7 +783,7 @@
       "source_file": "apps/web/src/app/api/market-sentiment/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_market_sentiment_route_ts",
-      "community": 32,
+      "community": 20,
       "norm_label": "route.ts"
     },
     {
@@ -621,8 +792,35 @@
       "source_file": "apps/web/src/app/api/market-sentiment/route.ts",
       "source_location": "L4",
       "id": "market_sentiment_route_post",
-      "community": 32,
+      "community": 20,
       "norm_label": "post()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L1",
+      "id": "apps_web_src_app_api_tax_capital_gains_route_ts",
+      "community": 0,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L4",
+      "id": "capital_gains_route_post",
+      "community": 0,
+      "norm_label": "post()"
+    },
+    {
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L59",
+      "id": "capital_gains_route_get",
+      "community": 0,
+      "norm_label": "get()"
     },
     {
       "label": "route.ts",
@@ -630,7 +828,7 @@
       "source_file": "apps/web/src/app/api/webhooks/stripe/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_webhooks_stripe_route_ts",
-      "community": 34,
+      "community": 37,
       "norm_label": "route.ts"
     },
     {
@@ -639,7 +837,7 @@
       "source_file": "apps/web/src/app/api/webhooks/stripe/route.ts",
       "source_location": "L11",
       "id": "stripe_route_stripetimestamptoiso",
-      "community": 34,
+      "community": 37,
       "norm_label": "stripetimestamptoiso()"
     },
     {
@@ -648,7 +846,7 @@
       "source_file": "apps/web/src/app/api/webhooks/stripe/route.ts",
       "source_location": "L15",
       "id": "stripe_route_post",
-      "community": 34,
+      "community": 37,
       "norm_label": "post()"
     },
     {
@@ -756,7 +954,7 @@
       "source_file": "apps/web/src/app/api/broker/api-key/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_broker_api_key_route_ts",
-      "community": 7,
+      "community": 8,
       "norm_label": "route.ts"
     },
     {
@@ -765,7 +963,7 @@
       "source_file": "apps/web/src/app/api/broker/api-key/route.ts",
       "source_location": "L6",
       "id": "api_key_route_parsestoredcredentials",
-      "community": 7,
+      "community": 8,
       "norm_label": "parsestoredcredentials()"
     },
     {
@@ -774,7 +972,7 @@
       "source_file": "apps/web/src/app/api/broker/api-key/route.ts",
       "source_location": "L23",
       "id": "api_key_route_post",
-      "community": 7,
+      "community": 8,
       "norm_label": "post()"
     },
     {
@@ -783,7 +981,7 @@
       "source_file": "apps/web/src/app/api/broker/api-key/route.ts",
       "source_location": "L77",
       "id": "api_key_route_get",
-      "community": 7,
+      "community": 8,
       "norm_label": "get()"
     },
     {
@@ -792,7 +990,7 @@
       "source_file": "apps/web/src/app/api/broker/api-key/route.ts",
       "source_location": "L143",
       "id": "api_key_route_delete",
-      "community": 7,
+      "community": 8,
       "norm_label": "delete()"
     },
     {
@@ -801,7 +999,7 @@
       "source_file": "apps/web/src/app/api/broker/accounts/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_broker_accounts_route_ts",
-      "community": 0,
+      "community": 18,
       "norm_label": "route.ts"
     },
     {
@@ -810,7 +1008,7 @@
       "source_file": "apps/web/src/app/api/accounts/route.ts",
       "source_location": "L44",
       "id": "accounts_route_get",
-      "community": 0,
+      "community": 18,
       "norm_label": "get()"
     },
     {
@@ -819,7 +1017,7 @@
       "source_file": "apps/web/src/app/api/accounts/route.ts",
       "source_location": "L4",
       "id": "accounts_route_post",
-      "community": 0,
+      "community": 18,
       "norm_label": "post()"
     },
     {
@@ -828,7 +1026,7 @@
       "source_file": "apps/web/src/app/api/broker/sync/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_broker_sync_route_ts",
-      "community": 2,
+      "community": 3,
       "norm_label": "route.ts"
     },
     {
@@ -837,7 +1035,7 @@
       "source_file": "apps/web/src/app/api/broker/sync/route.ts",
       "source_location": "L8",
       "id": "sync_route_parsestoredcredentials",
-      "community": 2,
+      "community": 3,
       "norm_label": "parsestoredcredentials()"
     },
     {
@@ -846,7 +1044,7 @@
       "source_file": "apps/web/src/app/api/broker/sync/route.ts",
       "source_location": "L25",
       "id": "sync_route_formattrading212error",
-      "community": 2,
+      "community": 3,
       "norm_label": "formattrading212error()"
     },
     {
@@ -855,7 +1053,7 @@
       "source_file": "apps/web/src/app/api/broker/sync/route.ts",
       "source_location": "L242",
       "id": "sync_route_get",
-      "community": 2,
+      "community": 3,
       "norm_label": "get()"
     },
     {
@@ -864,7 +1062,7 @@
       "source_file": "apps/web/src/app/api/accounts/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_accounts_route_ts",
-      "community": 0,
+      "community": 18,
       "norm_label": "route.ts"
     },
     {
@@ -918,7 +1116,7 @@
       "source_file": "apps/web/src/app/api/smart-parse/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_smart_parse_route_ts",
-      "community": 19,
+      "community": 21,
       "norm_label": "route.ts"
     },
     {
@@ -927,7 +1125,7 @@
       "source_file": "apps/web/src/app/api/smart-parse/route.ts",
       "source_location": "L4",
       "id": "smart_parse_route_post",
-      "community": 19,
+      "community": 21,
       "norm_label": "post()"
     },
     {
@@ -990,7 +1188,7 @@
       "source_file": "apps/web/src/app/api/fear-greed/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_fear_greed_route_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "route.ts"
     },
     {
@@ -999,7 +1197,7 @@
       "source_file": "apps/web/src/app/api/fear-greed/route.ts",
       "source_location": "L13",
       "id": "fear_greed_route_getdailycachekey",
-      "community": 14,
+      "community": 16,
       "norm_label": "getdailycachekey()"
     },
     {
@@ -1008,7 +1206,7 @@
       "source_file": "apps/web/src/app/api/fear-greed/route.ts",
       "source_location": "L17",
       "id": "fear_greed_route_post",
-      "community": 14,
+      "community": 16,
       "norm_label": "post()"
     },
     {
@@ -1098,7 +1296,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/kings/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_stock_dividend_kings_route_ts",
-      "community": 20,
+      "community": 22,
       "norm_label": "route.ts"
     },
     {
@@ -1107,7 +1305,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/kings/route.ts",
       "source_location": "L9",
       "id": "kings_route_normalizesummarydividendyield",
-      "community": 20,
+      "community": 22,
       "norm_label": "normalizesummarydividendyield()"
     },
     {
@@ -1116,7 +1314,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/kings/route.ts",
       "source_location": "L17",
       "id": "kings_route_calculatedividendyield",
-      "community": 20,
+      "community": 22,
       "norm_label": "calculatedividendyield()"
     },
     {
@@ -1125,7 +1323,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/kings/route.ts",
       "source_location": "L42",
       "id": "kings_route_get",
-      "community": 20,
+      "community": 22,
       "norm_label": "get()"
     },
     {
@@ -1134,7 +1332,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/aristocrats/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_stock_dividend_aristocrats_route_ts",
-      "community": 21,
+      "community": 23,
       "norm_label": "route.ts"
     },
     {
@@ -1143,7 +1341,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/aristocrats/route.ts",
       "source_location": "L9",
       "id": "aristocrats_route_normalizesummarydividendyield",
-      "community": 21,
+      "community": 23,
       "norm_label": "normalizesummarydividendyield()"
     },
     {
@@ -1152,7 +1350,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/aristocrats/route.ts",
       "source_location": "L17",
       "id": "aristocrats_route_calculatedividendyield",
-      "community": 21,
+      "community": 23,
       "norm_label": "calculatedividendyield()"
     },
     {
@@ -1161,7 +1359,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/aristocrats/route.ts",
       "source_location": "L42",
       "id": "aristocrats_route_get",
-      "community": 21,
+      "community": 23,
       "norm_label": "get()"
     },
     {
@@ -1170,7 +1368,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/news/route.ts",
       "source_location": "L1",
       "id": "apps_web_src_app_api_stock_dividend_news_route_ts",
-      "community": 18,
+      "community": 24,
       "norm_label": "route.ts"
     },
     {
@@ -1179,7 +1377,7 @@
       "source_file": "apps/web/src/app/api/stock/dividend/news/route.ts",
       "source_location": "L17",
       "id": "news_route_isdividendrelated",
-      "community": 18,
+      "community": 24,
       "norm_label": "isdividendrelated()"
     },
     {
@@ -1206,7 +1404,7 @@
       "source_file": "apps/web/src/app/auth/signup/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_auth_signup_page_tsx",
-      "community": 46,
+      "community": 52,
       "norm_label": "page.tsx"
     },
     {
@@ -1215,7 +1413,7 @@
       "source_file": "apps/web/src/app/auth/signup/page.tsx",
       "source_location": "L17",
       "id": "signup_page_handlesignup",
-      "community": 46,
+      "community": 52,
       "norm_label": "handlesignup()"
     },
     {
@@ -1242,7 +1440,7 @@
       "source_file": "apps/web/src/app/auth/login/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_auth_login_page_tsx",
-      "community": 35,
+      "community": 38,
       "norm_label": "page.tsx"
     },
     {
@@ -1251,7 +1449,7 @@
       "source_file": "apps/web/src/app/auth/login/page.tsx",
       "source_location": "L17",
       "id": "login_page_handlelogin",
-      "community": 35,
+      "community": 38,
       "norm_label": "handlelogin()"
     },
     {
@@ -1260,7 +1458,7 @@
       "source_file": "apps/web/src/app/auth/login/page.tsx",
       "source_location": "L32",
       "id": "login_page_handlegooglelogin",
-      "community": 35,
+      "community": 38,
       "norm_label": "handlegooglelogin()"
     },
     {
@@ -1269,7 +1467,7 @@
       "source_file": "apps/web/src/app/pricing/page.tsx",
       "source_location": "L1",
       "id": "apps_web_src_app_pricing_page_tsx",
-      "community": 22,
+      "community": 25,
       "norm_label": "page.tsx"
     },
     {
@@ -1278,7 +1476,7 @@
       "source_file": "apps/web/src/app/pricing/page.tsx",
       "source_location": "L100",
       "id": "pricing_page_checkicon",
-      "community": 22,
+      "community": 25,
       "norm_label": "checkicon()"
     },
     {
@@ -1287,7 +1485,7 @@
       "source_file": "apps/web/src/app/pricing/page.tsx",
       "source_location": "L108",
       "id": "pricing_page_dashicon",
-      "community": 22,
+      "community": 25,
       "norm_label": "dashicon()"
     },
     {
@@ -1296,7 +1494,7 @@
       "source_file": "apps/web/src/app/pricing/page.tsx",
       "source_location": "L112",
       "id": "pricing_page_pricingpage",
-      "community": 22,
+      "community": 25,
       "norm_label": "pricingpage()"
     },
     {
@@ -1305,7 +1503,7 @@
       "source_file": "apps/web/src/lib/format.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_format_ts",
-      "community": 23,
+      "community": 26,
       "norm_label": "format.ts"
     },
     {
@@ -1314,7 +1512,7 @@
       "source_file": "apps/web/src/lib/format.ts",
       "source_location": "L14",
       "id": "lib_format_formatcurrency",
-      "community": 23,
+      "community": 26,
       "norm_label": "formatcurrency()"
     },
     {
@@ -1323,7 +1521,7 @@
       "source_file": "apps/web/src/lib/format.ts",
       "source_location": "L24",
       "id": "lib_format_formatnumber",
-      "community": 23,
+      "community": 26,
       "norm_label": "formatnumber()"
     },
     {
@@ -1332,7 +1530,7 @@
       "source_file": "apps/web/src/lib/format.ts",
       "source_location": "L29",
       "id": "lib_format_getcurrencysymbol",
-      "community": 23,
+      "community": 26,
       "norm_label": "getcurrencysymbol()"
     },
     {
@@ -1494,7 +1692,7 @@
       "source_file": "apps/web/src/lib/dividend-sync.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_dividend_sync_ts",
-      "community": 2,
+      "community": 3,
       "norm_label": "dividend-sync.ts"
     },
     {
@@ -1503,7 +1701,7 @@
       "source_file": "apps/web/src/lib/dividend-sync.ts",
       "source_location": "L4",
       "id": "lib_dividend_sync_syncdividendtransactions",
-      "community": 2,
+      "community": 3,
       "norm_label": "syncdividendtransactions()"
     },
     {
@@ -1512,7 +1710,7 @@
       "source_file": "apps/web/src/lib/stripe.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_stripe_ts",
-      "community": 87,
+      "community": 98,
       "norm_label": "stripe.ts"
     },
     {
@@ -1521,7 +1719,7 @@
       "source_file": "apps/web/src/lib/crypto.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_crypto_ts",
-      "community": 7,
+      "community": 8,
       "norm_label": "crypto.ts"
     },
     {
@@ -1530,7 +1728,7 @@
       "source_file": "apps/web/src/lib/crypto.ts",
       "source_location": "L8",
       "id": "lib_crypto_getencryptionkey",
-      "community": 7,
+      "community": 8,
       "norm_label": "getencryptionkey()"
     },
     {
@@ -1539,7 +1737,7 @@
       "source_file": "apps/web/src/lib/crypto.ts",
       "source_location": "L16",
       "id": "lib_crypto_encrypt",
-      "community": 7,
+      "community": 8,
       "norm_label": "encrypt()"
     },
     {
@@ -1548,7 +1746,7 @@
       "source_file": "apps/web/src/lib/crypto.ts",
       "source_location": "L26",
       "id": "lib_crypto_decrypt",
-      "community": 7,
+      "community": 8,
       "norm_label": "decrypt()"
     },
     {
@@ -1557,7 +1755,7 @@
       "source_file": "apps/web/src/lib/dividend-universe.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_dividend_universe_ts",
-      "community": 88,
+      "community": 99,
       "norm_label": "dividend-universe.ts"
     },
     {
@@ -1566,7 +1764,7 @@
       "source_file": "apps/web/src/lib/supabase/client.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_supabase_client_ts",
-      "community": 47,
+      "community": 53,
       "norm_label": "client.ts"
     },
     {
@@ -1575,7 +1773,7 @@
       "source_file": "apps/web/src/lib/supabase/client.ts",
       "source_location": "L3",
       "id": "supabase_client_createclient",
-      "community": 47,
+      "community": 53,
       "norm_label": "createclient()"
     },
     {
@@ -1683,7 +1881,7 @@
       "source_file": "apps/web/src/lib/trading212/types.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_trading212_types_ts",
-      "community": 89,
+      "community": 100,
       "norm_label": "types.ts"
     },
     {
@@ -1692,7 +1890,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L1",
       "id": "apps_web_src_lib_trading212_api_client_ts",
-      "community": 2,
+      "community": 3,
       "norm_label": "api-client.ts"
     },
     {
@@ -1701,7 +1899,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L19",
       "id": "trading212_api_client_t212apierror",
-      "community": 2,
+      "community": 3,
       "norm_label": "t212apierror"
     },
     {
@@ -1710,7 +1908,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L20",
       "id": "trading212_api_client_t212apierror_constructor",
-      "community": 2,
+      "community": 3,
       "norm_label": ".constructor()"
     },
     {
@@ -1719,7 +1917,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L28",
       "id": "trading212_api_client_buildauthorizationheader",
-      "community": 2,
+      "community": 3,
       "norm_label": "buildauthorizationheader()"
     },
     {
@@ -1728,7 +1926,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L33",
       "id": "trading212_api_client_getbaseurl",
-      "community": 2,
+      "community": 3,
       "norm_label": "getbaseurl()"
     },
     {
@@ -1737,7 +1935,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L37",
       "id": "trading212_api_client_buildurl",
-      "community": 2,
+      "community": 3,
       "norm_label": "buildurl()"
     },
     {
@@ -1746,7 +1944,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L44",
       "id": "trading212_api_client_t212fetch",
-      "community": 2,
+      "community": 3,
       "norm_label": "t212fetch()"
     },
     {
@@ -1755,7 +1953,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L61",
       "id": "trading212_api_client_testconnection",
-      "community": 2,
+      "community": 3,
       "norm_label": "testconnection()"
     },
     {
@@ -1764,7 +1962,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L82",
       "id": "trading212_api_client_fetchpositions",
-      "community": 2,
+      "community": 3,
       "norm_label": "fetchpositions()"
     },
     {
@@ -1773,7 +1971,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L95",
       "id": "trading212_api_client_fetchtransactions",
-      "community": 2,
+      "community": 3,
       "norm_label": "fetchtransactions()"
     },
     {
@@ -1782,7 +1980,7 @@
       "source_file": "apps/web/src/lib/trading212/api-client.ts",
       "source_location": "L129",
       "id": "trading212_api_client_fetchdividends",
-      "community": 2,
+      "community": 3,
       "norm_label": "fetchdividends()"
     },
     {
@@ -1791,7 +1989,7 @@
       "source_file": "apps/web/src/components/goals/GoalProgress.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_goals_goalprogress_tsx",
-      "community": 90,
+      "community": 101,
       "norm_label": "goalprogress.tsx"
     },
     {
@@ -1800,7 +1998,7 @@
       "source_file": "apps/web/src/components/goals/GoalCard.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_goals_goalcard_tsx",
-      "community": 24,
+      "community": 27,
       "norm_label": "goalcard.tsx"
     },
     {
@@ -1809,7 +2007,7 @@
       "source_file": "apps/web/src/components/goals/GoalCard.tsx",
       "source_location": "L22",
       "id": "goals_goalcard_fmt",
-      "community": 24,
+      "community": 27,
       "norm_label": "fmt()"
     },
     {
@@ -1818,7 +2016,7 @@
       "source_file": "apps/web/src/components/goals/GoalCard.tsx",
       "source_location": "L31",
       "id": "goals_goalcard_handleadd",
-      "community": 24,
+      "community": 27,
       "norm_label": "handleadd()"
     },
     {
@@ -1827,7 +2025,7 @@
       "source_file": "apps/web/src/components/goals/GoalCard.tsx",
       "source_location": "L44",
       "id": "goals_goalcard_handledelete",
-      "community": 24,
+      "community": 27,
       "norm_label": "handledelete()"
     },
     {
@@ -1836,7 +2034,7 @@
       "source_file": "apps/web/src/components/goals/GoalForm.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_goals_goalform_tsx",
-      "community": 48,
+      "community": 54,
       "norm_label": "goalform.tsx"
     },
     {
@@ -1845,7 +2043,7 @@
       "source_file": "apps/web/src/components/goals/GoalForm.tsx",
       "source_location": "L12",
       "id": "goals_goalform_goalform",
-      "community": 48,
+      "community": 54,
       "norm_label": "goalform()"
     },
     {
@@ -1854,7 +2052,7 @@
       "source_file": "apps/web/src/components/recurring/SubscriptionForm.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_recurring_subscriptionform_tsx",
-      "community": 49,
+      "community": 55,
       "norm_label": "subscriptionform.tsx"
     },
     {
@@ -1863,7 +2061,7 @@
       "source_file": "apps/web/src/components/recurring/SubscriptionForm.tsx",
       "source_location": "L35",
       "id": "recurring_subscriptionform_handlesubmit",
-      "community": 49,
+      "community": 55,
       "norm_label": "handlesubmit()"
     },
     {
@@ -1872,7 +2070,7 @@
       "source_file": "apps/web/src/components/recurring/SubscriptionCard.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_recurring_subscriptioncard_tsx",
-      "community": 36,
+      "community": 39,
       "norm_label": "subscriptioncard.tsx"
     },
     {
@@ -1881,7 +2079,7 @@
       "source_file": "apps/web/src/components/recurring/SubscriptionCard.tsx",
       "source_location": "L18",
       "id": "recurring_subscriptioncard_fmt",
-      "community": 36,
+      "community": 39,
       "norm_label": "fmt()"
     },
     {
@@ -1890,7 +2088,7 @@
       "source_file": "apps/web/src/components/recurring/SubscriptionCard.tsx",
       "source_location": "L27",
       "id": "recurring_subscriptioncard_handledelete",
-      "community": 36,
+      "community": 39,
       "norm_label": "handledelete()"
     },
     {
@@ -1899,7 +2097,7 @@
       "source_file": "apps/web/src/components/recurring/RecurringSummary.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_recurring_recurringsummary_tsx",
-      "community": 50,
+      "community": 56,
       "norm_label": "recurringsummary.tsx"
     },
     {
@@ -1908,7 +2106,7 @@
       "source_file": "apps/web/src/components/recurring/RecurringSummary.tsx",
       "source_location": "L8",
       "id": "recurring_recurringsummary_recurringsummary",
-      "community": 50,
+      "community": 56,
       "norm_label": "recurringsummary()"
     },
     {
@@ -1917,7 +2115,7 @@
       "source_file": "apps/web/src/components/recurring/SuggestedSubscriptions.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_recurring_suggestedsubscriptions_tsx",
-      "community": 91,
+      "community": 102,
       "norm_label": "suggestedsubscriptions.tsx"
     },
     {
@@ -1926,7 +2124,7 @@
       "source_file": "apps/web/src/components/recurring/DetectButton.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_recurring_detectbutton_tsx",
-      "community": 51,
+      "community": 57,
       "norm_label": "detectbutton.tsx"
     },
     {
@@ -1935,7 +2133,7 @@
       "source_file": "apps/web/src/components/recurring/DetectButton.tsx",
       "source_location": "L10",
       "id": "recurring_detectbutton_detectbutton",
-      "community": 51,
+      "community": 57,
       "norm_label": "detectbutton()"
     },
     {
@@ -1944,7 +2142,7 @@
       "source_file": "apps/web/src/components/recurring/UpcomingBills.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_recurring_upcomingbills_tsx",
-      "community": 52,
+      "community": 58,
       "norm_label": "upcomingbills.tsx"
     },
     {
@@ -1953,7 +2151,7 @@
       "source_file": "apps/web/src/components/recurring/UpcomingBills.tsx",
       "source_location": "L8",
       "id": "recurring_upcomingbills_upcomingbills",
-      "community": 52,
+      "community": 58,
       "norm_label": "upcomingbills()"
     },
     {
@@ -1962,7 +2160,7 @@
       "source_file": "apps/web/src/components/investments/DividendHoldingsTable.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_dividendholdingstable_tsx",
-      "community": 92,
+      "community": 103,
       "norm_label": "dividendholdingstable.tsx"
     },
     {
@@ -1971,7 +2169,7 @@
       "source_file": "apps/web/src/components/investments/CompanyOverview.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_companyoverview_tsx",
-      "community": 93,
+      "community": 104,
       "norm_label": "companyoverview.tsx"
     },
     {
@@ -1980,7 +2178,7 @@
       "source_file": "apps/web/src/components/investments/TickerSearch.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_tickersearch_tsx",
-      "community": 15,
+      "community": 14,
       "norm_label": "tickersearch.tsx"
     },
     {
@@ -1989,7 +2187,7 @@
       "source_file": "apps/web/src/components/investments/TickerSearch.tsx",
       "source_location": "L11",
       "id": "investments_tickersearch_tickerlogo",
-      "community": 15,
+      "community": 14,
       "norm_label": "tickerlogo()"
     },
     {
@@ -1998,7 +2196,7 @@
       "source_file": "apps/web/src/components/investments/TickerSearch.tsx",
       "source_location": "L32",
       "id": "investments_tickersearch_handleclickoutside",
-      "community": 15,
+      "community": 14,
       "norm_label": "handleclickoutside()"
     },
     {
@@ -2007,7 +2205,7 @@
       "source_file": "apps/web/src/components/investments/TickerSearch.tsx",
       "source_location": "L41",
       "id": "investments_tickersearch_handlechange",
-      "community": 15,
+      "community": 14,
       "norm_label": "handlechange()"
     },
     {
@@ -2016,7 +2214,7 @@
       "source_file": "apps/web/src/components/investments/TickerSearch.tsx",
       "source_location": "L67",
       "id": "investments_tickersearch_handleselect",
-      "community": 15,
+      "community": 14,
       "norm_label": "handleselect()"
     },
     {
@@ -2025,7 +2223,7 @@
       "source_file": "apps/web/src/components/investments/CSVUpload.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_csvupload_tsx",
-      "community": 53,
+      "community": 59,
       "norm_label": "csvupload.tsx"
     },
     {
@@ -2034,7 +2232,7 @@
       "source_file": "apps/web/src/components/investments/CSVUpload.tsx",
       "source_location": "L11",
       "id": "investments_csvupload_csvupload",
-      "community": 53,
+      "community": 59,
       "norm_label": "csvupload()"
     },
     {
@@ -2043,7 +2241,7 @@
       "source_file": "apps/web/src/components/investments/AllocationChart.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_allocationchart_tsx",
-      "community": 94,
+      "community": 105,
       "norm_label": "allocationchart.tsx"
     },
     {
@@ -2052,7 +2250,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_portfoliovaluechart_tsx",
-      "community": 4,
+      "community": 5,
       "norm_label": "portfoliovaluechart.tsx"
     },
     {
@@ -2061,7 +2259,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L46",
       "id": "investments_portfoliovaluechart_formatdate",
-      "community": 4,
+      "community": 5,
       "norm_label": "formatdate()"
     },
     {
@@ -2070,7 +2268,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L58",
       "id": "investments_portfoliovaluechart_formattooltipdate",
-      "community": 4,
+      "community": 5,
       "norm_label": "formattooltipdate()"
     },
     {
@@ -2079,7 +2277,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L74",
       "id": "investments_portfoliovaluechart_buckettimestamp",
-      "community": 4,
+      "community": 5,
       "norm_label": "buckettimestamp()"
     },
     {
@@ -2088,7 +2286,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L80",
       "id": "investments_portfoliovaluechart_currentsharesbyticker",
-      "community": 4,
+      "community": 5,
       "norm_label": "currentsharesbyticker()"
     },
     {
@@ -2097,7 +2295,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L88",
       "id": "investments_portfoliovaluechart_buildvalidtransactionsbyticker",
-      "community": 4,
+      "community": 5,
       "norm_label": "buildvalidtransactionsbyticker()"
     },
     {
@@ -2106,7 +2304,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L115",
       "id": "investments_portfoliovaluechart_currentmarketvalue",
-      "community": 4,
+      "community": 5,
       "norm_label": "currentmarketvalue()"
     },
     {
@@ -2115,7 +2313,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L122",
       "id": "investments_portfoliovaluechart_currentpricebyticker",
-      "community": 4,
+      "community": 5,
       "norm_label": "currentpricebyticker()"
     },
     {
@@ -2124,7 +2322,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L131",
       "id": "investments_portfoliovaluechart_today",
-      "community": 4,
+      "community": 5,
       "norm_label": "today()"
     },
     {
@@ -2133,7 +2331,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L135",
       "id": "investments_portfoliovaluechart_getholdingstart",
-      "community": 4,
+      "community": 5,
       "norm_label": "getholdingstart()"
     },
     {
@@ -2142,7 +2340,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L144",
       "id": "investments_portfoliovaluechart_sharesheldonday",
-      "community": 4,
+      "community": 5,
       "norm_label": "sharesheldonday()"
     },
     {
@@ -2151,7 +2349,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L168",
       "id": "investments_portfoliovaluechart_benchmarkvalueat",
-      "community": 4,
+      "community": 5,
       "norm_label": "benchmarkvalueat()"
     },
     {
@@ -2160,7 +2358,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L179",
       "id": "investments_portfoliovaluechart_isplausiblelivevalue",
-      "community": 4,
+      "community": 5,
       "norm_label": "isplausiblelivevalue()"
     },
     {
@@ -2169,7 +2367,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioValueChart.tsx",
       "source_location": "L184",
       "id": "investments_portfoliovaluechart_formatpercent",
-      "community": 4,
+      "community": 5,
       "norm_label": "formatpercent()"
     },
     {
@@ -2241,7 +2439,7 @@
       "source_file": "apps/web/src/components/investments/SentimentCard.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_sentimentcard_tsx",
-      "community": 54,
+      "community": 60,
       "norm_label": "sentimentcard.tsx"
     },
     {
@@ -2250,7 +2448,7 @@
       "source_file": "apps/web/src/components/investments/SentimentCard.tsx",
       "source_location": "L16",
       "id": "investments_sentimentcard_handleanalyze",
-      "community": 54,
+      "community": 60,
       "norm_label": "handleanalyze()"
     },
     {
@@ -2259,7 +2457,7 @@
       "source_file": "apps/web/src/components/investments/DividendSummary.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_dividendsummary_tsx",
-      "community": 55,
+      "community": 61,
       "norm_label": "dividendsummary.tsx"
     },
     {
@@ -2268,7 +2466,7 @@
       "source_file": "apps/web/src/components/investments/DividendSummary.tsx",
       "source_location": "L11",
       "id": "investments_dividendsummary_metriccard",
-      "community": 55,
+      "community": 61,
       "norm_label": "metriccard()"
     },
     {
@@ -2277,7 +2475,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioInsights.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_portfolioinsights_tsx",
-      "community": 5,
+      "community": 2,
       "norm_label": "portfolioinsights.tsx"
     },
     {
@@ -2286,7 +2484,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioInsights.tsx",
       "source_location": "L18",
       "id": "investments_portfolioinsights_holdingprice",
-      "community": 5,
+      "community": 2,
       "norm_label": "holdingprice()"
     },
     {
@@ -2295,7 +2493,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioInsights.tsx",
       "source_location": "L22",
       "id": "investments_portfolioinsights_formatpercent",
-      "community": 5,
+      "community": 2,
       "norm_label": "formatpercent()"
     },
     {
@@ -2304,7 +2502,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioInsights.tsx",
       "source_location": "L26",
       "id": "investments_portfolioinsights_formatdailymove",
-      "community": 5,
+      "community": 2,
       "norm_label": "formatdailymove()"
     },
     {
@@ -2313,7 +2511,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioInsights.tsx",
       "source_location": "L30",
       "id": "investments_portfolioinsights_portfolioinsights",
-      "community": 5,
+      "community": 2,
       "norm_label": "portfolioinsights()"
     },
     {
@@ -2322,7 +2520,7 @@
       "source_file": "apps/web/src/components/investments/DividendInfo.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_dividendinfo_tsx",
-      "community": 95,
+      "community": 106,
       "norm_label": "dividendinfo.tsx"
     },
     {
@@ -2331,7 +2529,7 @@
       "source_file": "apps/web/src/components/investments/ImportReviewTable.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_importreviewtable_tsx",
-      "community": 25,
+      "community": 28,
       "norm_label": "importreviewtable.tsx"
     },
     {
@@ -2340,7 +2538,7 @@
       "source_file": "apps/web/src/components/investments/ImportReviewTable.tsx",
       "source_location": "L26",
       "id": "investments_importreviewtable_togglerow",
-      "community": 25,
+      "community": 28,
       "norm_label": "togglerow()"
     },
     {
@@ -2349,7 +2547,7 @@
       "source_file": "apps/web/src/components/investments/ImportReviewTable.tsx",
       "source_location": "L32",
       "id": "investments_importreviewtable_handlecreateaccount",
-      "community": 25,
+      "community": 28,
       "norm_label": "handlecreateaccount()"
     },
     {
@@ -2358,7 +2556,7 @@
       "source_file": "apps/web/src/components/investments/ImportReviewTable.tsx",
       "source_location": "L51",
       "id": "investments_importreviewtable_handleconfirm",
-      "community": 25,
+      "community": 28,
       "norm_label": "handleconfirm()"
     },
     {
@@ -2367,7 +2565,7 @@
       "source_file": "apps/web/src/components/investments/TopDividendPayers.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_topdividendpayers_tsx",
-      "community": 96,
+      "community": 107,
       "norm_label": "topdividendpayers.tsx"
     },
     {
@@ -2376,7 +2574,7 @@
       "source_file": "apps/web/src/components/investments/UpcomingEvents.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_upcomingevents_tsx",
-      "community": 56,
+      "community": 62,
       "norm_label": "upcomingevents.tsx"
     },
     {
@@ -2385,7 +2583,7 @@
       "source_file": "apps/web/src/components/investments/UpcomingEvents.tsx",
       "source_location": "L19",
       "id": "investments_upcomingevents_upcomingevents",
-      "community": 56,
+      "community": 62,
       "norm_label": "upcomingevents()"
     },
     {
@@ -2394,7 +2592,7 @@
       "source_file": "apps/web/src/components/investments/FearGreedCard.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_feargreedcard_tsx",
-      "community": 16,
+      "community": 15,
       "norm_label": "feargreedcard.tsx"
     },
     {
@@ -2403,7 +2601,7 @@
       "source_file": "apps/web/src/components/investments/FearGreedCard.tsx",
       "source_location": "L10",
       "id": "investments_feargreedcard_getgaugecolor",
-      "community": 16,
+      "community": 15,
       "norm_label": "getgaugecolor()"
     },
     {
@@ -2412,7 +2610,7 @@
       "source_file": "apps/web/src/components/investments/FearGreedCard.tsx",
       "source_location": "L18",
       "id": "investments_feargreedcard_getgaugegradient",
-      "community": 16,
+      "community": 15,
       "norm_label": "getgaugegradient()"
     },
     {
@@ -2421,7 +2619,7 @@
       "source_file": "apps/web/src/components/investments/FearGreedCard.tsx",
       "source_location": "L23",
       "id": "investments_feargreedcard_getgaugepoint",
-      "community": 16,
+      "community": 15,
       "norm_label": "getgaugepoint()"
     },
     {
@@ -2430,7 +2628,7 @@
       "source_file": "apps/web/src/components/investments/FearGreedCard.tsx",
       "source_location": "L42",
       "id": "investments_feargreedcard_handleanalyze",
-      "community": 16,
+      "community": 15,
       "norm_label": "handleanalyze()"
     },
     {
@@ -2439,7 +2637,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioSummary.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_portfoliosummary_tsx",
-      "community": 5,
+      "community": 2,
       "norm_label": "portfoliosummary.tsx"
     },
     {
@@ -2448,7 +2646,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioSummary.tsx",
       "source_location": "L53",
       "id": "investments_portfoliosummary_formatcurrency",
-      "community": 5,
+      "community": 2,
       "norm_label": "formatcurrency()"
     },
     {
@@ -2457,7 +2655,7 @@
       "source_file": "apps/web/src/components/investments/StockPriceChart.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_stockpricechart_tsx",
-      "community": 57,
+      "community": 63,
       "norm_label": "stockpricechart.tsx"
     },
     {
@@ -2466,7 +2664,7 @@
       "source_file": "apps/web/src/components/investments/StockPriceChart.tsx",
       "source_location": "L20",
       "id": "investments_stockpricechart_formatxaxis",
-      "community": 57,
+      "community": 63,
       "norm_label": "formatxaxis()"
     },
     {
@@ -2475,7 +2673,7 @@
       "source_file": "apps/web/src/components/investments/CompanyLogo.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_companylogo_tsx",
-      "community": 26,
+      "community": 29,
       "norm_label": "companylogo.tsx"
     },
     {
@@ -2484,7 +2682,7 @@
       "source_file": "apps/web/src/components/investments/CompanyLogo.tsx",
       "source_location": "L12",
       "id": "investments_companylogo_hostfromlogourl",
-      "community": 26,
+      "community": 29,
       "norm_label": "hostfromlogourl()"
     },
     {
@@ -2493,7 +2691,7 @@
       "source_file": "apps/web/src/components/investments/CompanyLogo.tsx",
       "source_location": "L33",
       "id": "investments_companylogo_logocandidates",
-      "community": 26,
+      "community": 29,
       "norm_label": "logocandidates()"
     },
     {
@@ -2502,7 +2700,7 @@
       "source_file": "apps/web/src/components/investments/CompanyLogo.tsx",
       "source_location": "L53",
       "id": "investments_companylogo_companylogo",
-      "community": 26,
+      "community": 29,
       "norm_label": "companylogo()"
     },
     {
@@ -2565,7 +2763,7 @@
       "source_file": "apps/web/src/components/investments/DividendAristocrats.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_dividendaristocrats_tsx",
-      "community": 58,
+      "community": 64,
       "norm_label": "dividendaristocrats.tsx"
     },
     {
@@ -2574,7 +2772,7 @@
       "source_file": "apps/web/src/components/investments/DividendAristocrats.tsx",
       "source_location": "L50",
       "id": "investments_dividendaristocrats_fetchstocks",
-      "community": 58,
+      "community": 64,
       "norm_label": "fetchstocks()"
     },
     {
@@ -2583,7 +2781,7 @@
       "source_file": "apps/web/src/components/investments/HoldingsTable.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_holdingstable_tsx",
-      "community": 59,
+      "community": 65,
       "norm_label": "holdingstable.tsx"
     },
     {
@@ -2592,7 +2790,7 @@
       "source_file": "apps/web/src/components/investments/HoldingsTable.tsx",
       "source_location": "L30",
       "id": "investments_holdingstable_handledelete",
-      "community": 59,
+      "community": 65,
       "norm_label": "handledelete()"
     },
     {
@@ -2601,7 +2799,7 @@
       "source_file": "apps/web/src/components/investments/KeyStatistics.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_keystatistics_tsx",
-      "community": 37,
+      "community": 40,
       "norm_label": "keystatistics.tsx"
     },
     {
@@ -2610,7 +2808,7 @@
       "source_file": "apps/web/src/components/investments/KeyStatistics.tsx",
       "source_location": "L7",
       "id": "investments_keystatistics_fmt",
-      "community": 37,
+      "community": 40,
       "norm_label": "fmt()"
     },
     {
@@ -2619,7 +2817,7 @@
       "source_file": "apps/web/src/components/investments/KeyStatistics.tsx",
       "source_location": "L15",
       "id": "investments_keystatistics_keystatistics",
-      "community": 37,
+      "community": 40,
       "norm_label": "keystatistics()"
     },
     {
@@ -2628,7 +2826,7 @@
       "source_file": "apps/web/src/components/investments/AutoBrokerSync.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_autobrokersync_tsx",
-      "community": 60,
+      "community": 66,
       "norm_label": "autobrokersync.tsx"
     },
     {
@@ -2637,7 +2835,7 @@
       "source_file": "apps/web/src/components/investments/AutoBrokerSync.tsx",
       "source_location": "L13",
       "id": "investments_autobrokersync_autobrokersync",
-      "community": 60,
+      "community": 66,
       "norm_label": "autobrokersync()"
     },
     {
@@ -2646,7 +2844,7 @@
       "source_file": "apps/web/src/components/investments/DividendNews.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_dividendnews_tsx",
-      "community": 27,
+      "community": 30,
       "norm_label": "dividendnews.tsx"
     },
     {
@@ -2655,7 +2853,7 @@
       "source_file": "apps/web/src/components/investments/DividendNews.tsx",
       "source_location": "L14",
       "id": "investments_dividendnews_formatpublishedat",
-      "community": 27,
+      "community": 30,
       "norm_label": "formatpublishedat()"
     },
     {
@@ -2664,7 +2862,7 @@
       "source_file": "apps/web/src/components/investments/DividendNews.tsx",
       "source_location": "L26",
       "id": "investments_dividendnews_matchesfilter",
-      "community": 27,
+      "community": 30,
       "norm_label": "matchesfilter()"
     },
     {
@@ -2673,7 +2871,7 @@
       "source_file": "apps/web/src/components/investments/DividendNews.tsx",
       "source_location": "L67",
       "id": "investments_dividendnews_fetchdividendnews",
-      "community": 27,
+      "community": 30,
       "norm_label": "fetchdividendnews()"
     },
     {
@@ -2682,7 +2880,7 @@
       "source_file": "apps/web/src/components/investments/AddHoldingForm.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_addholdingform_tsx",
-      "community": 38,
+      "community": 41,
       "norm_label": "addholdingform.tsx"
     },
     {
@@ -2691,7 +2889,7 @@
       "source_file": "apps/web/src/components/investments/AddHoldingForm.tsx",
       "source_location": "L77",
       "id": "investments_addholdingform_handlecreateaccount",
-      "community": 38,
+      "community": 41,
       "norm_label": "handlecreateaccount()"
     },
     {
@@ -2700,7 +2898,7 @@
       "source_file": "apps/web/src/components/investments/AddHoldingForm.tsx",
       "source_location": "L104",
       "id": "investments_addholdingform_handlesubmit",
-      "community": 38,
+      "community": 41,
       "norm_label": "handlesubmit()"
     },
     {
@@ -2709,7 +2907,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioNews.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_portfolionews_tsx",
-      "community": 61,
+      "community": 67,
       "norm_label": "portfolionews.tsx"
     },
     {
@@ -2718,7 +2916,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioNews.tsx",
       "source_location": "L11",
       "id": "investments_portfolionews_formatpublishedat",
-      "community": 61,
+      "community": 67,
       "norm_label": "formatpublishedat()"
     },
     {
@@ -2727,7 +2925,7 @@
       "source_file": "apps/web/src/components/investments/MonthlyDividendChart.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_monthlydividendchart_tsx",
-      "community": 97,
+      "community": 108,
       "norm_label": "monthlydividendchart.tsx"
     },
     {
@@ -2736,7 +2934,7 @@
       "source_file": "apps/web/src/components/investments/InvestmentTabs.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_investmenttabs_tsx",
-      "community": 62,
+      "community": 68,
       "norm_label": "investmenttabs.tsx"
     },
     {
@@ -2745,7 +2943,7 @@
       "source_file": "apps/web/src/components/investments/InvestmentTabs.tsx",
       "source_location": "L6",
       "id": "investments_investmenttabs_investmenttabs",
-      "community": 62,
+      "community": 68,
       "norm_label": "investmenttabs()"
     },
     {
@@ -2754,7 +2952,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioXRay.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_investments_portfolioxray_tsx",
-      "community": 39,
+      "community": 42,
       "norm_label": "portfolioxray.tsx"
     },
     {
@@ -2763,7 +2961,7 @@
       "source_file": "apps/web/src/components/investments/PortfolioXRay.tsx",
       "source_location": "L18",
       "id": "investments_portfolioxray_holdingvalue",
-      "community": 39,
+      "community": 42,
       "norm_label": "holdingvalue()"
     },
     {
@@ -2772,8 +2970,89 @@
       "source_file": "apps/web/src/components/investments/PortfolioXRay.tsx",
       "source_location": "L23",
       "id": "investments_portfolioxray_buildexposurerows",
-      "community": 39,
+      "community": 42,
       "norm_label": "buildexposurerows()"
+    },
+    {
+      "label": "AutoCategorizeRules.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/AutoCategorizeRules.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_categories_autocategorizerules_tsx",
+      "community": 43,
+      "norm_label": "autocategorizerules.tsx"
+    },
+    {
+      "label": "handleAdd()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/AutoCategorizeRules.tsx",
+      "source_location": "L20",
+      "id": "categories_autocategorizerules_handleadd",
+      "community": 43,
+      "norm_label": "handleadd()"
+    },
+    {
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/AutoCategorizeRules.tsx",
+      "source_location": "L44",
+      "id": "categories_autocategorizerules_handledelete",
+      "community": 43,
+      "norm_label": "handledelete()"
+    },
+    {
+      "label": "CategoryManager.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_categories_categorymanager_tsx",
+      "community": 31,
+      "norm_label": "categorymanager.tsx"
+    },
+    {
+      "label": "handleAdd()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L24",
+      "id": "categories_categorymanager_handleadd",
+      "community": 31,
+      "norm_label": "handleadd()"
+    },
+    {
+      "label": "handleUpdate()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L49",
+      "id": "categories_categorymanager_handleupdate",
+      "community": 31,
+      "norm_label": "handleupdate()"
+    },
+    {
+      "label": "handleDelete()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L69",
+      "id": "categories_categorymanager_handledelete",
+      "community": 31,
+      "norm_label": "handledelete()"
+    },
+    {
+      "label": "CategoryPicker.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/CategoryPicker.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_categories_categorypicker_tsx",
+      "community": 69,
+      "norm_label": "categorypicker.tsx"
+    },
+    {
+      "label": "CategoryPicker()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/categories/CategoryPicker.tsx",
+      "source_location": "L13",
+      "id": "categories_categorypicker_categorypicker",
+      "community": 69,
+      "norm_label": "categorypicker()"
     },
     {
       "label": "NetWorthChart.tsx",
@@ -2781,7 +3060,7 @@
       "source_file": "apps/web/src/components/dashboard/NetWorthChart.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_dashboard_networthchart_tsx",
-      "community": 98,
+      "community": 109,
       "norm_label": "networthchart.tsx"
     },
     {
@@ -2790,7 +3069,7 @@
       "source_file": "apps/web/src/components/dashboard/SpendingBreakdown.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_dashboard_spendingbreakdown_tsx",
-      "community": 99,
+      "community": 110,
       "norm_label": "spendingbreakdown.tsx"
     },
     {
@@ -2799,7 +3078,7 @@
       "source_file": "apps/web/src/components/dashboard/InsightsPanel.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_dashboard_insightspanel_tsx",
-      "community": 100,
+      "community": 111,
       "norm_label": "insightspanel.tsx"
     },
     {
@@ -2808,7 +3087,7 @@
       "source_file": "apps/web/src/components/dashboard/CashFlowForecast.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_dashboard_cashflowforecast_tsx",
-      "community": 63,
+      "community": 70,
       "norm_label": "cashflowforecast.tsx"
     },
     {
@@ -2817,7 +3096,7 @@
       "source_file": "apps/web/src/components/dashboard/CashFlowForecast.tsx",
       "source_location": "L10",
       "id": "dashboard_cashflowforecast_monthlyamount",
-      "community": 63,
+      "community": 70,
       "norm_label": "monthlyamount()"
     },
     {
@@ -2826,7 +3105,7 @@
       "source_file": "apps/web/src/components/dashboard/BrokerSyncButton.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_dashboard_brokersyncbutton_tsx",
-      "community": 64,
+      "community": 71,
       "norm_label": "brokersyncbutton.tsx"
     },
     {
@@ -2835,7 +3114,7 @@
       "source_file": "apps/web/src/components/dashboard/BrokerSyncButton.tsx",
       "source_location": "L22",
       "id": "dashboard_brokersyncbutton_handlesync",
-      "community": 64,
+      "community": 71,
       "norm_label": "handlesync()"
     },
     {
@@ -2844,8 +3123,98 @@
       "source_file": "apps/web/src/components/dashboard/MetricCard.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_dashboard_metriccard_tsx",
-      "community": 101,
+      "community": 112,
       "norm_label": "metriccard.tsx"
+    },
+    {
+      "label": "IncomeSummary.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/IncomeSummary.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_tax_incomesummary_tsx",
+      "community": 72,
+      "norm_label": "incomesummary.tsx"
+    },
+    {
+      "label": "IncomeSummary()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/IncomeSummary.tsx",
+      "source_location": "L14",
+      "id": "tax_incomesummary_incomesummary",
+      "community": 72,
+      "norm_label": "incomesummary()"
+    },
+    {
+      "label": "UnrealizedGainsCard.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/UnrealizedGainsCard.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_tax_unrealizedgainscard_tsx",
+      "community": 113,
+      "norm_label": "unrealizedgainscard.tsx"
+    },
+    {
+      "label": "DividendIncomeSummary.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/DividendIncomeSummary.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_tax_dividendincomesummary_tsx",
+      "community": 114,
+      "norm_label": "dividendincomesummary.tsx"
+    },
+    {
+      "label": "TaxExportButton.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/TaxExportButton.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_tax_taxexportbutton_tsx",
+      "community": 73,
+      "norm_label": "taxexportbutton.tsx"
+    },
+    {
+      "label": "TaxExportButton()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/TaxExportButton.tsx",
+      "source_location": "L14",
+      "id": "tax_taxexportbutton_taxexportbutton",
+      "community": 73,
+      "norm_label": "taxexportbutton()"
+    },
+    {
+      "label": "CapitalGainsTable.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/CapitalGainsTable.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_tax_capitalgainstable_tsx",
+      "community": 2,
+      "norm_label": "capitalgainstable.tsx"
+    },
+    {
+      "label": "CapitalGainsTable()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/CapitalGainsTable.tsx",
+      "source_location": "L27",
+      "id": "tax_capitalgainstable_capitalgainstable",
+      "community": 2,
+      "norm_label": "capitalgainstable()"
+    },
+    {
+      "label": "TaxYearSelector.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/TaxYearSelector.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_tax_taxyearselector_tsx",
+      "community": 74,
+      "norm_label": "taxyearselector.tsx"
+    },
+    {
+      "label": "TaxYearSelector()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/tax/TaxYearSelector.tsx",
+      "source_location": "L10",
+      "id": "tax_taxyearselector_taxyearselector",
+      "community": 74,
+      "norm_label": "taxyearselector()"
     },
     {
       "label": "RiskScoreCard.tsx",
@@ -2853,7 +3222,7 @@
       "source_file": "apps/web/src/components/insurance/RiskScoreCard.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_insurance_riskscorecard_tsx",
-      "community": 102,
+      "community": 115,
       "norm_label": "riskscorecard.tsx"
     },
     {
@@ -2862,7 +3231,7 @@
       "source_file": "apps/web/src/components/insurance/PolicyAnalyzer.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_insurance_policyanalyzer_tsx",
-      "community": 40,
+      "community": 44,
       "norm_label": "policyanalyzer.tsx"
     },
     {
@@ -2871,7 +3240,7 @@
       "source_file": "apps/web/src/components/insurance/PolicyAnalyzer.tsx",
       "source_location": "L13",
       "id": "insurance_policyanalyzer_handleanalyze",
-      "community": 40,
+      "community": 44,
       "norm_label": "handleanalyze()"
     },
     {
@@ -2880,7 +3249,7 @@
       "source_file": "apps/web/src/components/insurance/PolicyAnalyzer.tsx",
       "source_location": "L39",
       "id": "insurance_policyanalyzer_handlesave",
-      "community": 40,
+      "community": 44,
       "norm_label": "handlesave()"
     },
     {
@@ -2889,7 +3258,7 @@
       "source_file": "apps/web/src/components/insurance/PolicyList.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_insurance_policylist_tsx",
-      "community": 103,
+      "community": 116,
       "norm_label": "policylist.tsx"
     },
     {
@@ -2898,7 +3267,7 @@
       "source_file": "apps/web/src/components/budgets/BudgetOverview.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_budgets_budgetoverview_tsx",
-      "community": 104,
+      "community": 117,
       "norm_label": "budgetoverview.tsx"
     },
     {
@@ -2907,7 +3276,7 @@
       "source_file": "apps/web/src/components/budgets/BudgetForm.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_budgets_budgetform_tsx",
-      "community": 41,
+      "community": 45,
       "norm_label": "budgetform.tsx"
     },
     {
@@ -2916,7 +3285,7 @@
       "source_file": "apps/web/src/components/budgets/BudgetForm.tsx",
       "source_location": "L12",
       "id": "budgets_budgetform_currentmonthkey",
-      "community": 41,
+      "community": 45,
       "norm_label": "currentmonthkey()"
     },
     {
@@ -2925,7 +3294,7 @@
       "source_file": "apps/web/src/components/budgets/BudgetForm.tsx",
       "source_location": "L24",
       "id": "budgets_budgetform_budgetform",
-      "community": 41,
+      "community": 45,
       "norm_label": "budgetform()"
     },
     {
@@ -2952,7 +3321,7 @@
       "source_file": "apps/web/src/components/settings/SettingsForm.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_settings_settingsform_tsx",
-      "community": 65,
+      "community": 75,
       "norm_label": "settingsform.tsx"
     },
     {
@@ -2961,7 +3330,7 @@
       "source_file": "apps/web/src/components/settings/SettingsForm.tsx",
       "source_location": "L39",
       "id": "settings_settingsform_settingsform",
-      "community": 65,
+      "community": 75,
       "norm_label": "settingsform()"
     },
     {
@@ -2970,7 +3339,7 @@
       "source_file": "apps/web/src/components/settings/BillingSection.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_settings_billingsection_tsx",
-      "community": 66,
+      "community": 76,
       "norm_label": "billingsection.tsx"
     },
     {
@@ -2979,7 +3348,7 @@
       "source_file": "apps/web/src/components/settings/BillingSection.tsx",
       "source_location": "L27",
       "id": "settings_billingsection_openportal",
-      "community": 66,
+      "community": 76,
       "norm_label": "openportal()"
     },
     {
@@ -2988,7 +3357,7 @@
       "source_file": "apps/web/src/components/shared/ProBadge.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_shared_probadge_tsx",
-      "community": 67,
+      "community": 77,
       "norm_label": "probadge.tsx"
     },
     {
@@ -2997,7 +3366,7 @@
       "source_file": "apps/web/src/components/shared/ProBadge.tsx",
       "source_location": "L1",
       "id": "shared_probadge_probadge",
-      "community": 67,
+      "community": 77,
       "norm_label": "probadge()"
     },
     {
@@ -3006,7 +3375,7 @@
       "source_file": "apps/web/src/components/shared/TrialBanner.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_shared_trialbanner_tsx",
-      "community": 68,
+      "community": 78,
       "norm_label": "trialbanner.tsx"
     },
     {
@@ -3015,7 +3384,7 @@
       "source_file": "apps/web/src/components/shared/TrialBanner.tsx",
       "source_location": "L10",
       "id": "shared_trialbanner_trialbanner",
-      "community": 68,
+      "community": 78,
       "norm_label": "trialbanner()"
     },
     {
@@ -3024,16 +3393,16 @@
       "source_file": "apps/web/src/components/shared/Nav.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_shared_nav_tsx",
-      "community": 69,
+      "community": 79,
       "norm_label": "nav.tsx"
     },
     {
       "label": "handleLogout()",
       "file_type": "code",
       "source_file": "apps/web/src/components/shared/Nav.tsx",
-      "source_location": "L35",
+      "source_location": "L39",
       "id": "shared_nav_handlelogout",
-      "community": 69,
+      "community": 79,
       "norm_label": "handlelogout()"
     },
     {
@@ -3042,7 +3411,7 @@
       "source_file": "apps/web/src/components/shared/GlassSelect.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_shared_glassselect_tsx",
-      "community": 70,
+      "community": 80,
       "norm_label": "glassselect.tsx"
     },
     {
@@ -3051,7 +3420,7 @@
       "source_file": "apps/web/src/components/shared/GlassSelect.tsx",
       "source_location": "L12",
       "id": "shared_glassselect_glassselect",
-      "community": 70,
+      "community": 80,
       "norm_label": "glassselect()"
     },
     {
@@ -3060,7 +3429,7 @@
       "source_file": "apps/web/src/components/notifications/NotificationBell.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_notifications_notificationbell_tsx",
-      "community": 28,
+      "community": 32,
       "norm_label": "notificationbell.tsx"
     },
     {
@@ -3069,7 +3438,7 @@
       "source_file": "apps/web/src/components/notifications/NotificationBell.tsx",
       "source_location": "L19",
       "id": "notifications_notificationbell_handler",
-      "community": 28,
+      "community": 32,
       "norm_label": "handler()"
     },
     {
@@ -3078,7 +3447,7 @@
       "source_file": "apps/web/src/components/notifications/NotificationBell.tsx",
       "source_location": "L28",
       "id": "notifications_notificationbell_markread",
-      "community": 28,
+      "community": 32,
       "norm_label": "markread()"
     },
     {
@@ -3087,8 +3456,98 @@
       "source_file": "apps/web/src/components/notifications/NotificationBell.tsx",
       "source_location": "L37",
       "id": "notifications_notificationbell_markallread",
-      "community": 28,
+      "community": 32,
       "norm_label": "markallread()"
+    },
+    {
+      "label": "PeriodComparison.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/PeriodComparison.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_periodcomparison_tsx",
+      "community": 2,
+      "norm_label": "periodcomparison.tsx"
+    },
+    {
+      "label": "PeriodComparison()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/PeriodComparison.tsx",
+      "source_location": "L39",
+      "id": "reports_periodcomparison_periodcomparison",
+      "community": 2,
+      "norm_label": "periodcomparison()"
+    },
+    {
+      "label": "SpendingTrendsChart.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/SpendingTrendsChart.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_spendingtrendschart_tsx",
+      "community": 118,
+      "norm_label": "spendingtrendschart.tsx"
+    },
+    {
+      "label": "TopVendorsList.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/TopVendorsList.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_topvendorslist_tsx",
+      "community": 119,
+      "norm_label": "topvendorslist.tsx"
+    },
+    {
+      "label": "IncomeExpenseBarChart.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/IncomeExpenseBarChart.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_incomeexpensebarchart_tsx",
+      "community": 120,
+      "norm_label": "incomeexpensebarchart.tsx"
+    },
+    {
+      "label": "SavingsRateTracker.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/SavingsRateTracker.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_savingsratetracker_tsx",
+      "community": 121,
+      "norm_label": "savingsratetracker.tsx"
+    },
+    {
+      "label": "DateRangePicker.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/DateRangePicker.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_daterangepicker_tsx",
+      "community": 46,
+      "norm_label": "daterangepicker.tsx"
+    },
+    {
+      "label": "toDateStr()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/DateRangePicker.tsx",
+      "source_location": "L17",
+      "id": "reports_daterangepicker_todatestr",
+      "community": 46,
+      "norm_label": "todatestr()"
+    },
+    {
+      "label": "DateRangePicker()",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/DateRangePicker.tsx",
+      "source_location": "L24",
+      "id": "reports_daterangepicker_daterangepicker",
+      "community": 46,
+      "norm_label": "daterangepicker()"
+    },
+    {
+      "label": "CategoryStackedChart.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/components/reports/CategoryStackedChart.tsx",
+      "source_location": "L1",
+      "id": "apps_web_src_components_reports_categorystackedchart_tsx",
+      "community": 122,
+      "norm_label": "categorystackedchart.tsx"
     },
     {
       "label": "TransactionForm.tsx",
@@ -3096,34 +3555,34 @@
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_transactions_transactionform_tsx",
-      "community": 29,
+      "community": 33,
       "norm_label": "transactionform.tsx"
     },
     {
       "label": "handleSubmit()",
       "file_type": "code",
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
-      "source_location": "L41",
+      "source_location": "L37",
       "id": "transactions_transactionform_handlesubmit",
-      "community": 29,
+      "community": 33,
       "norm_label": "handlesubmit()"
     },
     {
       "label": "handleAccountChange()",
       "file_type": "code",
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
-      "source_location": "L136",
+      "source_location": "L132",
       "id": "transactions_transactionform_handleaccountchange",
-      "community": 29,
+      "community": 33,
       "norm_label": "handleaccountchange()"
     },
     {
       "label": "handleCreateAccount()",
       "file_type": "code",
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
-      "source_location": "L145",
+      "source_location": "L141",
       "id": "transactions_transactionform_handlecreateaccount",
-      "community": 29,
+      "community": 33,
       "norm_label": "handlecreateaccount()"
     },
     {
@@ -3132,7 +3591,7 @@
       "source_file": "apps/web/src/components/transactions/TransactionList.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_transactions_transactionlist_tsx",
-      "community": 105,
+      "community": 123,
       "norm_label": "transactionlist.tsx"
     },
     {
@@ -3141,7 +3600,7 @@
       "source_file": "apps/web/src/components/transactions/SmartInputBar.tsx",
       "source_location": "L1",
       "id": "apps_web_src_components_transactions_smartinputbar_tsx",
-      "community": 30,
+      "community": 34,
       "norm_label": "smartinputbar.tsx"
     },
     {
@@ -3150,7 +3609,7 @@
       "source_file": "apps/web/src/components/transactions/SmartInputBar.tsx",
       "source_location": "L18",
       "id": "transactions_smartinputbar_handleparse",
-      "community": 30,
+      "community": 34,
       "norm_label": "handleparse()"
     },
     {
@@ -3159,7 +3618,7 @@
       "source_file": "apps/web/src/components/transactions/SmartInputBar.tsx",
       "source_location": "L53",
       "id": "transactions_smartinputbar_handleconfirm",
-      "community": 30,
+      "community": 34,
       "norm_label": "handleconfirm()"
     },
     {
@@ -3168,7 +3627,7 @@
       "source_file": "apps/web/src/components/transactions/SmartInputBar.tsx",
       "source_location": "L85",
       "id": "transactions_smartinputbar_handlediscard",
-      "community": 30,
+      "community": 34,
       "norm_label": "handlediscard()"
     },
     {
@@ -3177,7 +3636,7 @@
       "source_file": "apps/web/scripts/stripe-setup.ts",
       "source_location": "L1",
       "id": "apps_web_scripts_stripe_setup_ts",
-      "community": 71,
+      "community": 81,
       "norm_label": "stripe-setup.ts"
     },
     {
@@ -3186,7 +3645,7 @@
       "source_file": "apps/web/scripts/stripe-setup.ts",
       "source_location": "L33",
       "id": "scripts_stripe_setup_main",
-      "community": 71,
+      "community": 81,
       "norm_label": "main()"
     },
     {
@@ -3195,7 +3654,7 @@
       "source_file": "apps/web/src-tauri/build.rs",
       "source_location": "L1",
       "id": "apps_web_src_tauri_build_rs",
-      "community": 72,
+      "community": 82,
       "norm_label": "build.rs"
     },
     {
@@ -3204,7 +3663,7 @@
       "source_file": "apps/web/src-tauri/build.rs",
       "source_location": "L1",
       "id": "src_tauri_build_main",
-      "community": 72,
+      "community": 82,
       "norm_label": "main()"
     },
     {
@@ -3213,7 +3672,7 @@
       "source_file": "apps/web/src-tauri/src/main.rs",
       "source_location": "L1",
       "id": "apps_web_src_tauri_src_main_rs",
-      "community": 31,
+      "community": 35,
       "norm_label": "main.rs"
     },
     {
@@ -3222,7 +3681,7 @@
       "source_file": "apps/web/src-tauri/src/main.rs",
       "source_location": "L3",
       "id": "src_main_main",
-      "community": 31,
+      "community": 35,
       "norm_label": "main()"
     },
     {
@@ -3231,7 +3690,7 @@
       "source_file": "apps/web/src-tauri/src/lib.rs",
       "source_location": "L1",
       "id": "apps_web_src_tauri_src_lib_rs",
-      "community": 31,
+      "community": 35,
       "norm_label": "lib.rs"
     },
     {
@@ -3240,7 +3699,7 @@
       "source_file": "apps/web/src-tauri/src/lib.rs",
       "source_location": "L4",
       "id": "src_lib_run",
-      "community": 31,
+      "community": 35,
       "norm_label": "run()"
     },
     {
@@ -3249,7 +3708,7 @@
       "source_file": "packages/ai/src/policyAnalyzer.ts",
       "source_location": "L1",
       "id": "packages_ai_src_policyanalyzer_ts",
-      "community": 17,
+      "community": 19,
       "norm_label": "policyanalyzer.ts"
     },
     {
@@ -3258,7 +3717,7 @@
       "source_file": "packages/ai/src/policyAnalyzer.ts",
       "source_location": "L16",
       "id": "src_policyanalyzer_analyzepolicy",
-      "community": 17,
+      "community": 19,
       "norm_label": "analyzepolicy()"
     },
     {
@@ -3267,7 +3726,7 @@
       "source_file": "packages/ai/src/index.ts",
       "source_location": "L1",
       "id": "packages_ai_src_index_ts",
-      "community": 106,
+      "community": 124,
       "norm_label": "index.ts"
     },
     {
@@ -3276,7 +3735,7 @@
       "source_file": "packages/ai/src/smartParse.ts",
       "source_location": "L1",
       "id": "packages_ai_src_smartparse_ts",
-      "community": 19,
+      "community": 21,
       "norm_label": "smartparse.ts"
     },
     {
@@ -3285,7 +3744,7 @@
       "source_file": "packages/ai/src/smartParse.ts",
       "source_location": "L15",
       "id": "src_smartparse_smartparse",
-      "community": 19,
+      "community": 21,
       "norm_label": "smartparse()"
     },
     {
@@ -3294,7 +3753,7 @@
       "source_file": "packages/ai/src/schemas.ts",
       "source_location": "L1",
       "id": "packages_ai_src_schemas_ts",
-      "community": 107,
+      "community": 125,
       "norm_label": "schemas.ts"
     },
     {
@@ -3303,7 +3762,7 @@
       "source_file": "packages/ai/src/marketSentiment.ts",
       "source_location": "L1",
       "id": "packages_ai_src_marketsentiment_ts",
-      "community": 32,
+      "community": 20,
       "norm_label": "marketsentiment.ts"
     },
     {
@@ -3312,7 +3771,7 @@
       "source_file": "packages/ai/src/marketSentiment.ts",
       "source_location": "L30",
       "id": "src_marketsentiment_analyzemarketsentiment",
-      "community": 32,
+      "community": 20,
       "norm_label": "analyzemarketsentiment()"
     },
     {
@@ -3321,7 +3780,7 @@
       "source_file": "packages/ai/src/fearGreed.ts",
       "source_location": "L1",
       "id": "packages_ai_src_feargreed_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "feargreed.ts"
     },
     {
@@ -3330,7 +3789,7 @@
       "source_file": "packages/ai/src/fearGreed.ts",
       "source_location": "L31",
       "id": "src_feargreed_generatefeargreedindex",
-      "community": 14,
+      "community": 16,
       "norm_label": "generatefeargreedindex()"
     },
     {
@@ -3339,7 +3798,7 @@
       "source_file": "packages/core/vitest.config.ts",
       "source_location": "L1",
       "id": "packages_core_vitest_config_ts",
-      "community": 108,
+      "community": 126,
       "norm_label": "vitest.config.ts"
     },
     {
@@ -3348,7 +3807,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L1",
       "id": "packages_core_src_recurringdetection_ts",
-      "community": 8,
+      "community": 7,
       "norm_label": "recurringdetection.ts"
     },
     {
@@ -3357,7 +3816,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L13",
       "id": "src_recurringdetection_normalizevendor",
-      "community": 8,
+      "community": 7,
       "norm_label": "normalizevendor()"
     },
     {
@@ -3366,7 +3825,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L20",
       "id": "src_recurringdetection_groupbyvendor",
-      "community": 8,
+      "community": 7,
       "norm_label": "groupbyvendor()"
     },
     {
@@ -3375,7 +3834,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L31",
       "id": "src_recurringdetection_roundamount",
-      "community": 8,
+      "community": 7,
       "norm_label": "roundamount()"
     },
     {
@@ -3384,7 +3843,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L35",
       "id": "src_recurringdetection_estimateperiod",
-      "community": 8,
+      "community": 7,
       "norm_label": "estimateperiod()"
     },
     {
@@ -3393,7 +3852,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L50",
       "id": "src_recurringdetection_estimatenextdue",
-      "community": 8,
+      "community": 7,
       "norm_label": "estimatenextdue()"
     },
     {
@@ -3402,7 +3861,7 @@
       "source_file": "packages/core/src/recurringDetection.ts",
       "source_location": "L60",
       "id": "src_recurringdetection_detectrecurring",
-      "community": 8,
+      "community": 7,
       "norm_label": "detectrecurring()"
     },
     {
@@ -3411,7 +3870,7 @@
       "source_file": "packages/core/src/index.ts",
       "source_location": "L1",
       "id": "packages_core_src_index_ts",
-      "community": 109,
+      "community": 127,
       "norm_label": "index.ts"
     },
     {
@@ -3420,7 +3879,7 @@
       "source_file": "packages/core/src/types.ts",
       "source_location": "L1",
       "id": "packages_core_src_types_ts",
-      "community": 110,
+      "community": 128,
       "norm_label": "types.ts"
     },
     {
@@ -3465,7 +3924,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L1",
       "id": "packages_core_src_riskengine_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "riskengine.ts"
     },
     {
@@ -3474,7 +3933,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L28",
       "id": "src_riskengine_calculaterunwaymonths",
-      "community": 3,
+      "community": 4,
       "norm_label": "calculaterunwaymonths()"
     },
     {
@@ -3483,7 +3942,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L33",
       "id": "src_riskengine_getliquidassets",
-      "community": 3,
+      "community": 4,
       "norm_label": "getliquidassets()"
     },
     {
@@ -3492,7 +3951,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L42",
       "id": "src_riskengine_gettotalcoverage",
-      "community": 3,
+      "community": 4,
       "norm_label": "gettotalcoverage()"
     },
     {
@@ -3501,7 +3960,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L46",
       "id": "src_riskengine_calculatecoveragegap",
-      "community": 3,
+      "community": 4,
       "norm_label": "calculatecoveragegap()"
     },
     {
@@ -3510,7 +3969,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L53",
       "id": "src_riskengine_calculatediversificationscore",
-      "community": 3,
+      "community": 4,
       "norm_label": "calculatediversificationscore()"
     },
     {
@@ -3519,7 +3978,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L74",
       "id": "src_riskengine_calculatedebtratioscore",
-      "community": 3,
+      "community": 4,
       "norm_label": "calculatedebtratioscore()"
     },
     {
@@ -3528,7 +3987,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L83",
       "id": "src_riskengine_classifyrisklevel",
-      "community": 3,
+      "community": 4,
       "norm_label": "classifyrisklevel()"
     },
     {
@@ -3537,7 +3996,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L92",
       "id": "src_riskengine_gettotalassets",
-      "community": 3,
+      "community": 4,
       "norm_label": "gettotalassets()"
     },
     {
@@ -3546,7 +4005,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L99",
       "id": "src_riskengine_getinvestmentholdingsvalue",
-      "community": 3,
+      "community": 4,
       "norm_label": "getinvestmentholdingsvalue()"
     },
     {
@@ -3555,7 +4014,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L107",
       "id": "src_riskengine_gettotalliabilities",
-      "community": 3,
+      "community": 4,
       "norm_label": "gettotalliabilities()"
     },
     {
@@ -3564,7 +4023,7 @@
       "source_file": "packages/core/src/riskEngine.ts",
       "source_location": "L116",
       "id": "src_riskengine_calculateriskscore",
-      "community": 3,
+      "community": 4,
       "norm_label": "calculateriskscore()"
     },
     {
@@ -3573,7 +4032,7 @@
       "source_file": "packages/core/src/__tests__/recurringDetection.test.ts",
       "source_location": "L1",
       "id": "packages_core_src_tests_recurringdetection_test_ts",
-      "community": 73,
+      "community": 83,
       "norm_label": "recurringdetection.test.ts"
     },
     {
@@ -3582,7 +4041,7 @@
       "source_file": "packages/core/src/__tests__/recurringDetection.test.ts",
       "source_location": "L5",
       "id": "tests_recurringdetection_test_maketx",
-      "community": 73,
+      "community": 83,
       "norm_label": "maketx()"
     },
     {
@@ -3591,7 +4050,7 @@
       "source_file": "packages/core/src/__tests__/budgetCalculator.test.ts",
       "source_location": "L1",
       "id": "packages_core_src_tests_budgetcalculator_test_ts",
-      "community": 111,
+      "community": 129,
       "norm_label": "budgetcalculator.test.ts"
     },
     {
@@ -3600,7 +4059,7 @@
       "source_file": "packages/db/src/index.ts",
       "source_location": "L1",
       "id": "packages_db_src_index_ts",
-      "community": 0,
+      "community": 17,
       "norm_label": "index.ts"
     },
     {
@@ -3609,7 +4068,7 @@
       "source_file": "packages/db/src/index.ts",
       "source_location": "L8",
       "id": "src_index_createserverclient",
-      "community": 0,
+      "community": 17,
       "norm_label": "createserverclient()"
     },
     {
@@ -3618,7 +4077,7 @@
       "source_file": "packages/db/src/index.ts",
       "source_location": "L15",
       "id": "src_index_createclientclient",
-      "community": 0,
+      "community": 17,
       "norm_label": "createclientclient()"
     },
     {
@@ -3627,7 +4086,7 @@
       "source_file": "packages/ui/src/index.ts",
       "source_location": "L1",
       "id": "packages_ui_src_index_ts",
-      "community": 74,
+      "community": 84,
       "norm_label": "index.ts"
     },
     {
@@ -3636,7 +4095,7 @@
       "source_file": "packages/ui/src/index.ts",
       "source_location": "L4",
       "id": "src_index_cn",
-      "community": 74,
+      "community": 84,
       "norm_label": "cn()"
     }
   ],
@@ -3675,6 +4134,18 @@
       "_tgt": "app_layout_rootlayout",
       "source": "apps_web_src_app_layout_tsx",
       "target": "app_layout_rootlayout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/page.tsx",
+      "source_location": "L51",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_page_tsx",
+      "_tgt": "app_page_landingpage",
+      "source": "apps_web_src_app_page_tsx",
+      "target": "app_page_landingpage",
       "confidence_score": 1.0
     },
     {
@@ -3897,7 +4368,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
       "_tgt": "dashboard_page_todatekey",
@@ -3909,7 +4380,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0,
       "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
       "_tgt": "dashboard_page_buildnetworthchartdata",
@@ -3921,7 +4392,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "weight": 1.0,
       "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
       "_tgt": "dashboard_page_builddashboardinsights",
@@ -3933,7 +4404,67 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L198",
+      "source_location": "L199",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "_tgt": "dashboard_page_clamp",
+      "source": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "target": "dashboard_page_clamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L203",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "_tgt": "dashboard_page_monthlyrecurringamount",
+      "source": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "target": "dashboard_page_monthlyrecurringamount",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L210",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "_tgt": "dashboard_page_formatsignedpercent",
+      "source": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "target": "dashboard_page_formatsignedpercent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L215",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "_tgt": "dashboard_page_builddashboardhealth",
+      "source": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "target": "dashboard_page_builddashboardhealth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L295",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "_tgt": "dashboard_page_dashboardhealthstrip",
+      "source": "apps_web_src_app_dashboard_dashboard_page_tsx",
+      "target": "dashboard_page_dashboardhealthstrip",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L347",
       "weight": 1.0,
       "_src": "apps_web_src_app_dashboard_dashboard_page_tsx",
       "_tgt": "dashboard_page_dashboardpage",
@@ -3945,7 +4476,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0,
       "_src": "dashboard_page_buildnetworthchartdata",
       "_tgt": "dashboard_page_todatekey",
@@ -3957,7 +4488,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L260",
+      "source_location": "L410",
       "weight": 1.0,
       "_src": "dashboard_page_dashboardpage",
       "_tgt": "dashboard_page_todatekey",
@@ -3969,7 +4500,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L329",
+      "source_location": "L481",
       "weight": 1.0,
       "_src": "dashboard_page_dashboardpage",
       "_tgt": "dashboard_page_buildnetworthchartdata",
@@ -3981,7 +4512,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
-      "source_location": "L339",
+      "source_location": "L491",
       "weight": 1.0,
       "_src": "dashboard_page_dashboardpage",
       "_tgt": "dashboard_page_builddashboardinsights",
@@ -3999,6 +4530,54 @@
       "_src": "dashboard_page_builddashboardinsights",
       "_tgt": "investments_portfoliosummary_formatcurrency",
       "source": "dashboard_page_builddashboardinsights",
+      "target": "investments_portfoliosummary_formatcurrency"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L247",
+      "weight": 1.0,
+      "_src": "dashboard_page_builddashboardhealth",
+      "_tgt": "dashboard_page_clamp",
+      "source": "dashboard_page_clamp",
+      "target": "dashboard_page_builddashboardhealth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L261",
+      "weight": 1.0,
+      "_src": "dashboard_page_builddashboardhealth",
+      "_tgt": "dashboard_page_formatsignedpercent",
+      "source": "dashboard_page_formatsignedpercent",
+      "target": "dashboard_page_builddashboardhealth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L503",
+      "weight": 1.0,
+      "_src": "dashboard_page_dashboardpage",
+      "_tgt": "dashboard_page_builddashboardhealth",
+      "source": "dashboard_page_builddashboardhealth",
+      "target": "dashboard_page_dashboardpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/(dashboard)/dashboard/page.tsx",
+      "source_location": "L278",
+      "weight": 1.0,
+      "_src": "dashboard_page_builddashboardhealth",
+      "_tgt": "investments_portfoliosummary_formatcurrency",
+      "source": "dashboard_page_builddashboardhealth",
       "target": "investments_portfoliosummary_formatcurrency"
     },
     {
@@ -4100,32 +4679,32 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "apps/web/src/app/(dashboard)/settings/page.tsx",
-      "source_location": "L8",
+      "source_file": "apps/web/src/app/(dashboard)/reports/page.tsx",
+      "source_location": "L22",
       "weight": 1.0,
-      "_src": "apps_web_src_app_dashboard_settings_page_tsx",
-      "_tgt": "settings_page_settingspage",
-      "source": "apps_web_src_app_dashboard_settings_page_tsx",
-      "target": "settings_page_settingspage",
+      "_src": "apps_web_src_app_dashboard_reports_page_tsx",
+      "_tgt": "reports_page_reportspage",
+      "source": "apps_web_src_app_dashboard_reports_page_tsx",
+      "target": "reports_page_reportspage",
       "confidence_score": 1.0
     },
     {
       "relation": "calls",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "apps/web/src/app/(dashboard)/settings/page.tsx",
-      "source_location": "L9",
+      "source_file": "apps/web/src/app/(dashboard)/reports/page.tsx",
+      "source_location": "L38",
       "weight": 1.0,
-      "_src": "settings_page_settingspage",
+      "_src": "reports_page_reportspage",
       "_tgt": "supabase_server_createclient",
-      "source": "settings_page_settingspage",
+      "source": "reports_page_reportspage",
       "target": "supabase_server_createclient"
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/transactions/page.tsx",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0,
       "_src": "apps_web_src_app_dashboard_transactions_page_tsx",
       "_tgt": "transactions_page_normalizemonthkey",
@@ -4137,7 +4716,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/transactions/page.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "_src": "apps_web_src_app_dashboard_transactions_page_tsx",
       "_tgt": "transactions_page_nextmonthkey",
@@ -4149,7 +4728,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/(dashboard)/transactions/page.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "_src": "transactions_page_nextmonthkey",
       "_tgt": "transactions_page_normalizemonthkey",
@@ -4460,6 +5039,222 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_route_ts",
+      "_tgt": "categories_route_get",
+      "source": "apps_web_src_app_api_categories_route_ts",
+      "target": "categories_route_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_route_ts",
+      "_tgt": "categories_route_post",
+      "source": "apps_web_src_app_api_categories_route_ts",
+      "target": "categories_route_post",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L49",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_route_ts",
+      "_tgt": "categories_route_patch",
+      "source": "apps_web_src_app_api_categories_route_ts",
+      "target": "categories_route_patch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L80",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_route_ts",
+      "_tgt": "categories_route_delete",
+      "source": "apps_web_src_app_api_categories_route_ts",
+      "target": "categories_route_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L85",
+      "weight": 1.0,
+      "_src": "categories_route_delete",
+      "_tgt": "categories_route_get",
+      "source": "categories_route_get",
+      "target": "categories_route_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "categories_route_get",
+      "_tgt": "supabase_server_createclient",
+      "source": "categories_route_get",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_src": "categories_route_post",
+      "_tgt": "supabase_server_createclient",
+      "source": "categories_route_post",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L50",
+      "weight": 1.0,
+      "_src": "categories_route_patch",
+      "_tgt": "supabase_server_createclient",
+      "source": "categories_route_patch",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/route.ts",
+      "source_location": "L81",
+      "weight": 1.0,
+      "_src": "categories_route_delete",
+      "_tgt": "supabase_server_createclient",
+      "source": "categories_route_delete",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_rules_route_ts",
+      "_tgt": "rules_route_get",
+      "source": "apps_web_src_app_api_categories_rules_route_ts",
+      "target": "rules_route_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_rules_route_ts",
+      "_tgt": "rules_route_post",
+      "source": "apps_web_src_app_api_categories_rules_route_ts",
+      "target": "rules_route_post",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_rules_route_ts",
+      "_tgt": "rules_route_delete",
+      "source": "apps_web_src_app_api_categories_rules_route_ts",
+      "target": "rules_route_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_src": "rules_route_delete",
+      "_tgt": "rules_route_get",
+      "source": "rules_route_get",
+      "target": "rules_route_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "rules_route_get",
+      "_tgt": "supabase_server_createclient",
+      "source": "rules_route_get",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_src": "rules_route_post",
+      "_tgt": "supabase_server_createclient",
+      "source": "rules_route_post",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/rules/route.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "_src": "rules_route_delete",
+      "_tgt": "supabase_server_createclient",
+      "source": "rules_route_delete",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/categories/auto-categorize/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_categories_auto_categorize_route_ts",
+      "_tgt": "auto_categorize_route_post",
+      "source": "apps_web_src_app_api_categories_auto_categorize_route_ts",
+      "target": "auto_categorize_route_post",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/categories/auto-categorize/route.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "auto_categorize_route_post",
+      "_tgt": "supabase_server_createclient",
+      "source": "auto_categorize_route_post",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/api/risk-score/route.ts",
       "source_location": "L5",
       "weight": 1.0,
@@ -4684,6 +5479,54 @@
       "_tgt": "src_marketsentiment_analyzemarketsentiment",
       "source": "market_sentiment_route_post",
       "target": "src_marketsentiment_analyzemarketsentiment"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_tax_capital_gains_route_ts",
+      "_tgt": "capital_gains_route_post",
+      "source": "apps_web_src_app_api_tax_capital_gains_route_ts",
+      "target": "capital_gains_route_post",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L59",
+      "weight": 1.0,
+      "_src": "apps_web_src_app_api_tax_capital_gains_route_ts",
+      "_tgt": "capital_gains_route_get",
+      "source": "apps_web_src_app_api_tax_capital_gains_route_ts",
+      "target": "capital_gains_route_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "capital_gains_route_post",
+      "_tgt": "supabase_server_createclient",
+      "source": "capital_gains_route_post",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/app/api/tax/capital-gains/route.ts",
+      "source_location": "L60",
+      "weight": 1.0,
+      "_src": "capital_gains_route_get",
+      "_tgt": "supabase_server_createclient",
+      "source": "capital_gains_route_get",
+      "target": "supabase_server_createclient"
     },
     {
       "relation": "contains",
@@ -7458,6 +8301,30 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/components/tax/CapitalGainsTable.tsx",
+      "source_location": "L109",
+      "weight": 1.0,
+      "_src": "investments_portfoliosummary_formatcurrency",
+      "_tgt": "tax_capitalgainstable_capitalgainstable",
+      "source": "investments_portfoliosummary_formatcurrency",
+      "target": "tax_capitalgainstable_capitalgainstable"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "apps/web/src/components/reports/PeriodComparison.tsx",
+      "source_location": "L43",
+      "weight": 1.0,
+      "_src": "investments_portfoliosummary_formatcurrency",
+      "_tgt": "reports_periodcomparison_periodcomparison",
+      "source": "investments_portfoliosummary_formatcurrency",
+      "target": "reports_periodcomparison_periodcomparison"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/investments/StockPriceChart.tsx",
@@ -7784,6 +8651,78 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/categories/AutoCategorizeRules.tsx",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_categories_autocategorizerules_tsx",
+      "_tgt": "categories_autocategorizerules_handleadd",
+      "source": "apps_web_src_components_categories_autocategorizerules_tsx",
+      "target": "categories_autocategorizerules_handleadd",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/categories/AutoCategorizeRules.tsx",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_categories_autocategorizerules_tsx",
+      "_tgt": "categories_autocategorizerules_handledelete",
+      "source": "apps_web_src_components_categories_autocategorizerules_tsx",
+      "target": "categories_autocategorizerules_handledelete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_categories_categorymanager_tsx",
+      "_tgt": "categories_categorymanager_handleadd",
+      "source": "apps_web_src_components_categories_categorymanager_tsx",
+      "target": "categories_categorymanager_handleadd",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L49",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_categories_categorymanager_tsx",
+      "_tgt": "categories_categorymanager_handleupdate",
+      "source": "apps_web_src_components_categories_categorymanager_tsx",
+      "target": "categories_categorymanager_handleupdate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/categories/CategoryManager.tsx",
+      "source_location": "L69",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_categories_categorymanager_tsx",
+      "_tgt": "categories_categorymanager_handledelete",
+      "source": "apps_web_src_components_categories_categorymanager_tsx",
+      "target": "categories_categorymanager_handledelete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/categories/CategoryPicker.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_categories_categorypicker_tsx",
+      "_tgt": "categories_categorypicker_categorypicker",
+      "source": "apps_web_src_components_categories_categorypicker_tsx",
+      "target": "categories_categorypicker_categorypicker",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/dashboard/CashFlowForecast.tsx",
       "source_location": "L10",
       "weight": 1.0,
@@ -7803,6 +8742,54 @@
       "_tgt": "dashboard_brokersyncbutton_handlesync",
       "source": "apps_web_src_components_dashboard_brokersyncbutton_tsx",
       "target": "dashboard_brokersyncbutton_handlesync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/tax/IncomeSummary.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_tax_incomesummary_tsx",
+      "_tgt": "tax_incomesummary_incomesummary",
+      "source": "apps_web_src_components_tax_incomesummary_tsx",
+      "target": "tax_incomesummary_incomesummary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/tax/TaxExportButton.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_tax_taxexportbutton_tsx",
+      "_tgt": "tax_taxexportbutton_taxexportbutton",
+      "source": "apps_web_src_components_tax_taxexportbutton_tsx",
+      "target": "tax_taxexportbutton_taxexportbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/tax/CapitalGainsTable.tsx",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_tax_capitalgainstable_tsx",
+      "_tgt": "tax_capitalgainstable_capitalgainstable",
+      "source": "apps_web_src_components_tax_capitalgainstable_tsx",
+      "target": "tax_capitalgainstable_capitalgainstable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/tax/TaxYearSelector.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_tax_taxyearselector_tsx",
+      "_tgt": "tax_taxyearselector_taxyearselector",
+      "source": "apps_web_src_components_tax_taxyearselector_tsx",
+      "target": "tax_taxyearselector_taxyearselector",
       "confidence_score": 1.0
     },
     {
@@ -7965,7 +8952,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/shared/Nav.tsx",
-      "source_location": "L35",
+      "source_location": "L39",
       "weight": 1.0,
       "_src": "apps_web_src_components_shared_nav_tsx",
       "_tgt": "shared_nav_handlelogout",
@@ -8024,8 +9011,44 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/reports/PeriodComparison.tsx",
+      "source_location": "L39",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_reports_periodcomparison_tsx",
+      "_tgt": "reports_periodcomparison_periodcomparison",
+      "source": "apps_web_src_components_reports_periodcomparison_tsx",
+      "target": "reports_periodcomparison_periodcomparison",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/reports/DateRangePicker.tsx",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_reports_daterangepicker_tsx",
+      "_tgt": "reports_daterangepicker_todatestr",
+      "source": "apps_web_src_components_reports_daterangepicker_tsx",
+      "target": "reports_daterangepicker_todatestr",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/components/reports/DateRangePicker.tsx",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_src": "apps_web_src_components_reports_daterangepicker_tsx",
+      "_tgt": "reports_daterangepicker_daterangepicker",
+      "source": "apps_web_src_components_reports_daterangepicker_tsx",
+      "target": "reports_daterangepicker_daterangepicker",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
-      "source_location": "L175",
+      "source_location": "L171",
       "weight": 1.0,
       "_src": "apps_web_src_components_transactions_transactionform_tsx",
       "_tgt": "transactions_transactionform_handlesubmit",
@@ -8037,7 +9060,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
-      "source_location": "L136",
+      "source_location": "L132",
       "weight": 1.0,
       "_src": "apps_web_src_components_transactions_transactionform_tsx",
       "_tgt": "transactions_transactionform_handleaccountchange",
@@ -8049,7 +9072,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/transactions/TransactionForm.tsx",
-      "source_location": "L145",
+      "source_location": "L141",
       "weight": 1.0,
       "_src": "apps_web_src_components_transactions_transactionform_tsx",
       "_tgt": "transactions_transactionform_handlecreateaccount",

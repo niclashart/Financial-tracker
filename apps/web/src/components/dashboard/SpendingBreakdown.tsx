@@ -1,8 +1,9 @@
-import type { Transaction } from '@financeos/core';
+import type { Transaction, Category } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
 interface SpendingBreakdownProps {
   transactions: Transaction[];
+  categories?: Category[];
   currency?: string;
   locale?: string;
   title?: string;
@@ -10,12 +11,15 @@ interface SpendingBreakdownProps {
 
 export function SpendingBreakdown({
   transactions,
+  categories = [],
   currency = 'USD',
   locale = 'en',
   title,
 }: SpendingBreakdownProps) {
   const expenses = transactions.filter((tx) => tx.amount < 0 && tx.category !== 'Income' && tx.category !== 'Dividend');
   const total = expenses.reduce((sum, tx) => sum + Math.abs(Number(tx.amount)), 0);
+
+  const catColorMap = new Map(categories.map((c) => [c.name, c.color]));
 
   const rows = [...expenses.reduce((map, tx) => {
     const category = tx.category ?? (locale === 'de' ? 'Sonstiges' : 'Other');
@@ -26,6 +30,7 @@ export function SpendingBreakdown({
       category,
       amount,
       share: total > 0 ? (amount / total) * 100 : 0,
+      color: catColorMap.get(category) ?? '#DA5427',
     }))
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 6);
@@ -64,8 +69,8 @@ export function SpendingBreakdown({
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
                 <div
-                  className="h-full rounded-full bg-[#DA5427]"
-                  style={{ width: `${Math.max(row.share, 2)}%` }}
+                  className="h-full rounded-full"
+                  style={{ width: `${Math.max(row.share, 2)}%`, backgroundColor: row.color }}
                 />
               </div>
             </div>

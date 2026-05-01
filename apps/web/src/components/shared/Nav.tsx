@@ -10,17 +10,21 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/dashboard', label: 'Dashboard', icon: '📊' },
     { href: '/transactions', label: 'Transaktionen', icon: '💳' },
     { href: '/investments', label: 'Investments', icon: '📈' },
+    { href: '/reports', label: 'Berichte', icon: '📋' },
     { href: '/budgets', label: 'Budgets', icon: '📊' },
     { href: '/goals', label: 'Ziele', icon: '🎯' },
     { href: '/subscriptions', label: 'Abos', icon: '🔄' },
+    { href: '/tax', label: 'Steuern', icon: '🧾' },
   ],
   en: [
     { href: '/dashboard', label: 'Dashboard', icon: '📊' },
     { href: '/transactions', label: 'Transactions', icon: '💳' },
     { href: '/investments', label: 'Investments', icon: '📈' },
+    { href: '/reports', label: 'Reports', icon: '📋' },
     { href: '/budgets', label: 'Budgets', icon: '📊' },
     { href: '/goals', label: 'Goals', icon: '🎯' },
     { href: '/subscriptions', label: 'Subs', icon: '🔄' },
+    { href: '/tax', label: 'Tax', icon: '🧾' },
   ],
 };
 

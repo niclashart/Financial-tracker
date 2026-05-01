@@ -239,3 +239,28 @@ export interface SavingsGoal {
   emoji: string;
   created_at: string;
 }
+
+// --- Categories ---
+
+export type CategoryType = 'income' | 'expense' | 'both';
+
+export interface Category {
+  id: string;
+  user_id: string;
+  name: string;
+  icon: string;
+  color: string;
+  type: CategoryType;
+  is_system: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface CategoryRule {
+  id: string;
+  user_id: string;
+  vendor_pattern: string;
+  category_id: string;
+  priority: number;
+  created_at: string;
+}

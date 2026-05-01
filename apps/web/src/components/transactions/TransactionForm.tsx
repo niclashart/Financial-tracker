@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Account } from '@financeos/core';
+import type { Account, Category } from '@financeos/core';
+import { CategoryPicker } from '@/components/categories/CategoryPicker';
 
 interface TransactionFormProps {
   accounts: Account[];
+  categories?: Category[];
   initialData?: {
     amount?: number;
     category?: string;
@@ -15,12 +17,6 @@ interface TransactionFormProps {
   };
   locale?: string;
 }
-
-const CATEGORIES = [
-  'Groceries', 'Dining', 'Transport', 'Utilities', 'Entertainment',
-  'Shopping', 'Healthcare', 'Education', 'Housing', 'Insurance',
-  'Subscriptions', 'Travel', 'Income', 'Other',
-];
 
 const ACCOUNT_TYPES = [
   { value: 'bank', label: 'Bank Account' },
@@ -111,7 +107,7 @@ function CreateAccountForm({ onCreated }: { onCreated: (account: Account) => voi
 
 const CREATE_SENTINEL = '__create__';
 
-export function TransactionForm({ accounts: initialAccounts, initialData, locale = 'en' }: TransactionFormProps) {
+export function TransactionForm({ accounts: initialAccounts, categories = [], initialData, locale = 'en' }: TransactionFormProps) {
   const router = useRouter();
   const [accounts, setAccounts] = useState(initialAccounts);
 
@@ -331,17 +327,27 @@ export function TransactionForm({ accounts: initialAccounts, initialData, locale
         </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Category</label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            required
-            className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
-          >
-            <option value="">Select category</option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          {categories.length > 0 ? (
+            <CategoryPicker
+              categories={categories}
+              value={category}
+              onChange={setCategory}
+              direction={direction}
+              locale={locale}
+            />
+          ) : (
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+              className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all"
+            >
+              <option value="">Select category</option>
+              {['Groceries', 'Dining', 'Transport', 'Utilities', 'Entertainment', 'Shopping', 'Healthcare', 'Education', 'Housing', 'Insurance', 'Subscriptions', 'Travel', 'Income', 'Other'].map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          )}
         </div>
         <div>
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">Vendor</label>

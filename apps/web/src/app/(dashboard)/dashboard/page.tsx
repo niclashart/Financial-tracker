@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { NetWorthChart } from '@/components/dashboard/NetWorthChart';
 import { InsightsPanel } from '@/components/dashboard/InsightsPanel';
+import type { Category } from '@financeos/core';
 
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 import { TransactionList } from '@/components/transactions/TransactionList';
@@ -195,6 +196,154 @@ function buildDashboardInsights({
   return generated.slice(0, 5);
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function monthlyRecurringAmount(item: any) {
+  const amount = Math.abs(Number(item.amount) || 0);
+  if (item.period === 'weekly') return amount * 52 / 12;
+  if (item.period === 'yearly') return amount / 12;
+  return amount;
+}
+
+function formatSignedPercent(value: number, digits = 1) {
+  const sign = value >= 0 ? '+' : '';
+  return `${sign}${value.toFixed(digits)}%`;
+}
+
+function buildDashboardHealth({
+  totalAssets,
+  totalLiabilities,
+  cashFlow,
+  income,
+  budgetsWithSpend,
+  recurring,
+  currency,
+  locale,
+}: {
+  totalAssets: number;
+  totalLiabilities: number;
+  cashFlow: number;
+  income: number;
+  budgetsWithSpend: any[];
+  recurring: any[];
+  currency: string;
+  locale: string;
+}) {
+  const savingsRate = income > 0 ? (cashFlow / income) * 100 : null;
+  const debtRatio = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : null;
+  const budgetLimit = budgetsWithSpend.reduce((sum, budget) => sum + Math.abs(Number(budget.monthly_limit) || 0), 0);
+  const budgetSpend = budgetsWithSpend.reduce((sum, budget) => sum + Math.abs(Number(budget.current_spend) || 0), 0);
+  const budgetUsage = budgetLimit > 0 ? (budgetSpend / budgetLimit) * 100 : null;
+  const monthlyCommitments = recurring.reduce((sum, item) => sum + monthlyRecurringAmount(item), 0);
+  const commitmentBurden = income > 0 ? (monthlyCommitments / income) * 100 : null;
+
+  let score = 100;
+  if (savingsRate !== null) score -= savingsRate < 0 ? 28 : savingsRate < 10 ? 12 : savingsRate > 25 ? -4 : 0;
+  if (debtRatio !== null) score -= debtRatio > 60 ? 22 : debtRatio > 35 ? 12 : 0;
+  if (budgetUsage !== null) score -= budgetUsage > 100 ? 22 : budgetUsage > 85 ? 10 : 0;
+  if (commitmentBurden !== null) score -= commitmentBurden > 50 ? 18 : commitmentBurden > 30 ? 8 : 0;
+  score = Math.round(clamp(score, 0, 100));
+
+  const healthLabel = score >= 80
+    ? (locale === 'de' ? 'Stark' : 'Strong')
+    : score >= 60
+      ? (locale === 'de' ? 'Stabil' : 'Stable')
+      : (locale === 'de' ? 'Angespannt' : 'Tight');
+
+  return {
+    score,
+    healthLabel,
+    items: [
+      {
+        label: locale === 'de' ? 'Sparquote' : 'Savings Rate',
+        value: savingsRate === null ? '-' : formatSignedPercent(savingsRate),
+        caption: locale === 'de' ? 'Cashflow / Einnahmen' : 'Cash flow / income',
+        meter: savingsRate === null ? 0 : clamp(savingsRate, 0, 40) / 40 * 100,
+        tone: savingsRate === null ? 'neutral' : savingsRate >= 20 ? 'good' : savingsRate >= 0 ? 'warn' : 'bad',
+      },
+      {
+        label: locale === 'de' ? 'Schuldenlast' : 'Debt Load',
+        value: debtRatio === null ? '-' : `${debtRatio.toFixed(1)}%`,
+        caption: locale === 'de' ? 'Verbindlichkeiten / Assets' : 'Liabilities / assets',
+        meter: debtRatio === null ? 0 : clamp(debtRatio, 0, 100),
+        tone: debtRatio === null ? 'neutral' : debtRatio <= 25 ? 'good' : debtRatio <= 50 ? 'warn' : 'bad',
+      },
+      {
+        label: locale === 'de' ? 'Budget-Burn' : 'Budget Burn',
+        value: budgetUsage === null ? (locale === 'de' ? 'Kein Budget' : 'No budget') : `${budgetUsage.toFixed(0)}%`,
+        caption: budgetUsage === null
+          ? (locale === 'de' ? 'Limits fehlen' : 'Limits missing')
+          : `${formatCurrency(budgetSpend, currency, locale)} / ${formatCurrency(budgetLimit, currency, locale)}`,
+        meter: budgetUsage === null ? 0 : clamp(budgetUsage, 0, 100),
+        tone: budgetUsage === null ? 'neutral' : budgetUsage <= 70 ? 'good' : budgetUsage <= 95 ? 'warn' : 'bad',
+      },
+      {
+        label: locale === 'de' ? 'Fixkosten' : 'Fixed Costs',
+        value: formatCurrency(monthlyCommitments, currency, locale),
+        caption: commitmentBurden === null
+          ? (locale === 'de' ? 'Monatlich erkannt' : 'Detected monthly')
+          : `${commitmentBurden.toFixed(0)}% ${locale === 'de' ? 'vom Einkommen' : 'of income'}`,
+        meter: commitmentBurden === null ? 0 : clamp(commitmentBurden, 0, 100),
+        tone: commitmentBurden === null ? 'neutral' : commitmentBurden <= 25 ? 'good' : commitmentBurden <= 45 ? 'warn' : 'bad',
+      },
+    ],
+  };
+}
+
+function DashboardHealthStrip({
+  score,
+  healthLabel,
+  items,
+  locale,
+}: ReturnType<typeof buildDashboardHealth> & { locale: string }) {
+  const scoreTone = score >= 80 ? 'text-[#4ADE80]' : score >= 60 ? 'text-[#f59e0b]' : 'text-[#ef4444]';
+  const meterTone: Record<string, string> = {
+    good: 'bg-[#4ADE80]',
+    warn: 'bg-[#f59e0b]',
+    bad: 'bg-[#ef4444]',
+    neutral: 'bg-white/[0.22]',
+  };
+
+  return (
+    <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/[0.35]">
+            {locale === 'de' ? 'Finanz-Health' : 'Financial Health'}
+          </p>
+          <p className="mt-1 text-sm text-white/[0.55]">
+            {locale === 'de' ? 'Fruehwarnung fuer Cashflow, Budgets und Risiko' : 'Early signal for cash flow, budgets, and risk'}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className={`font-mono text-3xl font-extrabold leading-none ${scoreTone}`}>{score}</p>
+          <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-white/[0.4]">{healthLabel}</p>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {items.map((item) => (
+          <div key={item.label} className="border border-white/[0.06] bg-black/[0.14] p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-[10px] uppercase tracking-[0.16em] text-white/[0.35]">{item.label}</p>
+                <p className="mt-2 font-mono text-base font-bold text-white/[0.88]">{item.value}</p>
+              </div>
+              <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${meterTone[item.tone]}`} />
+            </div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className={`h-full rounded-full ${meterTone[item.tone]}`} style={{ width: `${item.meter}%` }} />
+            </div>
+            <p className="mt-2 truncate text-[11px] text-white/[0.38]">{item.caption}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default async function DashboardPage() {
   let accounts: any[] = [];
   let transactions: any[] = [];
@@ -206,6 +355,7 @@ export default async function DashboardPage() {
   let budgetsWithSpend: any[] = [];
   let goals: any[] = [];
   let recurring: any[] = [];
+  let categories: Category[] = [];
 
   try {
     const supabase = await createClient();
@@ -260,15 +410,17 @@ export default async function DashboardPage() {
     const month = toDateKey(monthStart);
     const nextMonth = toDateKey(nextMonthStart);
 
-    const [rawBudgets, rawGoals, rawRecurring] = await Promise.all([
+    const [rawBudgets, rawGoals, rawRecurring, catRes] = await Promise.all([
       supabase.from('budgets').select('*').eq('user_id', user.id).eq('month', month).order('category'),
       supabase.from('savings_goals').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('recurring_items').select('*').eq('user_id', user.id).eq('is_active', true).order('next_due_date'),
+      supabase.from('categories').select('*').eq('user_id', user.id).order('sort_order'),
     ]);
 
     const budgets = rawBudgets.data ?? [];
     goals = (rawGoals.data ?? []) as import('@financeos/core').SavingsGoal[];
     recurring = (rawRecurring.data ?? []) as import('@financeos/core').RecurringItem[];
+    categories = (catRes.data ?? []) as Category[];
 
     if (budgets.length > 0 && accounts.length > 0) {
       const categories = budgets.map((b: any) => b.category);
@@ -348,6 +500,16 @@ export default async function DashboardPage() {
         currency,
         locale,
       });
+  const dashboardHealth = buildDashboardHealth({
+    totalAssets,
+    totalLiabilities,
+    cashFlow,
+    income,
+    budgetsWithSpend,
+    recurring,
+    currency,
+    locale,
+  });
 
   return (
     <div className="space-y-6">
@@ -369,6 +531,8 @@ export default async function DashboardPage() {
         />
       </div>
 
+      <DashboardHealthStrip {...dashboardHealth} locale={locale} />
+
       {/* Chart + Insights */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -380,10 +544,10 @@ export default async function DashboardPage() {
       {/* Smart Input */}
       <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
-      <TransactionList transactions={transactions.slice(0, 8)} currency={currency} locale={locale} />
+      <TransactionList transactions={transactions.slice(0, 8)} categories={categories} currency={currency} locale={locale} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SpendingBreakdown transactions={recentTxns} currency={currency} locale={locale} />
+        <SpendingBreakdown transactions={recentTxns} categories={categories} currency={currency} locale={locale} />
         <CashFlowForecast items={recurring} currency={currency} locale={locale} />
       </div>
 

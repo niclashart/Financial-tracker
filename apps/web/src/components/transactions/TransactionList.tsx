@@ -1,41 +1,31 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { Transaction } from '@financeos/core';
+import type { Transaction, Category } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
 interface TransactionListProps {
   transactions: Transaction[];
+  categories?: Category[];
   currency?: string;
   locale?: string;
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  Groceries: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Dining: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Transport: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Utilities: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Entertainment: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Shopping: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Healthcare: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Education: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Housing: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Insurance: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Subscriptions: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Travel: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Income: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-  Other: 'rounded-full border border-white/[0.08] bg-white/[0.03] text-[10px] text-white/[0.5]',
-};
-
 type TransactionFilter = 'all' | 'income' | 'expenses';
 type TransactionSort = 'newest' | 'oldest' | 'amount_desc' | 'amount_asc';
 
-export function TransactionList({ transactions, currency = 'USD', locale = 'en' }: TransactionListProps) {
+export function TransactionList({ transactions, categories = [], currency = 'USD', locale = 'en' }: TransactionListProps) {
   const dateLocale = locale === 'de' ? 'de-DE' : 'en-US';
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const [sort, setSort] = useState<TransactionSort>('newest');
   const incomeCategories = useMemo(() => new Set(['Income', 'Dividend']), []);
+
+  const catColorMap = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of categories) m.set(c.name, c.color);
+    return m;
+  }, [categories]);
 
   const filteredTransactions = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -145,7 +135,7 @@ export function TransactionList({ transactions, currency = 'USD', locale = 'en' 
           </div>
         ) : filteredTransactions.map((tx) => {
           const isExpense = tx.amount < 0 && !incomeCategories.has(tx.category ?? '');
-          const colorClass = CATEGORY_COLORS[tx.category ?? 'Other'] ?? CATEGORY_COLORS.Other;
+          const catColor = catColorMap.get(tx.category ?? '') ?? '#94a3b8';
           return (
             <div key={tx.id} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.03] transition-all">
               <div className="flex items-center gap-3">
@@ -154,7 +144,7 @@ export function TransactionList({ transactions, currency = 'USD', locale = 'en' 
                     {tx.vendor || tx.description || (locale === 'de' ? 'Transaktion' : 'Transaction')}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2">
-                    <span className={`inline-block px-2 py-0.5 ${colorClass}`}>
+                    <span className={`inline-block px-2 py-0.5 rounded-full border border-white/[0.08] text-[10px]`} style={{ backgroundColor: `${catColor}15`, color: catColor }}>
                       {tx.category ?? 'Other'}
                     </span>
                     <span className="text-[10px] text-white/[0.35]">

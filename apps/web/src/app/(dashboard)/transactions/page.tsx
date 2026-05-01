@@ -3,6 +3,7 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 import { SpendingBreakdown } from '@/components/dashboard/SpendingBreakdown';
+import type { Category } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,7 @@ interface TransactionsPageProps {
 export default async function TransactionsPage({ searchParams }: TransactionsPageProps) {
   let accounts: any[] = [];
   let transactions: any[] = [];
+  let categories: Category[] = [];
   let currency = 'USD';
   let locale = 'en';
   const params = await searchParams;
@@ -51,6 +53,13 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
       .eq('is_active', true);
 
     accounts = accountData ?? [];
+
+    const { data: catData } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('sort_order');
+    categories = catData ?? [];
 
     if (accounts.length > 0) {
       const accountIds = accounts.map((a: any) => a.id);
@@ -87,16 +96,17 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
 
       <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
-      <TransactionForm accounts={accounts} locale={locale} />
+      <TransactionForm accounts={accounts} categories={categories} locale={locale} />
 
       <SpendingBreakdown
         transactions={transactions}
+        categories={categories}
         currency={currency}
         locale={locale}
         title={locale === 'de' ? 'Ausgaben nach Kategorie' : 'Expenses by Category'}
       />
 
-      <TransactionList transactions={transactions} currency={currency} locale={locale} />
+      <TransactionList transactions={transactions} categories={categories} currency={currency} locale={locale} />
     </div>
   );
 }
