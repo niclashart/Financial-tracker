@@ -17,7 +17,7 @@ The dashboard (`apps/web/src/app/(dashboard)`) has these sections:
 
 Accounts and billing:
 
-- Email/password auth via Supabase. All routes except `/`, `/auth/*` and `/pricing` require login.
+- Email/password auth via Supabase. All routes except `/`, `/auth/*`, `/pricing` and `/api/webhooks/*` require login.
 - Paid plans via Stripe Checkout, with a webhook that updates the `subscriptions` table.
 
 ## Repository layout
@@ -45,12 +45,12 @@ Requirements: Node.js 22 (see `.nvmrc`), pnpm 10 (`corepack enable`), a Supabase
 
 ```bash
 pnpm install
-cp apps/web/.env.example apps/web/.env.local   # then fill in values
+cp apps/web/.env.local.example apps/web/.env.local   # then fill in values
 ```
 
 ### Environment variables
 
-See `apps/web/.env.example`:
+See `apps/web/.env.local.example`:
 
 | Variable | Used for |
 | --- | --- |
@@ -71,7 +71,9 @@ Apply the SQL files in `supabase/migrations/` to your Supabase project in filena
 supabase db push
 ```
 
-There is no `supabase/config.toml` in the repo, so a local `supabase start` stack needs `supabase init` first. Two migrations share the `00002_` prefix (`investment_enhancements` and `subscriptions`).
+There is no `supabase/config.toml` in the repo, so a local `supabase start` stack needs `supabase init` first.
+
+**Caveat:** two migrations share the version prefix `00002_` (`00002_investment_enhancements.sql` and `00002_subscriptions.sql`). The Supabase CLI tracks migrations by version, so `supabase db push` hits a duplicate-version conflict with these files as-is; rename one (e.g. to a free version number) or apply these files manually in the SQL editor.
 
 To regenerate TypeScript types from a linked project: `pnpm db:types`.
 
@@ -97,10 +99,10 @@ pnpm --filter @financeos/web test:e2e     # end-to-end tests (Playwright)
 
 First run of the E2E suite: `pnpm --filter @financeos/web exec playwright install chromium`.
 
-The E2E suite starts `next dev` on port 3100 (override with `E2E_PORT`) against a dummy Supabase URL, so it needs no real backend or secrets. It covers:
+The E2E suite starts `next dev` on port 3100 (override with `E2E_PORT`) against a dummy Supabase URL, so it needs no real backend or secrets. It never reuses an already running dev server. It covers:
 
 - public pages: landing page, navigation to pricing, login and signup forms
-- auth guard: every dashboard route redirects unauthenticated users to `/auth/login`
+- auth guard: each top-level dashboard section (`/dashboard`, `/transactions`, `/budgets`, ...) redirects unauthenticated users to `/auth/login`
 - auth forms: failed login and signup success/error, with Supabase auth responses mocked in the browser
 
 Not covered yet: flows behind login (transactions, budgets, investments, ...). Those need a real Supabase instance for server-side session checks, e.g. a local Supabase stack seeded with a test user.

@@ -12,18 +12,25 @@ const E2E_SUPABASE_URL = 'http://127.0.0.1:59999';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // `next dev` compiles each route on first request; keep parallelism low
+  // and timeouts generous so cold compiles don't time out.
+  workers: 2,
+  timeout: 90_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
     trace: 'retain-on-failure',
+    navigationTimeout: 60_000,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: `pnpm exec next dev --port ${PORT}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse an already running dev server: it would not have the dummy
+    // Supabase env, so test submissions could reach a real project.
+    reuseExistingServer: false,
     timeout: 180_000,
     env: {
       NEXT_PUBLIC_SUPABASE_URL: E2E_SUPABASE_URL,
