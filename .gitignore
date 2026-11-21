@@ -10,3 +10,5 @@ apps/web/src-tauri/target
 *.tsbuildinfo
 .superpowers
 graphify-out/cache/
+apps/web/test-results/
+apps/web/playwright-report/
