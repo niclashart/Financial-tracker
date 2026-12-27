@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { SettingsForm } from '@/components/settings/SettingsForm';
 import { BrokerSettings } from '@/components/investments/BrokerSettings';
-import { BillingSection } from '@/components/settings/BillingSection';
 import { CategoryManager } from '@/components/categories/CategoryManager';
 import { AutoCategorizeRules } from '@/components/categories/AutoCategorizeRules';
 
@@ -103,7 +102,6 @@ export default async function SettingsPage() {
         <BrokerSettings accounts={accounts ?? []} locale={locale} />
       </div>
 
-      <BillingSection locale={locale} />
 
       <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
         <h2 className="mb-1 text-sm font-semibold text-white/[0.9]">

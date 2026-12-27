@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { resolveAccess } from '@/lib/access';
 
 export async function GET() {
   const supabase = await createClient();
@@ -19,11 +20,12 @@ export async function GET() {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
-  const trialActive = sub.status === 'trial' && new Date(sub.trial_ends_at) > new Date();
+  const access = resolveAccess(sub);
 
   return NextResponse.json({
     ...sub,
-    trial_active: trialActive,
-    effective_plan: trialActive ? 'pro' : sub.plan,
+    trial_active: access.trialActive,
+    effective_plan: access.plan,
+    has_access: access.hasAccess,
   });
 }

@@ -1,6 +1,9 @@
 import aristocratsData from '../../../../data/dividend-aristocrats.json';
 import kingsData from '../../../../data/dividend-kings.json';
 
+/** All companies in these lists are listed in the US. */
+export const MARKET_CURRENCY = 'USD';
+
 export const HIGH_YIELD_TICKERS = [
   'ARCC', 'AGNC', 'NLY', 'HTGC', 'MAIN', 'EPR',
   'O', 'STAG', 'LTC', 'NNN', 'EPD', 'MPLX',

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { formatCurrency } from '@/lib/format';
+import { MARKET_CURRENCY } from '@/lib/dividend-universe';
 import { CompanyLogo } from '@/components/investments/CompanyLogo';
 
 interface PortfolioPayer {
@@ -106,6 +107,7 @@ export function TopDividendPayers({
     return bDiv - aDiv;
   });
 
+  const displayCurrency = activeTab === 'portfolio' ? currency : MARKET_CURRENCY;
   const displayPayers: (PortfolioPayer | MarketPayer)[] = activeTab === 'portfolio' ? sortedPortfolioPayers : sortedMarketPayers;
 
   return (
@@ -228,7 +230,7 @@ export function TopDividendPayers({
                       </div>
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
-                      {formatCurrency(payer.price, currency, locale)}
+                      {formatCurrency(payer.price, displayCurrency, locale)}
                     </td>
                     <td className="px-2 py-2.5 text-right">
                       {payer.dividendYield !== null ? (
@@ -239,13 +241,13 @@ export function TopDividendPayers({
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
                       {payer.dividendRate !== null
-                        ? formatCurrency(payer.dividendRate, currency, locale)
+                        ? formatCurrency(payer.dividendRate, displayCurrency, locale)
                         : '—'}
                     </td>
                     {activeTab === 'portfolio' && (
                       <td className="px-2 py-2.5 text-right text-white/[0.6]">
                         {'annualIncome' in payer && payer.annualIncome !== null
-                          ? formatCurrency(payer.annualIncome, currency, locale)
+                          ? formatCurrency(payer.annualIncome, displayCurrency, locale)
                           : '—'}
                       </td>
                     )}
@@ -277,7 +279,7 @@ export function TopDividendPayers({
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-white/[0.9]">{payer.ticker}</span>
                     <span className="text-xs text-white/[0.6]">
-                      {formatCurrency(payer.price, currency, locale)}
+                      {formatCurrency(payer.price, displayCurrency, locale)}
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-3 text-xs">
@@ -288,12 +290,12 @@ export function TopDividendPayers({
                     )}
                     {payer.dividendRate !== null && (
                       <span className="text-white/[0.6]">
-                        {formatCurrency(payer.dividendRate, currency, locale)}
+                        {formatCurrency(payer.dividendRate, displayCurrency, locale)}
                       </span>
                     )}
                     {activeTab === 'portfolio' && 'annualIncome' in payer && payer.annualIncome !== null && (
                       <span className="text-white/[0.6]">
-                        {formatCurrency(payer.annualIncome, currency, locale)}
+                        {formatCurrency(payer.annualIncome, displayCurrency, locale)}
                       </span>
                     )}
                   </div>

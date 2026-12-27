@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzePolicy, PolicyAnalyzerInputSchema } from '@financeos/ai';
+import { guardAiRequest } from '@/lib/ai-guard';
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,6 +22,9 @@ export async function POST(request: NextRequest) {
         { status: 503 }
       );
     }
+
+    const denied = await guardAiRequest();
+    if (denied) return denied;
 
     const result = await analyzePolicy(validatedInput.data, apiKey);
     return NextResponse.json(result);

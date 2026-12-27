@@ -1,5 +1,10 @@
+import { parseTrade } from '@/lib/trades';
 import { createClient } from '@/lib/supabase/server';
-import { getQuote, getProfile, getNews } from '@/lib/yahoo-finance';
+import { getQuote, getProfile, getNews, loadConverter } from '@/lib/yahoo-finance';
+import { convertHoldings, convertQuote } from '@/lib/currency';
+import { fetchAll } from '@/lib/fetch-all';
+import { DEFAULT_CURRENCY } from '@/lib/format';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
 import { HoldingsTable } from '@/components/investments/HoldingsTable';
 import { SentimentCard } from '@/components/investments/SentimentCard';
 import { FearGreedCard } from '@/components/investments/FearGreedCard';
@@ -12,6 +17,7 @@ import { PortfolioValueChart } from '@/components/investments/PortfolioValueChar
 import { PortfolioXRay } from '@/components/investments/PortfolioXRay';
 import { PortfolioNews } from '@/components/investments/PortfolioNews';
 import { BrokerSyncButton } from '@/components/dashboard/BrokerSyncButton';
+import { HOLDINGS_ACCOUNT_TYPES, normalizeQuoteCurrency } from '@financeos/core';
 import type { CompanyProfile, NewsArticle, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -71,27 +77,12 @@ function earliestDate(current: string | null | undefined, next: string | null | 
   return new Date(next).getTime() < new Date(current).getTime() ? next : current;
 }
 
-function parseInvestmentTransaction(tx: any) {
-  const description = String(tx.description ?? '');
-  const match = description.match(/\b(Buy|Sell)\s+([0-9]+(?:[.,][0-9]+)?)x\s+([A-Z0-9.-]+)\b/i);
-  const shares = match ? Number(match[2].replace(',', '.')) : NaN;
-
-  if (!match || !Number.isFinite(shares) || shares <= 0) return null;
-
-  return {
-    ticker: match[3].toUpperCase(),
-    shares,
-    action: match[1].toLowerCase() === 'sell' ? 'sell' as const : 'buy' as const,
-    date: tx.date,
-  };
-}
-
 export default async function InvestmentsPage() {
   let rawHoldings: any[] = [];
   let holdings: any[] = [];
   let investmentTransactions: any[] = [];
   let accounts: any[] = [];
-  let currency = 'USD';
+  let currency = DEFAULT_CURRENCY;
   let locale = 'en';
 
   try {
@@ -102,39 +93,45 @@ export default async function InvestmentsPage() {
 
     const [profileRes, accountsRes] = await Promise.all([
       supabase.from('profiles').select('currency, locale').eq('id', user.id).single(),
-      supabase.from('accounts').select('*').eq('user_id', user.id).eq('type', 'investment').eq('is_active', true),
+      supabase.from('accounts').select('*').eq('user_id', user.id).in('type', [...HOLDINGS_ACCOUNT_TYPES]).eq('is_active', true),
     ]);
 
-    currency = profileRes.data?.currency ?? 'USD';
+    currency = profileRes.data?.currency ?? DEFAULT_CURRENCY;
     locale = profileRes.data?.locale ?? 'en';
     accounts = accountsRes.data ?? [];
 
     const accountIds = accounts.map((a: any) => a.id);
 
     if (accountIds.length > 0) {
-      const [holdingsRes, transactionsRes] = await Promise.all([
+      const [holdingsRes, tradeRows] = await Promise.all([
         supabase
           .from('investment_holdings')
           .select('*')
           .in('account_id', accountIds),
-        supabase
-          .from('transactions')
-          .select('description, date')
-          .in('account_id', accountIds)
-          .in('category', ['Investment Buy', 'Investment Sell'])
-          .order('date', { ascending: true }),
+        fetchAll((from, to) =>
+          supabase
+            .from('transactions')
+            .select('description, date')
+            .in('account_id', accountIds)
+            .in('category', ['Investment Buy', 'Investment Sell'])
+            .order('date', { ascending: true })
+            .order('id')
+            .range(from, to),
+        ),
       ]);
 
+      if (holdingsRes.error) throw new Error(holdingsRes.error.message);
       rawHoldings = holdingsRes.data ?? [];
-      holdings = aggregateHoldingsByTicker(rawHoldings);
-      investmentTransactions = (transactionsRes.data ?? [])
-        .map(parseInvestmentTransaction)
-        .filter(Boolean);
+      investmentTransactions = tradeRows
+        .flatMap((tx: any) => {
+          const trade = parseTrade(tx.description);
+          return trade ? [{ ...trade, date: tx.date }] : [];
+        });
     }
 
     // Background: refresh prices and fetch quotes/logos for all tickers
-    const marketHoldings = holdings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
-    const uniqueTickers = [...new Set(marketHoldings.map((h: any) => h.ticker))];
+    const marketHoldings = rawHoldings.filter((h: any) => MARKET_ASSET_TYPES.includes(h.asset_type));
+    const uniqueTickers = [...new Set(marketHoldings.map((h: any) => String(h.ticker ?? '').toUpperCase()))];
     const [quoteResults, newsResults] = await Promise.all([
       Promise.allSettled(
         uniqueTickers.map(async (ticker) => {
@@ -157,16 +154,30 @@ export default async function InvestmentsPage() {
       ),
     ]);
 
-    const quotes: Record<string, StockQuote> = {};
+    const nativeQuotes: Record<string, StockQuote> = {};
     const logos: Record<string, string | null> = {};
     const profiles: Record<string, CompanyProfile> = {};
 
     for (const r of quoteResults) {
       if (r.status === 'fulfilled' && r.value) {
-        if (r.value.quote) quotes[r.value.ticker] = r.value.quote;
+        if (r.value.quote) nativeQuotes[r.value.ticker] = r.value.quote;
         if (r.value.profile) profiles[r.value.ticker] = r.value.profile;
         logos[r.value.ticker] = r.value.profile?.logo ?? null;
       }
+    }
+
+    const { convert, missing } = await loadConverter(currency, [
+      ...rawHoldings.map((h: any) => h.currency),
+      ...Object.values(nativeQuotes).map((quote) => quote.currency),
+    ]);
+    holdings = aggregateHoldingsByTicker(convertHoldings(rawHoldings, convert).converted);
+
+    const quotes: Record<string, StockQuote> = {};
+    const nativeCurrencies: Record<string, string> = {};
+    for (const [ticker, quote] of Object.entries(nativeQuotes)) {
+      nativeCurrencies[ticker] = normalizeQuoteCurrency(quote.currency).currency;
+      const converted = convertQuote(quote, currency, convert);
+      if (converted) quotes[ticker] = converted;
     }
 
     const articleMap = new Map<string, NewsArticle>();
@@ -189,7 +200,7 @@ export default async function InvestmentsPage() {
 
     for (const h of holdings) {
       const q = quotes[h.ticker];
-      const price = q?.price ?? Number(h.current_price) ?? Number(h.avg_cost_basis) ?? 0;
+      const price = q?.price ?? h.current_price ?? h.avg_cost_basis ?? 0;
       const prevClose = q?.previousClose ?? price;
       const val = Number(h.shares) * price;
       totalValue += val;
@@ -213,6 +224,7 @@ export default async function InvestmentsPage() {
       purchaseDate: h.purchase_date ?? h.last_updated?.split('T')[0] ?? null,
       currentPrice: quotes[String(h.ticker ?? '').toUpperCase()]?.price
         ?? (h.current_price != null ? Number(h.current_price) : null),
+      fxRate: nativeQuotes[h.ticker] ? convert(1, nativeQuotes[h.ticker].currency) : null,
     }));
 
     return (
@@ -221,11 +233,12 @@ export default async function InvestmentsPage() {
           <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
           <div className="flex items-center gap-3">
             <BrokerSyncButton locale={locale} />
-            <AddHoldingForm accounts={accounts} locale={locale} currency={currency} />
+            <AddHoldingForm accounts={accounts.filter((a: any) => a.type === 'investment')} locale={locale} currency={currency} />
           </div>
         </div>
 
         <InvestmentTabs active="portfolio" locale={locale} />
+        <MissingRatesNotice currencies={missing} locale={locale} />
 
         <PortfolioSummary
           totalValue={totalValue}
@@ -245,7 +258,7 @@ export default async function InvestmentsPage() {
           locale={locale}
         />
 
-        <PortfolioXRay holdings={holdings} quotes={quotes} profiles={profiles} currency={currency} locale={locale} />
+        <PortfolioXRay holdings={holdings} quotes={quotes} nativeCurrencies={nativeCurrencies} profiles={profiles} currency={currency} locale={locale} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">

@@ -6,6 +6,12 @@ import { IncomeExpenseBarChart } from '@/components/reports/IncomeExpenseBarChar
 import { CategoryStackedChart } from '@/components/reports/CategoryStackedChart';
 import { TopVendorsList } from '@/components/reports/TopVendorsList';
 import { SavingsRateTracker } from '@/components/reports/SavingsRateTracker';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
+import { isInvestmentTransfer, summarizeCashFlow } from '@financeos/core';
+import { convertTransactions } from '@/lib/currency';
+import { fetchAll } from '@/lib/fetch-all';
+import { DEFAULT_CURRENCY } from '@/lib/format';
+import { loadConverter } from '@/lib/yahoo-finance';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,10 +35,17 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const from = params?.from || defaultFrom;
   const to = params?.to || defaultTo;
 
-  let currency = 'USD';
+  let currency = DEFAULT_CURRENCY;
   let locale = 'en';
   let transactions: any[] = [];
+  let previousTransactions: any[] = [];
+  let missingRates: string[] = [];
   let categories: any[] = [];
+
+  // Previous period: same length before 'from'
+  const periodDays = Math.round((new Date(to).getTime() - new Date(from).getTime()) / (1000 * 60 * 60 * 24));
+  const previousFrom = new Date(from);
+  previousFrom.setUTCDate(previousFrom.getUTCDate() - periodDays);
 
   try {
     const supabase = await createClient();
@@ -41,7 +54,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     if (!user) return null;
 
     const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
-    currency = profileRes.data?.currency ?? 'USD';
+    currency = profileRes.data?.currency ?? DEFAULT_CURRENCY;
     locale = profileRes.data?.locale ?? 'en';
 
     const { data: accountData } = await supabase
@@ -61,14 +74,35 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
 
     if (accounts.length > 0) {
       const accountIds = accounts.map((a: any) => a.id);
-      const { data: txData } = await supabase
-        .from('transactions')
-        .select('*')
-        .in('account_id', accountIds)
-        .gte('date', from)
-        .lt('date', to)
-        .order('date', { ascending: true });
-      transactions = txData ?? [];
+      const [periodRows, previousRows, rates] = await Promise.all([
+        fetchAll((start, end) =>
+          supabase
+            .from('transactions')
+            .select('*')
+            .in('account_id', accountIds)
+            .gte('date', from)
+            .lt('date', to)
+            .order('date', { ascending: true })
+            .order('id')
+            .range(start, end),
+        ),
+        fetchAll((start, end) =>
+          supabase
+            .from('transactions')
+            .select('account_id, amount, category')
+            .in('account_id', accountIds)
+            .gte('date', previousFrom.toISOString().slice(0, 10))
+            .lt('date', from)
+            .order('id')
+            .range(start, end),
+        ),
+        loadConverter(currency, accounts.map((a: any) => a.currency)),
+      ]);
+      const prepare = (rows: any[]) =>
+        convertTransactions(rows, accounts, rates.convert).converted.filter((tx) => !isInvestmentTransfer(tx.category));
+      transactions = prepare(periodRows);
+      previousTransactions = prepare(previousRows);
+      missingRates = rates.missing;
     }
   } catch (e) {
     console.error('Reports data fetch error:', e);
@@ -78,23 +112,17 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const incomeCategories = new Set(['Income', 'Dividend']);
 
   // 1. Monthly income/expenses
-  const monthlyMap = new Map<string, { income: number; expenses: number }>();
+  const transactionsByMonth = new Map<string, any[]>();
   for (const tx of transactions) {
     const month = String(tx.date).substring(0, 7);
-    const amount = Number(tx.amount);
-    if (!monthlyMap.has(month)) {
-      monthlyMap.set(month, { income: 0, expenses: 0 });
-    }
-    const entry = monthlyMap.get(month)!;
-    if (amount > 0 || incomeCategories.has(tx.category)) {
-      entry.income += Math.abs(amount);
-    } else {
-      entry.expenses += Math.abs(amount);
-    }
+    transactionsByMonth.set(month, [...(transactionsByMonth.get(month) ?? []), tx]);
   }
-  const monthlyData = [...monthlyMap.entries()]
+  const monthlyData = [...transactionsByMonth.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, { income, expenses }]) => ({ month, income, expenses }));
+    .map(([month, txs]) => {
+      const { income, expenses } = summarizeCashFlow(txs);
+      return { month, income, expenses };
+    });
 
   // 2. Category by month (stacked)
   const categoryByMonthMap = new Map<string, Map<string, number>>();
@@ -161,69 +189,19 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   }));
 
   // 5. Period comparison
-  const fromDate = new Date(from);
-  const toDate = new Date(to);
-  const periodDays = Math.round((toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24));
-
-  const currentIncome = monthlyData.reduce((s, m) => s + m.income, 0);
-  const currentExpenses = monthlyData.reduce((s, m) => s + m.expenses, 0);
-  const currentSavings = currentIncome - currentExpenses;
-
-  // Previous period: same length before 'from'
-  const prevTo = new Date(fromDate);
-  const prevFrom = new Date(fromDate);
-  prevFrom.setDate(prevFrom.getDate() - periodDays);
-  const prevFromStr = `${prevFrom.getFullYear()}-${String(prevFrom.getMonth() + 1).padStart(2, '0')}-${String(prevFrom.getDate()).padStart(2, '0')}`;
-  const prevToStr = `${prevTo.getFullYear()}-${String(prevTo.getMonth() + 1).padStart(2, '0')}-${String(prevTo.getDate()).padStart(2, '0')}`;
-
-  let previousIncome = 0;
-  let previousExpenses = 0;
-
-  try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const { data: accountData } = await supabase
-        .from('accounts')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('is_active', true);
-      const accountIds = (accountData ?? []).map((a: any) => a.id);
-
-      if (accountIds.length > 0) {
-        const { data: prevTxData } = await supabase
-          .from('transactions')
-          .select('amount, category')
-          .in('account_id', accountIds)
-          .gte('date', prevFromStr)
-          .lt('date', prevToStr);
-
-        for (const tx of prevTxData ?? []) {
-          const amount = Number(tx.amount);
-          if (amount > 0 || incomeCategories.has(tx.category)) {
-            previousIncome += Math.abs(amount);
-          } else {
-            previousExpenses += Math.abs(amount);
-          }
-        }
-      }
-    }
-  } catch {
-    // Previous period fetch is best-effort
-  }
-
-  const previousSavings = previousIncome - previousExpenses;
-
-  const periodComparison = {
-    current: { income: currentIncome, expenses: currentExpenses, savings: currentSavings },
-    previous: { income: previousIncome, expenses: previousExpenses, savings: previousSavings },
+  const summarize = (txs: any[]) => {
+    const { income, expenses, cashFlow } = summarizeCashFlow(txs);
+    return { income, expenses, savings: cashFlow };
   };
+  const periodComparison = { current: summarize(transactions), previous: summarize(previousTransactions) };
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-white">
         {locale === 'de' ? 'Berichte & Analysen' : 'Reports & Analytics'}
       </h1>
+
+      <MissingRatesNotice currencies={missingRates} locale={locale} />
 
       <DateRangePicker from={from} to={to} locale={locale} />
 

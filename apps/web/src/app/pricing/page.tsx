@@ -1,99 +1,70 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
-const tiers = [
+type PaidPlan = 'basic' | 'pro';
+
+const tiers: { plan: PaidPlan; name: string; description: string; price: number; features: string[]; highlight: boolean }[] = [
   {
-    name: 'Free',
-    description: 'Get started with the essentials.',
-    monthlyPrice: 0,
-    yearlyPrice: 0,
+    plan: 'basic',
+    name: 'Basic',
+    description: 'Everyday money: what comes in, what goes out, what is left.',
+    price: 5,
     features: [
-      'Manual transaction entry',
-      'Up to 3 accounts',
-      'Basic budget tracking',
-      'Monthly cash flow view',
-      'Community support',
+      'Unlimited accounts and transactions',
+      'Smart capture from plain text',
+      'Budgets and savings goals',
+      'Recurring payment detection',
+      'Reports',
     ],
-    cta: 'Start free',
-    href: '/auth/signup',
     highlight: false,
   },
   {
+    plan: 'pro',
     name: 'Pro',
-    description: 'For serious personal finance management.',
-    monthlyPrice: 9,
-    yearlyPrice: 89,
+    description: 'Adds your portfolio, insurance and taxes.',
+    price: 12,
     features: [
-      'Smart capture (natural language)',
-      'Unlimited accounts',
-      'Investment & dividend tracking',
-      'Subscription monitoring',
-      'Goal planning & forecasting',
-      'Decision signal panels',
-      'Broker CSV import',
-      'Priority support',
+      'Everything in Basic',
+      'Portfolio and dividend tracking',
+      'Trading 212 sync and CSV import',
+      'Insurance policy analysis',
+      'Tax overview with capital gains',
+      'Market news and sentiment',
     ],
-    cta: 'Start with Pro',
-    href: '/auth/signup',
     highlight: true,
-  },
-  {
-    name: 'Team',
-    description: 'Shared finances, made simple.',
-    monthlyPrice: 24,
-    yearlyPrice: 239,
-    features: [
-      'Everything in Pro',
-      'Up to 5 members',
-      'Shared workspace & budgets',
-      'Role-based permissions',
-      'API access',
-      'Custom categories & rules',
-      'Dedicated support channel',
-      'Early access to features',
-    ],
-    cta: 'Contact sales',
-    href: '/auth/signup',
-    highlight: false,
   },
 ];
 
-const comparisons = [
-  { feature: 'Accounts', free: 'Up to 3', pro: 'Unlimited', team: 'Unlimited' },
-  { feature: 'Transaction entry', free: 'Manual', pro: 'Smart capture', team: 'Smart capture' },
-  { feature: 'Investment tracking', free: '—', pro: true, team: true },
-  { feature: 'Dividend tracking', free: '—', pro: true, team: true },
-  { feature: 'Budget management', free: 'Basic', pro: 'Advanced', team: 'Advanced' },
-  { feature: 'Subscription monitoring', free: '—', pro: true, team: true },
-  { feature: 'Goal planning', free: '—', pro: true, team: true },
-  { feature: 'Decision signals', free: '—', pro: true, team: true },
-  { feature: 'Broker import', free: '—', pro: 'CSV', team: 'CSV + API' },
-  { feature: 'Team members', free: '—', pro: '—', team: 'Up to 5' },
-  { feature: 'API access', free: '—', pro: '—', team: true },
-  { feature: 'Support', free: 'Community', pro: 'Priority', team: 'Dedicated' },
+const comparisons: { feature: string; basic: boolean; pro: boolean }[] = [
+  { feature: 'Accounts and transactions', basic: true, pro: true },
+  { feature: 'Smart capture', basic: true, pro: true },
+  { feature: 'Budgets and goals', basic: true, pro: true },
+  { feature: 'Recurring payments', basic: true, pro: true },
+  { feature: 'Reports', basic: true, pro: true },
+  { feature: 'Investments and dividends', basic: false, pro: true },
+  { feature: 'Broker sync and CSV import', basic: false, pro: true },
+  { feature: 'Insurance policy analysis', basic: false, pro: true },
+  { feature: 'Tax overview', basic: false, pro: true },
 ];
 
 const faqs = [
   {
-    q: 'Can I switch plans later?',
-    a: 'Yes. Upgrade or downgrade at any time. When upgrading, you get immediate access. Downgrades take effect at the end of your billing period.',
-  },
-  {
-    q: 'What payment methods do you accept?',
-    a: 'All major credit cards, PayPal, and bank transfers for annual Team plans.',
-  },
-  {
-    q: 'Is my financial data secure?',
-    a: 'All data is encrypted at rest and in transit. We use bank-grade AES-256 encryption and never sell or share your data.',
-  },
-  {
-    q: 'Can I try Pro before paying?',
-    a: 'Yes — every new account gets a 14-day Pro trial. No credit card required.',
+    q: 'Can I try it before paying?',
+    a: 'Yes. Every new account gets full Pro access for 7 days. You do not need to enter a card.',
   },
   {
     q: 'What happens when my trial ends?',
-    a: 'You keep your data and drop to the Free plan. No data is deleted. Upgrade whenever you want.',
+    a: 'You need a plan to keep using FinanceOS. Your data stays saved and is there again once you subscribe.',
+  },
+  {
+    q: 'Can I switch plans or cancel?',
+    a: 'Yes, under Settings, Billing. If you cancel, you keep access until the end of the period you have paid for.',
+  },
+  {
+    q: 'What happens if a payment fails?',
+    a: 'You keep access for 7 days so you can update your payment method.',
   },
 ];
 
@@ -110,7 +81,45 @@ function DashIcon() {
 }
 
 export default function PricingPage() {
-  const [annual, setAnnual] = useState(true);
+  const [loadingPlan, setLoadingPlan] = useState<PaidPlan | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('checkout') === 'canceled') {
+      setNotice('Checkout was canceled. You have not been charged.');
+    }
+    // Signed-out visitors get a 401 here and keep seeing the general text.
+    fetch('/api/subscription')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((sub) => {
+        if (sub?.trial_active) setTrialDaysLeft(Math.ceil((Date.parse(sub.trial_ends_at) - Date.now()) / 86_400_000));
+      })
+      .catch(() => {});
+  }, []);
+
+  async function startCheckout(plan: PaidPlan) {
+    setLoadingPlan(plan);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+      if (res.status === 401) {
+        window.location.href = '/auth/signup';
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error ?? `Checkout failed with ${res.status}`);
+      window.location.href = data.url;
+    } catch (error) {
+      console.error(error);
+      setNotice('Could not open the checkout. Try again in a moment.');
+      setLoadingPlan(null);
+    }
+  }
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#0a0a0a] text-white">
@@ -122,16 +131,16 @@ export default function PricingPage() {
 
       {/* Header */}
       <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-        <a href="/" className="flex items-center gap-2.5" aria-label="FinanceOS home">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="FinanceOS home">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#DA5427] text-sm font-extrabold text-white shadow-lg shadow-[#DA5427]/20">
             F
           </span>
           <span className="text-[17px] font-extrabold tracking-tight">FinanceOS</span>
-        </a>
+        </Link>
         <nav className="hidden items-center gap-1 text-sm font-medium text-white/[0.45] md:flex">
-          <a href="/#features" className="rounded-md px-3 py-2 transition hover:text-white">Features</a>
-          <a href="/#workflow" className="rounded-md px-3 py-2 transition hover:text-white">Workflow</a>
-          <a href="/pricing" className="rounded-md px-3 py-2 text-white">Pricing</a>
+          <Link href="/#features" className="rounded-md px-3 py-2 transition hover:text-white">Features</Link>
+          <Link href="/#workflow" className="rounded-md px-3 py-2 transition hover:text-white">Workflow</Link>
+          <Link href="/pricing" className="rounded-md px-3 py-2 text-white">Pricing</Link>
         </nav>
         <div className="flex items-center gap-3">
           <a href="/auth/login" className="hidden rounded-md px-3 py-2 text-sm font-semibold text-white/[0.55] transition hover:text-white sm:inline-flex">
@@ -141,89 +150,46 @@ export default function PricingPage() {
             href="/auth/signup"
             className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-black transition hover:bg-white/90"
           >
-            Start now <span className="text-xs">→</span>
+            Start trial
           </a>
         </div>
       </header>
 
       {/* Hero */}
       <section className="relative z-10 mx-auto max-w-4xl px-5 pb-8 pt-16 text-center sm:px-8">
-        <p className="animate-fade-up text-[11px] font-semibold uppercase tracking-[0.2em] text-[#DA5427]">Pricing</p>
-        <h1 className="animate-fade-up delay-100 mt-5 font-serif text-5xl italic tracking-tight sm:text-6xl">
-          Simple, transparent pricing.
+        <h1 className="animate-fade-up font-serif text-5xl italic tracking-tight sm:text-6xl">
+          Two plans, billed monthly.
         </h1>
-        <p className="animate-fade-up delay-200 mx-auto mt-5 max-w-lg text-[17px] leading-relaxed text-white/[0.5]">
-          Start free, upgrade when you need more. Every plan includes a 14-day Pro trial.
+        <p className="animate-fade-up delay-100 mx-auto mt-5 max-w-lg text-[17px] leading-relaxed text-white/[0.5]">
+          {trialDaysLeft === null
+            ? 'New accounts start with 7 days of full Pro access. No card needed.'
+            : `Your Pro trial ends in ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'}. Pick a plan to keep access after that.`}
         </p>
-
-        {/* Toggle */}
-        <div className="animate-fade-up delay-300 mt-10 inline-flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setAnnual(false)}
-            className={`text-sm font-medium transition ${!annual ? 'text-white' : 'text-white/[0.4] hover:text-white/[0.7]'}`}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            onClick={() => setAnnual((value) => !value)}
-            className="relative h-7 w-12 rounded-full bg-white/[0.08] border border-white/[0.1] transition hover:border-white/[0.16]"
-            role="switch"
-            aria-checked={annual}
-            aria-label="Use annual pricing"
-          >
-            <span
-              className={`toggle-slider absolute left-0 top-[3px] h-[20px] w-[20px] rounded-full bg-[#DA5427] shadow-md ${
-                annual ? 'translate-x-[25px]' : 'translate-x-[3px]'
-              }`}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={() => setAnnual(true)}
-            className={`text-sm font-medium transition ${annual ? 'text-white' : 'text-white/[0.4] hover:text-white/[0.7]'}`}
-          >
-            Annual <span className="ml-1 rounded-md bg-[#4ADE80]/10 px-1.5 py-0.5 text-[11px] font-bold text-[#4ADE80]">Save 17%</span>
-          </button>
-        </div>
+        {notice && (
+          <p role="status" className="mx-auto mt-8 max-w-lg rounded-xl border border-[#DA5427]/30 bg-[#DA5427]/10 px-4 py-3 text-sm text-white/[0.8]">
+            {notice}
+          </p>
+        )}
       </section>
 
       {/* Pricing cards */}
-      <section className="relative z-10 mx-auto grid max-w-6xl gap-5 px-5 pb-24 pt-12 sm:px-8 md:grid-cols-3">
-        {tiers.map((tier, i) => (
+      <section className="relative z-10 mx-auto grid max-w-4xl gap-5 px-5 pb-24 pt-12 sm:px-8 md:grid-cols-2">
+        {tiers.map((tier) => (
           <div
             key={tier.name}
-            className={`animate-fade-up card-hover relative flex flex-col rounded-2xl border p-7 ${
+            className={`card-hover relative flex flex-col rounded-2xl border p-7 ${
               tier.highlight
                 ? 'border-[#DA5427]/30 bg-[#DA5427]/[0.04] shadow-lg shadow-[#DA5427]/10'
                 : 'border-white/[0.06] bg-white/[0.02]'
             }`}
-            style={{ animationDelay: `${300 + i * 100}ms` }}
           >
-            {tier.highlight && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#DA5427] px-3 py-1 text-[11px] font-bold text-white shadow-md">
-                Most popular
-              </span>
-            )}
             <p className="text-lg font-bold">{tier.name}</p>
             <p className="mt-2 text-[14px] text-white/[0.45]">{tier.description}</p>
 
             <div className="mt-6 flex items-baseline gap-1">
-              <span className="text-5xl font-extrabold tracking-tight">
-                ${annual ? tier.yearlyPrice : tier.monthlyPrice}
-              </span>
-              {tier.monthlyPrice > 0 && (
-                <span className="text-sm text-white/[0.35]">
-                  /{annual ? 'year' : 'mo'}
-                </span>
-              )}
+              <span className="text-5xl font-extrabold tracking-tight">€{tier.price}</span>
+              <span className="text-sm text-white/[0.35]">per month</span>
             </div>
-            {tier.monthlyPrice > 0 && annual && (
-              <p className="mt-1 text-[13px] text-white/[0.3]">
-                ${(tier.yearlyPrice / 12).toFixed(0)}/mo billed annually
-              </p>
-            )}
 
             <ul className="mt-8 flex-1 space-y-3.5">
               {tier.features.map((f) => (
@@ -234,17 +200,18 @@ export default function PricingPage() {
               ))}
             </ul>
 
-            <a
-              href={tier.href}
-              className={`mt-8 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition ${
+            <button
+              type="button"
+              onClick={() => startCheckout(tier.plan)}
+              disabled={loadingPlan !== null}
+              className={`mt-8 inline-flex items-center justify-center rounded-xl px-5 py-3.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                 tier.highlight
                   ? 'bg-[#DA5427] text-white shadow-lg shadow-[#DA5427]/25 hover:bg-[#f26b42]'
                   : 'border border-white/[0.1] bg-white/[0.03] text-white hover:border-white/[0.18] hover:bg-white/[0.06]'
               }`}
             >
-              {tier.cta}
-              <span aria-hidden="true">→</span>
-            </a>
+              {loadingPlan === tier.plan ? 'Opening checkout...' : `Subscribe to ${tier.name}`}
+            </button>
           </div>
         ))}
       </section>
@@ -255,28 +222,24 @@ export default function PricingPage() {
           <h2 className="text-center font-serif text-3xl italic tracking-tight sm:text-4xl">Compare plans</h2>
 
           <div className="mt-12 overflow-x-auto">
-            <table className="w-full min-w-[540px]">
+            <table className="w-full min-w-[360px]">
               <thead>
                 <tr className="border-b border-white/[0.06]">
                   <th className="py-4 pr-4 text-left text-[13px] font-medium text-white/[0.35]">Feature</th>
-                  <th className="px-4 py-4 text-center text-[13px] font-bold">Free</th>
+                  <th className="px-4 py-4 text-center text-[13px] font-bold">Basic</th>
                   <th className="px-4 py-4 text-center text-[13px] font-bold text-[#DA5427]">Pro</th>
-                  <th className="px-4 py-4 text-center text-[13px] font-bold">Team</th>
                 </tr>
               </thead>
               <tbody>
                 {comparisons.map((row) => (
                   <tr key={row.feature} className="border-b border-white/[0.04]">
                     <td className="py-4 pr-4 text-[14px] text-white/[0.6]">{row.feature}</td>
-                    {(['free', 'pro', 'team'] as const).map((plan) => (
-                      <td key={plan} className="px-4 py-4 text-center">
-                        {row[plan] === true ? (
-                          <CheckIcon />
-                        ) : row[plan] === '—' ? (
-                          <DashIcon />
-                        ) : (
-                          <span className="text-[14px] text-white/[0.5]">{row[plan]}</span>
-                        )}
+                    {(['basic', 'pro'] as const).map((plan) => (
+                      <td key={plan} className="px-4 py-4">
+                        <span className="flex justify-center">
+                          {row[plan] ? <CheckIcon /> : <DashIcon />}
+                          <span className="sr-only">{row[plan] ? 'Included' : 'Not included'}</span>
+                        </span>
                       </td>
                     ))}
                   </tr>
@@ -321,13 +284,13 @@ export default function PricingPage() {
               Start tracking today.
             </h2>
             <p className="mx-auto mt-4 max-w-md text-[17px] text-white/[0.5]">
-              14-day Pro trial included. No credit card required.
+              7 days of full Pro access. No card needed.
             </p>
             <a
               href="/auth/signup"
               className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-[#DA5427] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#DA5427]/25 transition hover:bg-[#f26b42]"
             >
-              Get started <span aria-hidden="true">→</span>
+              Start trial
             </a>
           </div>
         </div>
@@ -336,10 +299,10 @@ export default function PricingPage() {
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/[0.06]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
-          <a href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#DA5427] text-xs font-extrabold text-white">F</span>
             <span className="text-sm font-bold tracking-tight text-white/[0.6]">FinanceOS</span>
-          </a>
+          </Link>
           <p className="text-[13px] text-white/[0.25]">&copy; {new Date().getFullYear()} FinanceOS</p>
         </div>
       </footer>

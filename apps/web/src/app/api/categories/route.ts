@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { CategoryCreate, CategoryUpdate, parseBody } from '@/lib/validation';
 
 export async function GET() {
   const supabase = await createClient();
@@ -28,9 +29,9 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
+  const { data: body, response } = await parseBody(request, CategoryCreate);
+  if (response) return response;
   const { name, icon, color, type } = body;
-  if (!name) return NextResponse.json({ error: 'Name is required' }, { status: 400 });
 
   const { data, error } = await supabase
     .from('categories')
@@ -51,9 +52,9 @@ export async function PATCH(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
+  const { data: body, response } = await parseBody(request, CategoryUpdate);
+  if (response) return response;
   const { id, ...updates } = body;
-  if (!id) return NextResponse.json({ error: 'ID is required' }, { status: 400 });
 
   const { data: existing } = await supabase
     .from('categories')

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { Transaction, Category } from '@financeos/core';
+import { isInvestmentTransfer, summarizeCashFlow, type Transaction, type Category } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
 interface TransactionListProps {
@@ -33,6 +33,7 @@ export function TransactionList({ transactions, categories = [], currency = 'USD
     return transactions
       .filter((tx) => {
         const isIncome = tx.amount > 0 || incomeCategories.has(tx.category ?? '');
+        if (filter !== 'all' && isInvestmentTransfer(tx.category)) return false;
         if (filter === 'income' && !isIncome) return false;
         if (filter === 'expenses' && isIncome) return false;
         if (!normalizedQuery) return true;
@@ -49,17 +50,7 @@ export function TransactionList({ transactions, categories = [], currency = 'USD
       });
   }, [filter, incomeCategories, query, sort, transactions]);
 
-  const totals = useMemo(() => {
-    return filteredTransactions.reduce(
-      (acc, tx) => {
-        const isIncome = tx.amount > 0 || incomeCategories.has(tx.category ?? '');
-        if (isIncome) acc.income += Math.abs(tx.amount);
-        else acc.expenses += Math.abs(tx.amount);
-        return acc;
-      },
-      { income: 0, expenses: 0 },
-    );
-  }, [filteredTransactions, incomeCategories]);
+  const totals = useMemo(() => summarizeCashFlow(filteredTransactions), [filteredTransactions]);
 
   if (transactions.length === 0) {
     return (

@@ -26,7 +26,10 @@ interface Holding {
   ticker: string;
   shares: number;
   purchaseDate?: string | null;
+  /** In the display currency. */
   currentPrice?: number | null;
+  /** Today's value of one unit of the chart's currency in the display currency. */
+  fxRate?: number | null;
 }
 
 interface InvestmentTransaction {
@@ -251,13 +254,17 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
         const pricesByTicker = new Map<string, Map<number, number>>();
         const firstCloseByTicker = new Map<string, number>();
         const portfolioDays = new Set<number>();
+        const fxRates = new Map(holdings.map((holding) => [holding.ticker, holding.fxRate]));
         for (const result of successfulHoldings) {
+          const fxRate = fxRates.get(result.ticker);
+          // Without a rate the closes cannot be added up; the current price is used instead.
+          if (fxRate == null) continue;
           const prices = new Map<number, number>();
           for (const point of result.prices) {
             if (point.close == null) continue;
             const bucket = bucketTimestamp(point.timestamp, range);
             if (portfolioStart != null && toDay(bucket) < portfolioStart) continue;
-            prices.set(bucket, point.close);
+            prices.set(bucket, point.close * fxRate);
             portfolioDays.add(bucket);
           }
           const firstClose = [...prices.entries()].sort((a, b) => a[0] - b[0])[0]?.[1];

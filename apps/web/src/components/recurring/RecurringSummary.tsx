@@ -2,13 +2,14 @@ import type { RecurringItem } from '@financeos/core';
 
 interface RecurringSummaryProps {
   items: RecurringItem[];
+  currency: string;
   locale?: string;
 }
 
-export function RecurringSummary({ items, locale = 'en' }: RecurringSummaryProps) {
+export function RecurringSummary({ items, currency, locale = 'en' }: RecurringSummaryProps) {
   const fmt = (n: number) => n.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US', {
     style: 'currency',
-    currency: 'EUR',
+    currency,
   });
 
   const monthlyTotal = items.reduce((sum, item) => {

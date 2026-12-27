@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { NotificationUpdate, parseBody } from '@/lib/validation';
 
 export async function GET() {
   const supabase = await createClient();
@@ -22,7 +23,8 @@ export async function PATCH(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
+  const { data: body, response } = await parseBody(request, NotificationUpdate);
+  if (response) return response;
   const { id, mark_all } = body;
 
   if (mark_all) {
@@ -34,8 +36,6 @@ export async function PATCH(request: NextRequest) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
   }
-
-  if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
 
   const { error } = await supabase
     .from('notifications')

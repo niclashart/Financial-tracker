@@ -90,6 +90,9 @@ importers:
         specifier: ^5.0.0
         version: 5.0.12(@types/react@19.2.14)(react@19.2.5)
     devDependencies:
+      '@eslint/eslintrc':
+        specifier: ^3.3.5
+        version: 3.3.5
       '@tauri-apps/cli':
         specifier: ^2
         version: 2.10.1
@@ -123,6 +126,9 @@ importers:
       typescript:
         specifier: ^5.7.0
         version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@types/node@22.19.17)
 
   packages/ai:
     dependencies:
@@ -157,6 +163,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@financeos/core':
+        specifier: workspace:*
+        version: link:../core
       '@supabase/supabase-js':
         specifier: ^2.47.0
         version: 2.104.1

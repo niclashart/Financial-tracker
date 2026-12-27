@@ -9,12 +9,9 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {
-      "dependsOn": ["^build"]
-    },
-    "test": {
-      "dependsOn": ["^build"]
-    },
+    "lint": {},
+    "typecheck": {},
+    "test": {},
     "db:generate": {
       "cache": false
     }

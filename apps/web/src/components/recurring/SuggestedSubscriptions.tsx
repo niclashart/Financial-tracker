@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import type { RecurringPeriod } from '@financeos/core';
 import { CompanyLogo } from '@/components/investments/CompanyLogo';
 import { SUBSCRIPTION_PRESETS, type SubscriptionPreset } from '@/data/subscription-presets';
 import { SubscriptionForm } from './SubscriptionForm';
 
 interface SuggestedSubscriptionsProps {
   existingVendors: string[];
+  currency: string;
   locale?: string;
 }
 
-export function SuggestedSubscriptions({ existingVendors, locale = 'en' }: SuggestedSubscriptionsProps) {
+export function SuggestedSubscriptions({ existingVendors, currency, locale = 'en' }: SuggestedSubscriptionsProps) {
   const [open, setOpen] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<SubscriptionPreset | null>(null);
 
@@ -64,7 +64,7 @@ export function SuggestedSubscriptions({ existingVendors, locale = 'en' }: Sugge
                 <p className="text-[10px] text-white/40">
                   {preset.defaultAmount.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US', {
                     style: 'currency',
-                    currency: 'EUR',
+                    currency,
                   })}
                   {preset.period === 'monthly' ? (locale === 'de' ? '/Mo.' : '/mo')
                     : preset.period === 'yearly' ? (locale === 'de' ? '/Jr.' : '/yr')

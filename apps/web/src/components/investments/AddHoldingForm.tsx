@@ -255,7 +255,7 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en', curre
                   const res = await fetch(`/api/stock/quote?ticker=${encodeURIComponent(result.symbol)}&currency=${encodeURIComponent(currency)}`);
                   if (res.ok) {
                     const quote = await res.json();
-                    if (quote.price) setCurrentPrice(String(quote.price));
+                    if (quote.price) setCurrentPrice(String(+quote.price.toFixed(4)));
                   }
                 } catch { /* ignore */ }
                 setPriceLoading(false);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { formatCurrency } from '@/lib/format';
 
 export interface CalendarEvent {
   ticker: string;
@@ -12,6 +13,7 @@ export interface CalendarEvent {
 
 interface DividendCalendarProps {
   events: CalendarEvent[];
+  currency: string;
   locale?: string;
 }
 
@@ -31,7 +33,7 @@ const DAY_LABELS = {
   en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 };
 
-export function DividendCalendar({ events, locale = 'en' }: DividendCalendarProps) {
+export function DividendCalendar({ events, currency, locale = 'en' }: DividendCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 
@@ -74,7 +76,6 @@ export function DividendCalendar({ events, locale = 'en' }: DividendCalendarProp
     // First day of month
     const firstDay = new Date(year, month, 1);
     // Last day of month
-    const lastDay = new Date(year, month + 1, 0);
 
     // Get Monday of the week containing the first day (ISO week: Monday = 1, Sunday = 0)
     const startMonday = new Date(firstDay);
@@ -245,7 +246,7 @@ export function DividendCalendar({ events, locale = 'en' }: DividendCalendarProp
                 </div>
                 {event.amount !== null && (
                   <span className="text-sm font-mono font-semibold text-white/[0.9]">
-                    {event.amount.toFixed(2)}
+                    {formatCurrency(event.amount, currency, locale)}
                   </span>
                 )}
               </div>

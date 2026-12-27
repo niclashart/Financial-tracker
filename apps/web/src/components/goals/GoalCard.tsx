@@ -6,10 +6,11 @@ import type { SavingsGoal } from '@financeos/core';
 
 interface GoalCardProps {
   goal: SavingsGoal;
+  currency: string;
   locale?: string;
 }
 
-export function GoalCard({ goal, locale = 'en' }: GoalCardProps) {
+export function GoalCard({ goal, currency, locale = 'en' }: GoalCardProps) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -21,7 +22,7 @@ export function GoalCard({ goal, locale = 'en' }: GoalCardProps) {
 
   const fmt = (n: number) => n.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US', {
     style: 'currency',
-    currency: 'EUR',
+    currency,
   });
 
   const daysLeft = goal.deadline

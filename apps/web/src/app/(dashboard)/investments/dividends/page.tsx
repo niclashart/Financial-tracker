@@ -1,5 +1,9 @@
 import { createClient } from '@/lib/supabase/server';
-import { getQuote, getProfile, getDividends } from '@/lib/yahoo-finance';
+import { getQuote, getProfile, getDividends, loadConverter } from '@/lib/yahoo-finance';
+import { convertDividends, convertHoldings, convertQuote } from '@/lib/currency';
+import { DEFAULT_CURRENCY } from '@/lib/format';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
+import { DividendSyncButton } from '@/components/investments/DividendSyncButton';
 import { InvestmentTabs } from '@/components/investments/InvestmentTabs';
 import { DividendSummary } from '@/components/investments/DividendSummary';
 import { DividendHoldingsTable } from '@/components/investments/DividendHoldingsTable';
@@ -9,6 +13,7 @@ import { TopDividendPayers } from '@/components/investments/TopDividendPayers';
 import { DividendAristocrats } from '@/components/investments/DividendAristocrats';
 import { DividendNews } from '@/components/investments/DividendNews';
 import { MARKET_DIVIDEND_COMPANIES } from '@/lib/dividend-universe';
+import { HOLDINGS_ACCOUNT_TYPES } from '@financeos/core';
 import type { DividendData, InvestmentHolding, StockQuote } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -54,10 +59,10 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
 
     const [profileRes, accountsRes] = await Promise.all([
       supabase.from('profiles').select('currency, locale').eq('id', user.id).single(),
-      supabase.from('accounts').select('*').eq('user_id', user.id).eq('type', 'investment').eq('is_active', true),
+      supabase.from('accounts').select('*').eq('user_id', user.id).in('type', [...HOLDINGS_ACCOUNT_TYPES]).eq('is_active', true),
     ]);
 
-    const currency = profileRes.data?.currency ?? 'USD';
+    const currency = profileRes.data?.currency ?? DEFAULT_CURRENCY;
     const locale = profileRes.data?.locale ?? 'en';
     const accounts = accountsRes.data ?? [];
     const accountIds = accounts.map((a: any) => a.id);
@@ -107,19 +112,35 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
       )
       : [];
 
+    const loadedQuotes = [...tickerResults, ...marketTickerResults].flatMap((r) =>
+      r.status === 'fulfilled' && r.value.quote ? [r.value.quote.currency] : [],
+    );
+    const { convert, missing } = await loadConverter(currency, [
+      ...holdings.map((h: any) => h.currency),
+      ...loadedQuotes,
+    ]);
+    // Without a quote the currency of the dividends is unknown.
+    const toProfileCurrency = (dividends: DividendData, quote: StockQuote | null) =>
+      (quote && convertDividends(dividends, quote.currency, convert)) ?? {
+        ...dividends,
+        annualPayout: null,
+        history: [],
+      };
+
     const quoteMap: Record<string, StockQuote> = {};
     const logoMap: Record<string, string | null> = {};
     const dividendMap: Record<string, DividendData> = {};
 
     for (const r of tickerResults) {
       if (r.status === 'fulfilled' && r.value) {
-        if (r.value.quote) quoteMap[r.value.ticker] = r.value.quote;
+        const quote = r.value.quote && convertQuote(r.value.quote, currency, convert);
+        if (quote) quoteMap[r.value.ticker] = quote;
         logoMap[r.value.ticker] = r.value.logo ?? null;
-        dividendMap[r.value.ticker] = r.value.dividends;
+        dividendMap[r.value.ticker] = toProfileCurrency(r.value.dividends, r.value.quote);
       }
     }
 
-    const rows: DividendRow[] = holdings.map((h: any) => {
+    const rows: DividendRow[] = convertHoldings(holdings, convert).converted.map((h: any) => {
       const ticker = String(h.ticker).toUpperCase();
       return {
         holding: { ...h, ticker } as InvestmentHolding,
@@ -179,7 +200,7 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
     const calendarEvents = marketTickerResults.flatMap((r) => {
       if (r.status !== 'fulfilled') return [];
       const company = r.value;
-      const dividend = company.dividends;
+      const dividend = toProfileCurrency(company.dividends, company.quote);
       const evts: { ticker: string; name: string; type: 'ex_date' | 'pay_date'; amount: number | null; rawDate: string }[] = [];
       if (dividend.exDate) {
         evts.push({ ticker: company.ticker, name: company.quote?.name ?? company.name, type: 'ex_date', amount: dividend.annualPayout ? dividend.annualPayout / 4 : null, rawDate: dividend.exDate });
@@ -207,6 +228,7 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
       <div className="space-y-6">
         <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Investments' : 'Investments'}</h1>
         <InvestmentTabs active="dividends" locale={locale} />
+        <MissingRatesNotice currencies={missing} locale={locale} />
 
         <div className="flex gap-4 border-b border-white/[0.06]">
           {DIVIDEND_TABS.map((t) => (
@@ -231,6 +253,7 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
             </p>
           ) : (
             <>
+              <DividendSyncButton locale={locale} />
               <DividendSummary
                 totalAnnualIncome={totalAnnualIncome}
                 avgYield={avgYield}
@@ -252,7 +275,7 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
         )}
 
         {activeTab === 'calendar' && (
-          <DividendCalendar events={calendarEvents} locale={locale} />
+          <DividendCalendar events={calendarEvents} currency={currency} locale={locale} />
         )}
 
         {activeTab === 'top-payers' && (
@@ -260,7 +283,7 @@ export default async function DividendsPage({ searchParams }: DividendsPageProps
         )}
 
         {activeTab === 'aristocrats' && (
-          <DividendAristocrats heldTickers={uniqueTickers} totalPortfolioValue={totalValue} locale={locale} currency={currency} />
+          <DividendAristocrats heldTickers={uniqueTickers} locale={locale} />
         )}
 
         {activeTab === 'news' && (

@@ -108,7 +108,7 @@ export function getTotalLiabilities(accounts: Account[]): number {
   return accounts
     .filter((a) => a.is_active)
     .filter((a) => ['credit', 'loan'].includes(a.type))
-    .reduce((sum, a) => sum + Math.abs(a.balance), 0);
+    .reduce((sum, a) => sum + Math.max(0, -a.balance), 0);
 }
 
 // --- Main Risk Score Calculation ---

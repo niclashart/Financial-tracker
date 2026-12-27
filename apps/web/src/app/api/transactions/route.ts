@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { TransactionCreate, parseBody } from '@/lib/validation';
 import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
@@ -9,33 +10,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  try {
-    const body = await request.json();
-    const { account_id, amount, category, vendor, date, description, source } = body;
+  const { data: body, response } = await parseBody(request, TransactionCreate);
+  if (response) return response;
 
-    if (!account_id || !amount || !date) {
-      return NextResponse.json(
-        { error: 'Missing required fields: account_id, amount, date' },
-        { status: 400 }
-      );
-    }
+  const { data: account } = await supabase
+    .from('accounts')
+    .select('id')
+    .eq('id', body.account_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (!account) return NextResponse.json({ error: 'Account not found' }, { status: 404 });
 
-    const { error } = await supabase.from('transactions').insert({
-      account_id,
-      amount: parseFloat(amount),
-      category: category ?? null,
-      vendor: vendor ?? null,
-      description: description ?? null,
-      date,
-      source: source ?? 'manual',
-    });
+  const { error } = await supabase.from('transactions').insert(body);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    return NextResponse.json({ success: true }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
-  }
+  return NextResponse.json({ success: true }, { status: 201 });
 }

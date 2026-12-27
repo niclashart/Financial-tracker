@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { getQuote, getExchangeRate } from '@/lib/yahoo-finance';
+import { convertQuote } from '@/lib/currency';
+import { getQuote, loadConverter } from '@/lib/yahoo-finance';
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -21,17 +22,13 @@ export async function GET(request: NextRequest) {
     const quote = await getQuote(ticker);
 
     if (targetCurrency && targetCurrency !== quote.currency) {
-      try {
-        const rate = await getExchangeRate(quote.currency, targetCurrency);
-        return NextResponse.json({
-          ...quote,
-          price: +(quote.price * rate).toFixed(4),
-          previousClose: quote.previousClose ? +(quote.previousClose * rate).toFixed(4) : null,
-          change: +(quote.change * rate).toFixed(4),
-          currency: targetCurrency,
-          exchangeRate: rate,
-        });
-      } catch { /* return unconverted */ }
+      const { convert } = await loadConverter(targetCurrency, [quote.currency]);
+      const converted = convertQuote(quote, targetCurrency, convert);
+      // Without a rate this fails: a price in the wrong currency would be saved as if it were right.
+      if (!converted) {
+        return NextResponse.json({ error: `No exchange rate for ${quote.currency}` }, { status: 503 });
+      }
+      return NextResponse.json(converted);
     }
 
     return NextResponse.json(quote);

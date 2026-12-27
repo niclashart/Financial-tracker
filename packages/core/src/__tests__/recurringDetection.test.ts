@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { detectRecurring, groupByVendor } from '../recurringDetection';
+import { detectCurrentRecurring, detectRecurring, groupByVendor } from '../recurringDetection';
 import type { Transaction } from '../types';
 
 const makeTx = (overrides: Partial<Transaction> & { vendor: string; amount: number; date: string }): Transaction => ({
@@ -57,5 +57,47 @@ describe('detectRecurring', () => {
     const results = detectRecurring(txs);
     expect(results).toHaveLength(1);
     expect(results[0].period).toBe('yearly');
+  });
+
+  it('ignores regular income such as a salary', () => {
+    const txs = [
+      makeTx({ vendor: 'Employer', amount: 3000, date: '2026-01-31' }),
+      makeTx({ vendor: 'Employer', amount: 3000, date: '2026-02-28' }),
+      makeTx({ vendor: 'Employer', amount: 3000, date: '2026-03-31' }),
+    ];
+    expect(detectRecurring(txs)).toHaveLength(0);
+  });
+
+  it('keeps the due date inside the month for payments on the 31st', () => {
+    const txs = [
+      makeTx({ vendor: 'Gym', amount: -30, date: '2025-12-31' }),
+      makeTx({ vendor: 'Gym', amount: -30, date: '2026-01-31' }),
+    ];
+    expect(detectRecurring(txs)[0].next_due_date).toBe('2026-02-28');
+  });
+});
+
+describe('detectCurrentRecurring', () => {
+  const today = new Date('2026-12-26T00:00:00Z');
+  const vendors = (txs: Transaction[]) => detectCurrentRecurring(txs, today).map((item) => item.vendor_name);
+
+  it('finds yearly payments long after the last one', () => {
+    expect(vendors([
+      makeTx({ vendor: 'Insurer', amount: -200, date: '2025-06-01' }),
+      makeTx({ vendor: 'Insurer', amount: -200, date: '2026-06-01' }),
+    ])).toEqual(['Insurer']);
+  });
+
+  it('ignores price changes older than a year for monthly payments', () => {
+    const old = [-8, -9].map((amount, i) => makeTx({ vendor: 'Music', amount, date: `2025-0${i + 1}-10` }));
+    const recent = ['2026-10-10', '2026-11-10', '2026-12-10'].map((date) => makeTx({ vendor: 'Music', amount: -10, date }));
+    expect(detectCurrentRecurring([...old, ...recent], today)).toMatchObject([{ vendor_name: 'Music', period: 'monthly' }]);
+  });
+
+  it('leaves out yearly payments that have stopped', () => {
+    expect(vendors([
+      makeTx({ vendor: 'Gone', amount: -50, date: '2024-11-01' }),
+      makeTx({ vendor: 'Gone', amount: -50, date: '2025-10-15' }),
+    ])).toEqual([]);
   });
 });

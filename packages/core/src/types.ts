@@ -1,7 +1,7 @@
 // Shared types for FinanceOS
 
 export type RiskProfile = 'conservative' | 'moderate' | 'aggressive';
-export type AccountType = 'bank' | 'investment' | 'insurance' | 'credit' | 'loan' | 'cash';
+export type AccountType = 'bank' | 'investment' | 'insurance' | 'credit' | 'loan' | 'cash' | 'broker';
 export type InsuranceType = 'health' | 'auto' | 'home' | 'life' | 'umbrella' | 'disability' | 'travel';
 export type AssetType =
   | 'stock'
@@ -17,7 +17,7 @@ export type AssetType =
   | 'other';
 export type InsightType = 'spending' | 'risk' | 'insurance' | 'investment' | 'general';
 export type InsightSeverity = 'info' | 'warning' | 'critical';
-export type TransactionSource = 'manual' | 'ai_parse' | 'csv_import';
+export type TransactionSource = 'manual' | 'ai_parse' | 'csv_import' | 'dividend_sync';
 export type RiskLevel = 'critical' | 'warning' | 'moderate' | 'healthy';
 
 export interface User {
@@ -76,6 +76,8 @@ export interface InvestmentHolding {
   shares: number;
   avg_cost_basis: number | null;
   current_price: number | null;
+  /** Currency of avg_cost_basis and current_price; null means the profile currency. */
+  currency: string | null;
   asset_type: AssetType;
   last_updated: string;
   purchase_date: string | null;

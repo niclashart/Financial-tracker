@@ -1,3 +1,6 @@
+/** Matches the default of profiles.currency and accounts.currency in the database. */
+export const DEFAULT_CURRENCY = 'USD';
+
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: '$',
   EUR: '€',

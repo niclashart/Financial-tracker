@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { generateFearGreedIndex } from '@financeos/ai';
 import type { FearGreedOutput } from '@financeos/ai';
+import { guardAiRequest } from '@/lib/ai-guard';
 
 type CachedFearGreedResult = {
   key: string;
@@ -31,6 +32,11 @@ export async function POST() {
 
     if (cache?.key !== cacheKey) {
       cache = null;
+    }
+
+    if (!cache?.promise) {
+      const denied = await guardAiRequest();
+      if (denied) return denied;
     }
 
     const pending = cache?.promise ?? generateFearGreedIndex(apiKey);

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isPublicPath } from '@/lib/public-path';
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -29,28 +30,17 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isPublicRoute = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/auth');
-  const isPricingPage = request.nextUrl.pathname.startsWith('/pricing');
-  const isWebhook = request.nextUrl.pathname.startsWith('/api/webhooks');
+  const { pathname } = request.nextUrl;
+  if (user || isPublicPath(pathname)) return supabaseResponse;
 
-  // Webhooks skip auth/subscription checks
-  if (isWebhook) {
-    return supabaseResponse;
+  // Pages redirect, API calls get a status code the client can handle.
+  if (pathname.startsWith('/api/')) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-
-  // Public routes always accessible
-  if (isPublicRoute || isPricingPage) {
-    return supabaseResponse;
-  }
-
-  // Protect all other routes — must be authenticated
-  if (!user) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/auth/login';
-    return NextResponse.redirect(url);
-  }
-
-  return supabaseResponse;
+  const url = request.nextUrl.clone();
+  url.pathname = '/auth/login';
+  url.search = '';
+  return NextResponse.redirect(url);
 }
 
 export const config = {

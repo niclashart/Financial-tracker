@@ -1,5 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { BudgetCard } from '@/components/budgets/BudgetCard';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
+import { withCurrentSpend } from '@/lib/budget-spend';
+import { DEFAULT_CURRENCY } from '@/lib/format';
 import { BudgetForm } from '@/components/budgets/BudgetForm';
 
 export const dynamic = 'force-dynamic';
@@ -18,9 +21,7 @@ export default async function BudgetsPage() {
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   const month = toDateKey(monthStart);
-  const nextMonth = toDateKey(nextMonthStart);
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -29,43 +30,23 @@ export default async function BudgetsPage() {
     .single();
 
   const locale = profile?.locale ?? 'en';
-  const currency = profile?.currency ?? 'EUR';
+  const currency = profile?.currency ?? DEFAULT_CURRENCY;
 
-  const { data: budgets } = await supabase
+  const { data: budgets, error } = await supabase
     .from('budgets')
     .select('*')
     .eq('user_id', user.id)
     .eq('month', month)
     .order('category');
 
-  const { data: accounts } = await supabase
-    .from('accounts')
-    .select('id')
-    .eq('user_id', user.id);
-
-  const accountIds = (accounts ?? []).map((account) => account.id);
-  const categories = [...new Set((budgets ?? []).map((budget) => budget.category))];
-  const spendByCategory = new Map<string, number>();
-
-  if (accountIds.length > 0 && categories.length > 0) {
-    const { data: txs } = await supabase
-      .from('transactions')
-      .select('amount, category')
-      .in('account_id', accountIds)
-      .in('category', categories)
-      .gte('date', month)
-      .lt('date', nextMonth);
-
-    for (const tx of txs ?? []) {
-      const category = tx.category ?? 'Other';
-      spendByCategory.set(category, (spendByCategory.get(category) ?? 0) + Math.abs(Number(tx.amount)));
-    }
-  }
-
-  const budgetsWithSpend = (budgets ?? []).map((budget) => ({
-    ...budget,
-    current_spend: spendByCategory.get(budget.category) ?? 0,
-  }));
+  if (error) throw new Error(error.message);
+  const { budgets: budgetsWithSpend, missing: missingRates } = await withCurrentSpend(
+    supabase,
+    user.id,
+    currency,
+    month,
+    budgets,
+  );
 
   return (
     <div className="space-y-6">
@@ -76,6 +57,8 @@ export default async function BudgetsPage() {
         {locale === 'de' ? `Monat: ${month.slice(0, 7)}` : `Month: ${month.slice(0, 7)}`}
       </p>
 
+      <MissingRatesNotice currencies={missingRates} locale={locale} />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {budgetsWithSpend.map((b) => (
           <BudgetCard
@@ -84,6 +67,7 @@ export default async function BudgetsPage() {
             monthlyLimit={b.monthly_limit}
             currentSpend={b.current_spend}
             month={b.month}
+            currency={currency}
             locale={locale}
           />
         ))}

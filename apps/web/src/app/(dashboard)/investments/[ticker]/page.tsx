@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getQuote, getProfile, getDividends, getEvents, getNews } from '@/lib/yahoo-finance';
+import { getQuote, getProfile, getDividends, getEvents, getNews, loadConverter } from '@/lib/yahoo-finance';
 import { StockPriceChart } from '@/components/investments/StockPriceChart';
 import { CompanyOverview } from '@/components/investments/CompanyOverview';
 import { KeyStatistics } from '@/components/investments/KeyStatistics';
@@ -8,6 +9,11 @@ import { DividendInfo } from '@/components/investments/DividendInfo';
 import { UpcomingEvents } from '@/components/investments/UpcomingEvents';
 import { CompanyLogo } from '@/components/investments/CompanyLogo';
 import { PortfolioNews } from '@/components/investments/PortfolioNews';
+
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
+import { HOLDINGS_ACCOUNT_TYPES, normalizeQuoteCurrency } from '@financeos/core';
+import { convertDividends, convertHoldings, convertQuote } from '@/lib/currency';
+import { DEFAULT_CURRENCY, formatCurrency } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +27,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
   if (!user) return notFound();
 
   // Fetch all data in parallel
-  const [quoteResult, profileResult, dividendsResult, eventsResult, newsResult, holdingResult] =
+  const [quoteResult, profileResult, dividendsResult, eventsResult, newsResult, holdingResult, userProfileResult] =
     await Promise.allSettled([
       getQuote(ticker),
       getProfile(ticker),
@@ -34,7 +40,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
           .from('accounts')
           .select('id')
           .eq('user_id', user.id)
-          .eq('type', 'investment')
+          .in('type', [...HOLDINGS_ACCOUNT_TYPES])
           .eq('is_active', true);
         const ids = (invAccounts ?? []).map((a) => a.id);
         if (ids.length === 0) return [];
@@ -45,16 +51,28 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
           .ilike('ticker', ticker);
         return data ?? [];
       })(),
+      supabase.from('profiles').select('currency').eq('id', user.id).single(),
     ]);
 
-  const quote = quoteResult.status === 'fulfilled' ? quoteResult.value : null;
+  const rawQuote = quoteResult.status === 'fulfilled' ? quoteResult.value : null;
   const profile = profileResult.status === 'fulfilled' ? profileResult.value : null;
-  const dividends = dividendsResult.status === 'fulfilled' ? dividendsResult.value : { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] };
+  const rawDividends = dividendsResult.status === 'fulfilled' ? dividendsResult.value : { currentYield: null, annualPayout: null, payoutRatio: null, exDate: null, payDate: null, history: [] };
   const events = eventsResult.status === 'fulfilled' ? eventsResult.value : [];
   const newsArticles = newsResult.status === 'fulfilled' ? newsResult.value : [];
-  const userHoldings = holdingResult.status === 'fulfilled' ? holdingResult.value : [];
+  const rawHoldings = holdingResult.status === 'fulfilled' ? holdingResult.value : [];
 
-  if (!quote && !profile) return notFound();
+  if (!rawQuote && !profile) return notFound();
+
+  const profileCurrency: string =
+    (userProfileResult.status === 'fulfilled' ? userProfileResult.value.data?.currency : null) ?? DEFAULT_CURRENCY;
+  // Everything on this page is shown in the currency the stock trades in (pounds, not pence).
+  const quoteCurrency = rawQuote?.currency ?? profile?.currency ?? DEFAULT_CURRENCY;
+  const { currency, factor } = normalizeQuoteCurrency(quoteCurrency);
+  const holdingsWithCurrency = rawHoldings.map((h: any) => ({ ...h, currency: h.currency ?? profileCurrency }));
+  const { convert, missing } = await loadConverter(currency, holdingsWithCurrency.map((h: any) => h.currency));
+  const quote = rawQuote && convertQuote(rawQuote, currency, convert);
+  const dividends = convertDividends(rawDividends, quoteCurrency, convert) ?? rawDividends;
+  const userHoldings = convertHoldings(holdingsWithCurrency, convert).converted;
 
   const price = quote?.price ?? 0;
   const change = quote?.change ?? 0;
@@ -73,10 +91,10 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
     <div className="space-y-6">
       {/* Back button + header */}
       <div>
-        <a href="/investments" className="mb-2 inline-flex items-center gap-1 text-xs text-white/[0.4] hover:text-white/[0.7]">
+        <Link href="/investments" className="mb-2 inline-flex items-center gap-1 text-xs text-white/[0.4] hover:text-white/[0.7]">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
           Back to Portfolio
-        </a>
+        </Link>
         <div className="flex items-center gap-4">
           <CompanyLogo src={profile?.logo} ticker={ticker} alt={profile?.name ?? ticker} size="lg" />
           <div>
@@ -86,7 +104,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
             </h1>
             {quote && (
               <div className="flex items-center gap-2 text-sm">
-                <span className="font-semibold text-white/[0.9]">${price.toFixed(2)}</span>
+                <span className="font-semibold text-white/[0.9]">{formatCurrency(price, currency)}</span>
                 <span className={`font-medium ${change >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
                   {change >= 0 ? '+' : ''}{change.toFixed(2)} ({changePercent >= 0 ? '+' : ''}{changePercent.toFixed(2)}%)
                 </span>
@@ -95,6 +113,8 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
           </div>
         </div>
       </div>
+
+      <MissingRatesNotice currencies={missing} />
 
       {/* User position */}
       {totalShares > 0 && (
@@ -107,17 +127,17 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
             </div>
             <div>
               <p className="text-[#DA5427]/80">Avg Cost</p>
-              <p className="text-sm font-semibold text-white/[0.9]">${avgCost.toFixed(2)}</p>
+              <p className="text-sm font-semibold text-white/[0.9]">{avgCost > 0 ? formatCurrency(avgCost, currency) : '—'}</p>
             </div>
             <div>
               <p className="text-[#DA5427]/80">Value</p>
-              <p className="text-sm font-semibold text-white/[0.9]">${positionValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+              <p className="text-sm font-semibold text-white/[0.9]">{formatCurrency(positionValue, currency)}</p>
             </div>
             {positionPL !== null && (
               <div>
                 <p className="text-[#DA5427]/80">P/L</p>
                 <p className={`text-sm font-semibold ${positionPL >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
-                  {positionPL >= 0 ? '+' : ''}${positionPL.toFixed(2)}
+                  {positionPL >= 0 ? '+' : ''}{formatCurrency(positionPL, currency)}
                 </p>
               </div>
             )}
@@ -126,7 +146,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
       )}
 
       {/* Price chart (client component) */}
-      <StockPriceChart ticker={ticker} />
+      <StockPriceChart ticker={ticker} currency={currency} priceFactor={factor} />
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -135,7 +155,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <DividendInfo data={dividends} />
+        <DividendInfo data={dividends} currency={currency} />
         <UpcomingEvents events={events} />
       </div>
 

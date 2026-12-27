@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { CapitalGainCreate, parseBody } from '@/lib/validation';
 import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
@@ -9,51 +10,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  try {
-    const body = await request.json();
-    const { account_id, ticker, shares_sold, sale_price, cost_basis, sale_date, holding_id } = body;
+  const { data: body, response } = await parseBody(request, CapitalGainCreate);
+  if (response) return response;
 
-    if (!account_id || !ticker || shares_sold == null || sale_price == null || cost_basis == null || !sale_date) {
-      return NextResponse.json(
-        { error: 'Missing required fields: account_id, ticker, shares_sold, sale_price, cost_basis, sale_date' },
-        { status: 400 },
-      );
-    }
+  const { data: account } = await supabase
+    .from('accounts')
+    .select('id')
+    .eq('id', body.account_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (!account) return NextResponse.json({ error: 'Account not found' }, { status: 404 });
 
-    const sharesSold = parseFloat(shares_sold);
-    const salePrice = parseFloat(sale_price);
-    const costBasis = parseFloat(cost_basis);
+  const realized_gain = (body.sale_price - body.cost_basis) * body.shares_sold;
+  const { data, error } = await supabase
+    .from('capital_gains_events')
+    .insert({ ...body, user_id: user.id, realized_gain })
+    .select('id')
+    .single();
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-    if (!Number.isFinite(sharesSold) || !Number.isFinite(salePrice) || !Number.isFinite(costBasis)) {
-      return NextResponse.json({ error: 'Invalid numeric values' }, { status: 400 });
-    }
-
-    const realized_gain = (salePrice - costBasis) * sharesSold;
-
-    const { data, error } = await supabase
-      .from('capital_gains_events')
-      .insert({
-        user_id: user.id,
-        account_id,
-        ticker,
-        shares_sold: sharesSold,
-        sale_price: salePrice,
-        cost_basis: costBasis,
-        realized_gain,
-        sale_date,
-        holding_id: holding_id ?? null,
-      })
-      .select('id')
-      .single();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    return NextResponse.json({ id: data.id, realized_gain }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
-  }
+  return NextResponse.json({ id: data.id, realized_gain }, { status: 201 });
 }
 
 export async function GET(request: NextRequest) {

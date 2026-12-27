@@ -10,11 +10,15 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import type { ChartRange, StockChartData } from '@financeos/core';
+import { formatCurrency } from '@/lib/format';
 
 const RANGES: ChartRange[] = ['1D', '5D', '1W', '1M', '3M', '6M', '1Y', '5Y', 'MAX'];
 
 interface StockPriceChartProps {
   ticker: string;
+  currency: string;
+  /** 0.01 for shares quoted in pence. */
+  priceFactor: number;
 }
 
 function formatXAxis(timestamp: number, range: ChartRange) {
@@ -25,7 +29,7 @@ function formatXAxis(timestamp: number, range: ChartRange) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-export function StockPriceChart({ ticker }: StockPriceChartProps) {
+export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceChartProps) {
   const [range, setRange] = useState<ChartRange>('1M');
   const [data, setData] = useState<StockChartData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,7 +121,7 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
               tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(v: number) => `$${v.toFixed(2)}`}
+              tickFormatter={(v: number) => formatCurrency(v * priceFactor, currency)}
               width={70}
             />
             <Tooltip
@@ -130,8 +134,8 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
               }}
               labelFormatter={(ts) => new Date(ts as number).toLocaleString()}
               formatter={(value: number, name: string) => {
-                if (name === 'close') return [`$${value.toFixed(2)}`, 'Close'];
-                return [`$${value.toFixed(2)}`, name.charAt(0).toUpperCase() + name.slice(1)];
+                if (name === 'close') return [formatCurrency(value * priceFactor, currency), 'Close'];
+                return [formatCurrency(value * priceFactor, currency), name.charAt(0).toUpperCase() + name.slice(1)];
               }}
             />
             <Area

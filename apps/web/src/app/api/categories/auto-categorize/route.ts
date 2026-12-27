@@ -6,8 +6,8 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { vendor } = await request.json();
-  if (!vendor) return NextResponse.json({ category_name: null });
+  const { vendor } = (await request.json().catch(() => null)) ?? {};
+  if (typeof vendor !== 'string' || !vendor) return NextResponse.json({ category_name: null });
 
   const { data: rules } = await supabase
     .from('category_rules')

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { RecurringCreate, RecurringUpdate, parseBody } from '@/lib/validation';
 
 export async function GET() {
   const supabase = await createClient();
@@ -22,15 +23,12 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
-  const { vendor_name, amount, category, period, next_due_date, logo_url } = body;
-  if (!vendor_name || !amount || !period) {
-    return NextResponse.json({ error: 'vendor_name, amount, period required' }, { status: 400 });
-  }
+  const { data: body, response } = await parseBody(request, RecurringCreate);
+  if (response) return response;
 
   const { data, error } = await supabase
     .from('recurring_items')
-    .insert({ user_id: user.id, vendor_name, amount, category, period, next_due_date, logo_url })
+    .insert({ ...body, user_id: user.id })
     .select()
     .single();
 
@@ -43,17 +41,9 @@ export async function PATCH(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
-  const { id, vendor_name, amount, category, period, next_due_date, logo_url } = body;
-  if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
-
-  const updates: Record<string, unknown> = {};
-  if (vendor_name !== undefined) updates.vendor_name = vendor_name;
-  if (amount !== undefined) updates.amount = amount;
-  if (category !== undefined) updates.category = category;
-  if (period !== undefined) updates.period = period;
-  if (next_due_date !== undefined) updates.next_due_date = next_due_date;
-  if (logo_url !== undefined) updates.logo_url = logo_url;
+  const { data: body, response } = await parseBody(request, RecurringUpdate);
+  if (response) return response;
+  const { id, ...updates } = body;
 
   const { data, error } = await supabase
     .from('recurring_items')
@@ -61,7 +51,7 @@ export async function PATCH(request: NextRequest) {
     .eq('id', id)
     .eq('user_id', user.id)
     .select()
-    .single();
+    .maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });

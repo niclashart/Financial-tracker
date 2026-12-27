@@ -1,18 +1,24 @@
 import type { StockQuote } from '@financeos/core';
+import { formatCurrency } from '@/lib/format';
 
 interface KeyStatisticsProps {
   quote: StockQuote;
 }
 
-function fmt(value: number | null): string {
-  if (value === null || value === undefined) return '—';
-  if (Math.abs(value) >= 1e12) return `$${(value / 1e12).toFixed(2)}T`;
-  if (Math.abs(value) >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-  if (Math.abs(value) >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
-  return `$${value.toFixed(2)}`;
+function formatCompact(value: number | null, currency: string): string {
+  if (value == null) return '—';
+  if (Math.abs(value) < 1e6) return formatCurrency(value, currency);
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 export function KeyStatistics({ quote }: KeyStatisticsProps) {
+  const fmt = (value: number | null) => formatCompact(value, quote.currency);
   const stats = [
     { label: 'Market Cap', value: fmt(quote.marketCap) },
     { label: 'P/E Ratio', value: quote.peRatio?.toFixed(2) ?? '—' },

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { formatCurrency } from '@/lib/format';
+import { MARKET_CURRENCY } from '@/lib/dividend-universe';
 
 type TabType = 'aristocrats' | 'kings';
 
@@ -17,16 +18,12 @@ interface Stock {
 
 interface DividendAristocratsProps {
   heldTickers: string[];
-  totalPortfolioValue: number;
   locale?: string;
-  currency?: string;
 }
 
 export function DividendAristocrats({
   heldTickers,
-  totalPortfolioValue,
   locale = 'en',
-  currency = 'USD',
 }: DividendAristocratsProps) {
   const [activeTab, setActiveTab] = useState<TabType>('aristocrats');
   const [stocks, setStocks] = useState<Stock[]>([]);
@@ -180,11 +177,11 @@ export function DividendAristocrats({
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
                       {stock.dividendRate !== null
-                        ? formatCurrency(stock.dividendRate, currency, locale)
+                        ? formatCurrency(stock.dividendRate, MARKET_CURRENCY, locale)
                         : '—'}
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
-                      {formatCurrency(stock.price, currency, locale)}
+                      {formatCurrency(stock.price, MARKET_CURRENCY, locale)}
                     </td>
                   </tr>
                 );

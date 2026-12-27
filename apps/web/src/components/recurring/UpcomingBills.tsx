@@ -2,10 +2,11 @@ import type { RecurringItem } from '@financeos/core';
 
 interface UpcomingBillsProps {
   items: RecurringItem[];
+  currency: string;
   locale?: string;
 }
 
-export function UpcomingBills({ items, locale = 'en' }: UpcomingBillsProps) {
+export function UpcomingBills({ items, currency, locale = 'en' }: UpcomingBillsProps) {
   const upcoming = items
     .filter(i => i.next_due_date)
     .sort((a, b) => new Date(a.next_due_date!).getTime() - new Date(b.next_due_date!).getTime())
@@ -15,7 +16,7 @@ export function UpcomingBills({ items, locale = 'en' }: UpcomingBillsProps) {
 
   const fmt = (n: number) => n.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US', {
     style: 'currency',
-    currency: 'EUR',
+    currency,
   });
 
   return (

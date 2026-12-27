@@ -2,12 +2,24 @@ import { createClient } from '@/lib/supabase/server';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { NetWorthChart } from '@/components/dashboard/NetWorthChart';
 import { InsightsPanel } from '@/components/dashboard/InsightsPanel';
-import type { Category } from '@financeos/core';
+import type { Category, RecurringItem, SavingsGoal } from '@financeos/core';
 
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 import { TransactionList } from '@/components/transactions/TransactionList';
-import { getTotalAssets, getTotalLiabilities } from '@financeos/core';
-import { formatCurrency } from '@/lib/format';
+import {
+  getTotalAssets,
+  getTotalLiabilities,
+  isHoldingsAccount,
+  spendByCategory,
+  summarizeCashFlow,
+  trendSince,
+} from '@financeos/core';
+import { convertAccounts, convertHoldings, convertTransactions } from '@/lib/currency';
+import { fetchAll } from '@/lib/fetch-all';
+import { DEFAULT_CURRENCY, formatCurrency } from '@/lib/format';
+import { buildNetWorthSeries, REPLAY_DAYS } from '@/lib/net-worth';
+import { loadConverter } from '@/lib/yahoo-finance';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
 
 import { BudgetOverview } from '@/components/budgets/BudgetOverview';
 import { GoalProgress } from '@/components/goals/GoalProgress';
@@ -22,56 +34,6 @@ function toDateKey(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
-
-function buildNetWorthChartData(snapshots: any[], netWorth: number, transactions: any[]) {
-  const today = new Date();
-  const todayKey = toDateKey(today);
-
-  if (snapshots.length > 0) {
-    const points = snapshots
-      .map((s: any) => ({
-        date: s.snapshot_date,
-        netWorth: Number(s.net_worth),
-      }))
-      .filter((point) => point.date && Number.isFinite(point.netWorth));
-    const todayIndex = points.findIndex((point) => point.date === todayKey);
-
-    if (todayIndex >= 0) {
-      points[todayIndex] = { date: todayKey, netWorth };
-    } else {
-      points.push({ date: todayKey, netWorth });
-    }
-
-    return points.sort((a, b) => a.date.localeCompare(b.date)).slice(-90);
-  }
-
-  const ignoredCategories = new Set(['Investment Buy', 'Investment Sell']);
-  const points: { date: string; netWorth: number }[] = [];
-
-  for (let daysAgo = 84; daysAgo >= 0; daysAgo -= 7) {
-    const pointDate = new Date(today);
-    pointDate.setDate(today.getDate() - daysAgo);
-    const dateKey = toDateKey(pointDate);
-    const futureCashFlow = transactions
-      .filter((tx: any) => !ignoredCategories.has(tx.category))
-      .filter((tx: any) => tx.date > dateKey)
-      .reduce((sum: number, tx: any) => sum + Number(tx.amount), 0);
-
-    points.push({
-      date: dateKey,
-      netWorth: netWorth - futureCashFlow,
-    });
-  }
-
-  if (points.length === 0) {
-    return [
-      { date: toDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30)), netWorth },
-      { date: toDateKey(today), netWorth },
-    ];
-  }
-
-  return points;
 }
 
 function buildDashboardInsights({
@@ -344,30 +306,32 @@ function DashboardHealthStrip({
   );
 }
 
-export default async function DashboardPage() {
-  let accounts: any[] = [];
-  let transactions: any[] = [];
-  let holdings: any[] = [];
-  let insights: any[] = [];
-  let snapshots: any[] = [];
-  let currency = 'USD';
-  let locale = 'en';
-  let budgetsWithSpend: any[] = [];
-  let goals: any[] = [];
-  let recurring: any[] = [];
-  let categories: Category[] = [];
+function daysAgo(days: number) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return toDateKey(date);
+}
 
-  try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+/** Failed queries must not look like an empty account, least of all in a stored snapshot. */
+function rowsOf(result: { data: any[] | null; error: { message: string } | null }): any[] {
+  if (result.error) throw new Error(result.error.message);
+  return result.data ?? [];
+}
 
-    if (!user) return null;
+async function loadDashboard() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
 
-    const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
-    currency = profileRes.data?.currency ?? 'USD';
-    locale = profileRes.data?.locale ?? 'en';
+  const now = new Date();
+  const month = toDateKey(new Date(now.getFullYear(), now.getMonth(), 1));
+  const nextMonth = toDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+  // Also covers the current month, which the budgets need.
+  const since = daysAgo(REPLAY_DAYS);
 
-    const [accountsRes, insightsRes, snapshotsRes] = await Promise.all([
+  const [profileRes, accountsRes, insightsRes, snapshotsRes, budgetsRes, goalsRes, recurringRes, categoriesRes] =
+    await Promise.all([
+      supabase.from('profiles').select('currency, locale').eq('id', user.id).single(),
       supabase.from('accounts').select('*').eq('user_id', user.id),
       supabase
         .from('ai_insights')
@@ -377,115 +341,127 @@ export default async function DashboardPage() {
         .neq('type', 'insurance')
         .order('created_at', { ascending: false })
         .limit(10),
-      supabase.from('net_worth_snapshots').select('*').eq('user_id', user.id).order('snapshot_date', { ascending: true }).limit(90),
-    ]);
-
-    accounts = accountsRes.data ?? [];
-    insights = insightsRes.data ?? [];
-    snapshots = snapshotsRes.data ?? [];
-
-    // Fetch transactions for account IDs the user owns
-    if (accounts.length > 0) {
-      const accountIds = accounts.map((a: any) => a.id);
-      const [transactionsRes, holdingsRes] = await Promise.all([
-        supabase
-          .from('transactions')
-          .select('*')
-          .in('account_id', accountIds)
-          .order('date', { ascending: false })
-          .limit(100),
-        supabase
-          .from('investment_holdings')
-          .select('*')
-          .in('account_id', accountIds),
-      ]);
-      transactions = transactionsRes.data ?? [];
-      holdings = holdingsRes.data ?? [];
-    }
-
-    // Tier 1 data
-    const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const month = toDateKey(monthStart);
-    const nextMonth = toDateKey(nextMonthStart);
-
-    const [rawBudgets, rawGoals, rawRecurring, catRes] = await Promise.all([
+      supabase
+        .from('net_worth_snapshots')
+        .select('snapshot_date, net_worth, currency')
+        .eq('user_id', user.id)
+        .order('snapshot_date', { ascending: false })
+        .limit(90),
       supabase.from('budgets').select('*').eq('user_id', user.id).eq('month', month).order('category'),
       supabase.from('savings_goals').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('recurring_items').select('*').eq('user_id', user.id).eq('is_active', true).order('next_due_date'),
       supabase.from('categories').select('*').eq('user_id', user.id).order('sort_order'),
     ]);
 
-    const budgets = rawBudgets.data ?? [];
-    goals = (rawGoals.data ?? []) as import('@financeos/core').SavingsGoal[];
-    recurring = (rawRecurring.data ?? []) as import('@financeos/core').RecurringItem[];
-    categories = (catRes.data ?? []) as Category[];
+  const currency: string = profileRes.data?.currency ?? DEFAULT_CURRENCY;
+  const locale: string = profileRes.data?.locale ?? 'en';
+  const accounts = rowsOf(accountsRes);
+  const accountIds = accounts.map((account) => account.id);
 
-    if (budgets.length > 0 && accounts.length > 0) {
-      const categories = budgets.map((b: any) => b.category);
-      const accountIds = accounts.map((a: any) => a.id);
-      const { data: txs } = await supabase
+  const [latestRes, periodRows, holdingsRes] = await Promise.all([
+    supabase
+      .from('transactions')
+      .select('*')
+      .in('account_id', accountIds)
+      .order('date', { ascending: false })
+      .limit(8),
+    fetchAll((from, to) =>
+      supabase
         .from('transactions')
-        .select('amount, category')
+        .select('*')
         .in('account_id', accountIds)
-        .in('category', categories)
-        .gte('date', month)
-        .lt('date', nextMonth);
+        .gte('date', since)
+        .order('date', { ascending: false })
+        .order('id')
+        .range(from, to),
+    ),
+    supabase.from('investment_holdings').select('*').in('account_id', accountIds),
+  ]);
+  const rawHoldings = rowsOf(holdingsRes);
 
-      const spendByCategory = new Map<string, number>();
-      for (const tx of txs ?? []) {
-        const category = tx.category ?? 'Other';
-        spendByCategory.set(category, (spendByCategory.get(category) ?? 0) + Math.abs(Number(tx.amount)));
-      }
+  const { convert, missing } = await loadConverter(currency, [
+    ...accounts.map((account) => account.currency),
+    ...rawHoldings.map((holding) => holding.currency),
+  ]);
+  const latestTransactions = convertTransactions(rowsOf(latestRes), accounts, convert).converted;
+  const periodTransactions = convertTransactions(periodRows, accounts, convert).converted;
+  const holdings = convertHoldings(rawHoldings, convert).converted;
 
-      budgetsWithSpend = budgets.map((b: any) => ({
-        ...b,
-        current_spend: spendByCategory.get(b.category) ?? 0,
-      }));
-    } else {
-      budgetsWithSpend = budgets.map((b: any) => ({ ...b, current_spend: 0 }));
-    }
-  } catch (e) {
-    console.error('Dashboard data fetch error:', e);
-  }
-
-  // Calculate dashboard metrics
-  const nonInvestmentAccounts = accounts.filter((a: any) => a.type !== 'investment');
-  const investmentHoldingsValue = holdings.reduce((sum: number, h: any) => {
-    const shares = Number(h.shares) || 0;
-    const storedPrice = h.current_price != null ? Number(h.current_price) : null;
-    const costBasis = h.avg_cost_basis != null ? Number(h.avg_cost_basis) : null;
-    const price = storedPrice ?? costBasis ?? 0;
-
-    return sum + shares * price;
-  }, 0);
-  const totalAssets = getTotalAssets(nonInvestmentAccounts) + investmentHoldingsValue;
-  const totalLiabilities = getTotalLiabilities(accounts);
+  const cashAccounts = convertAccounts(accounts.filter((account) => !isHoldingsAccount(account.type)), convert).converted;
+  const holdingsValue = holdings.reduce(
+    (sum, holding) => sum + (Number(holding.shares) || 0) * (holding.current_price ?? holding.avg_cost_basis ?? 0),
+    0,
+  );
+  const totalAssets = getTotalAssets(cashAccounts) + holdingsValue;
+  const totalLiabilities = getTotalLiabilities(cashAccounts);
   const netWorth = totalAssets - totalLiabilities;
 
-  // Monthly cash flow (last 30 days)
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  const recentTxns = transactions.filter((t: any) => new Date(t.date) >= thirtyDaysAgo);
-  const incomeCategories = new Set(['Income', 'Dividend']);
-  const income = recentTxns
-    .filter((t: any) => t.amount > 0 || incomeCategories.has(t.category))
-    .reduce((s: number, t: any) => s + Math.abs(t.amount), 0);
-  const expenses = recentTxns
-    .filter((t: any) => t.amount < 0 && !incomeCategories.has(t.category))
-    .reduce((s: number, t: any) => s + Math.abs(t.amount), 0);
-  const cashFlow = income - expenses;
+  const today = toDateKey(now);
+  if (profileRes.data && missing.length === 0 && accounts.length > 0) {
+    const { error } = await supabase.from('net_worth_snapshots').upsert(
+      {
+        user_id: user.id,
+        total_assets: totalAssets,
+        total_liabilities: totalLiabilities,
+        net_worth: netWorth,
+        currency,
+        snapshot_date: today,
+      },
+      { onConflict: 'user_id,snapshot_date' },
+    );
+    if (error) console.error('Net worth snapshot failed:', error);
+  }
 
-  // Chart data
-  const chartData = buildNetWorthChartData(snapshots, netWorth, transactions);
+  const cashAccountIds = new Set(cashAccounts.map((account) => account.id));
+  const chartData = buildNetWorthSeries({
+    snapshots: rowsOf(snapshotsRes).filter((snapshot) => snapshot.currency === currency),
+    netWorth,
+    transactions: periodTransactions.filter((tx) => cashAccountIds.has(tx.account_id)),
+    today,
+  });
 
-  // Net worth trend
-  const lastSnapshot = chartData[chartData.length - 1];
-  const prevSnapshot = chartData[chartData.length - 2];
-  const netWorthChange = lastSnapshot && prevSnapshot && Number(prevSnapshot.netWorth) !== 0
-    ? ((Number(lastSnapshot.netWorth) - Number(prevSnapshot.netWorth)) / Number(prevSnapshot.netWorth)) * 100
-    : null;
+  const spend = spendByCategory(periodTransactions.filter((tx) => tx.date >= month && tx.date < nextMonth));
+
+  return {
+    accounts,
+    currency,
+    locale,
+    missing,
+    latestTransactions,
+    recentTransactions: periodTransactions.filter((tx) => tx.date >= daysAgo(30) && tx.date <= today),
+    holdings,
+    totalAssets,
+    totalLiabilities,
+    netWorth,
+    chartData,
+    insights: insightsRes.data ?? [],
+    budgetsWithSpend: rowsOf(budgetsRes).map((budget) => ({ ...budget, current_spend: spend.get(budget.category) ?? 0 })),
+    goals: rowsOf(goalsRes) as SavingsGoal[],
+    recurring: rowsOf(recurringRes) as RecurringItem[],
+    categories: rowsOf(categoriesRes) as Category[],
+  };
+}
+
+export default async function DashboardPage() {
+  let dashboard: Awaited<ReturnType<typeof loadDashboard>>;
+  try {
+    dashboard = await loadDashboard();
+  } catch (error) {
+    console.error('Dashboard data fetch error:', error);
+    return (
+      <p role="alert" className="text-sm text-[#ef4444]">
+        Das Dashboard konnte nicht geladen werden. Lade die Seite neu. / Could not load the dashboard. Reload the page.
+      </p>
+    );
+  }
+  if (!dashboard) return null;
+
+  const {
+    accounts, currency, locale, missing, latestTransactions, recentTransactions, holdings, totalAssets,
+    totalLiabilities, netWorth, chartData, insights, budgetsWithSpend, goals, recurring, categories,
+  } = dashboard;
+  const { income, expenses, cashFlow } = summarizeCashFlow(recentTransactions);
+  const netWorthChange = trendSince(chartData, 30);
   const dashboardInsights = insights.length > 0
     ? insights
     : buildDashboardInsights({
@@ -513,12 +489,14 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <MissingRatesNotice currencies={missing} locale={locale} />
+
       {/* Hero Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-2">
         <MetricCard
           title={locale === 'de' ? 'Gesamtvermögen' : 'Total Net Worth'}
           value={formatCurrency(netWorth, currency, locale)}
-          trend={netWorthChange !== null ? `${netWorthChange >= 0 ? '↑' : '↓'} ${Math.abs(netWorthChange).toFixed(1)}% ${locale === 'de' ? 'diesen Monat' : 'this month'}` : undefined}
+          trend={netWorthChange !== null ? `${netWorthChange >= 0 ? '↑' : '↓'} ${Math.abs(netWorthChange).toFixed(1)}% ${locale === 'de' ? 'in 30 Tagen' : 'in 30 days'}` : undefined}
           trendDirection={netWorthChange !== null ? (netWorthChange >= 0 ? 'up' : 'down') : 'neutral'}
         />
         <MetricCard
@@ -544,17 +522,23 @@ export default async function DashboardPage() {
       {/* Smart Input */}
       <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
-      <TransactionList transactions={transactions.slice(0, 8)} categories={categories} currency={currency} locale={locale} />
+      <TransactionList transactions={latestTransactions} categories={categories} currency={currency} locale={locale} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SpendingBreakdown transactions={recentTxns} categories={categories} currency={currency} locale={locale} />
+        <SpendingBreakdown
+          transactions={recentTransactions}
+          categories={categories}
+          currency={currency}
+          period={locale === 'de' ? 'Letzte 30 Tage' : 'Last 30 days'}
+          locale={locale}
+        />
         <CashFlowForecast items={recurring} currency={currency} locale={locale} />
       </div>
 
       {/* Tier 1 Widgets */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <BudgetOverview budgets={budgetsWithSpend} locale={locale} />
-        <UpcomingBills items={recurring} locale={locale} />
+        <BudgetOverview budgets={budgetsWithSpend} currency={currency} locale={locale} />
+        <UpcomingBills items={recurring} currency={currency} locale={locale} />
         <GoalProgress goals={goals} locale={locale} />
       </div>
     </div>

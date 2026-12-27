@@ -3,6 +3,7 @@ import { SubscriptionCard } from '@/components/recurring/SubscriptionCard';
 import { RecurringSummary } from '@/components/recurring/RecurringSummary';
 import { SubscriptionForm } from '@/components/recurring/SubscriptionForm';
 import { SuggestedSubscriptions } from '@/components/recurring/SuggestedSubscriptions';
+import { DEFAULT_CURRENCY } from '@/lib/format';
 import { DetectButton } from '@/components/recurring/DetectButton';
 
 export const dynamic = 'force-dynamic';
@@ -14,10 +15,11 @@ export default async function SubscriptionsPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('locale')
+    .select('currency, locale')
     .eq('id', user.id)
     .single();
 
+  const currency = profile?.currency ?? DEFAULT_CURRENCY;
   const locale = profile?.locale ?? 'en';
 
   const { data: items } = await supabase
@@ -38,10 +40,11 @@ export default async function SubscriptionsPage() {
         <DetectButton locale={locale} />
       </div>
 
-      <RecurringSummary items={recurringItems} locale={locale} />
+      <RecurringSummary items={recurringItems} currency={currency} locale={locale} />
 
       <SuggestedSubscriptions
         existingVendors={recurringItems.map((i) => i.vendor_name)}
+        currency={currency}
         locale={locale}
       />
 
@@ -49,7 +52,7 @@ export default async function SubscriptionsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {recurringItems.map((item) => (
-          <SubscriptionCard key={item.id} item={item} locale={locale} />
+          <SubscriptionCard key={item.id} item={item} currency={currency} locale={locale} />
         ))}
       </div>
 

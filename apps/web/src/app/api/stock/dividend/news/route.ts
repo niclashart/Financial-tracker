@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getNews } from '@/lib/yahoo-finance';
-import type { NewsArticle } from '@financeos/core';
 
 const DIVIDEND_KEYWORDS = [
   'dividend',

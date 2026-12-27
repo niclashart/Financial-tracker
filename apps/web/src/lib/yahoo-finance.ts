@@ -1,7 +1,8 @@
 import YahooFinance from 'yahoo-finance2';
 
-const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { createConverter, normalizeQuoteCurrency, type CurrencyConverter } from '@financeos/core';
 import type {
   StockQuote,
   CompanyProfile,
@@ -13,6 +14,8 @@ import type {
   ChartRange,
 } from '@financeos/core';
 
+const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey', 'ripHistorical'] });
+
 const CACHE_TTL: Record<string, number> = {
   quote: 15 * 60 * 1000,
   chart: 60 * 60 * 1000,
@@ -20,6 +23,7 @@ const CACHE_TTL: Record<string, number> = {
   dividends: 60 * 60 * 1000,
   events: 60 * 60 * 1000,
   news: 30 * 60 * 1000,
+  fx: 60 * 60 * 1000,
 };
 
 const YAHOO_TICKER_ALIASES: Record<string, string[]> = {
@@ -51,8 +55,8 @@ async function getCached<T>(ticker: string, dataType: string): Promise<T | null>
 
 async function setCache(ticker: string, dataType: string, data: unknown): Promise<void> {
   const ttl = CACHE_TTL[dataType] ?? 60 * 60 * 1000;
-  const supabase = await createClient();
-  await supabase
+  // Users may only read the shared cache, otherwise they could forge prices.
+  const { error } = await createAdminClient()
     .from('stock_data_cache')
     .upsert(
       {
@@ -64,6 +68,7 @@ async function setCache(ticker: string, dataType: string, data: unknown): Promis
       },
       { onConflict: 'ticker,data_type' },
     );
+  if (error) console.error(`Caching ${dataType} for ${ticker} failed:`, error.message);
 }
 
 async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
@@ -75,14 +80,58 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function getExchangeRate(from: string, to: string): Promise<number> {
-  if (from === to) return 1;
-  const pair = `${from}${to}=X`;
+async function firstCandidate<T>(ticker: string, load: (yahooTicker: string) => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (const yahooTicker of yahooTickerCandidates(ticker)) {
+    try {
+      return await load(yahooTicker);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+/** Value of one unit of `from` in `to`. Throws when Yahoo has no rate. */
+async function getExchangeRate(from: string, to: string): Promise<number> {
+  const source = normalizeQuoteCurrency(from);
+  const target = normalizeQuoteCurrency(to);
+  const factor = source.factor / target.factor;
+  if (source.currency === target.currency) return factor;
+
+  const pair = `${source.currency}${target.currency}=X`;
+  const cached = await getCached<number>(pair, 'fx');
+  if (cached) return cached * factor;
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const q = (await yahooFinance.quote(pair, {}, { validateResult: false })) as any;
+  const q = (await withRetry(() => yahooFinance.quote(pair, {}, { validateResult: false }))) as any;
   const rate = q?.regularMarketPrice;
-  if (typeof rate === 'number' && rate > 0) return rate;
-  return 1;
+  if (typeof rate !== 'number' || !(rate > 0)) throw new Error(`No exchange rate for ${pair}`);
+  await setCache(pair, 'fx', rate);
+  return rate * factor;
+}
+
+/** Converter into `target` for all given currencies, plus those without a known rate. */
+export async function loadConverter(
+  target: string,
+  currencies: (string | null | undefined)[],
+): Promise<{ convert: CurrencyConverter; missing: string[] }> {
+  const needed = [...new Set(currencies.flatMap((c) => (c ? [normalizeQuoteCurrency(c).currency] : [])))].filter(
+    (currency) => currency !== target,
+  );
+  const rates: Record<string, number> = {};
+  const missing: string[] = [];
+  await Promise.all(
+    needed.map(async (currency) => {
+      try {
+        rates[currency] = await getExchangeRate(currency, target);
+      } catch (error) {
+        console.error('Exchange rate lookup failed:', error);
+        missing.push(currency);
+      }
+    }),
+  );
+  return { convert: createConverter(target, rates), missing };
 }
 
 export async function getQuote(ticker: string): Promise<StockQuote> {
@@ -93,7 +142,6 @@ export async function getQuote(ticker: string): Promise<StockQuote> {
   let q: any = null;
   for (const yahooTicker of yahooTickerCandidates(ticker)) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const quote = (await withRetry(() =>
         yahooFinance.quote(yahooTicker, {}, { validateResult: false }),
       )) as any;
@@ -123,7 +171,7 @@ export async function getQuote(ticker: string): Promise<StockQuote> {
     fiftyTwoWeekLow: q.fiftyTwoWeekLow ?? null,
     peRatio: q.trailingPE ?? null,
     eps: q.epsTrailingTwelveMonths ?? null,
-    dividendYield: q.dividendYield ? q.dividendYield * 100 : null,
+    dividendYield: q.dividendYield ?? null, // already in percent, unlike summaryDetail.dividendYield
     dividendRate: q.dividendRate ?? null,
     exDividendDate: q.exDividendDate
       ? new Date(q.exDividendDate).toISOString().split('T')[0]
@@ -174,7 +222,7 @@ export async function getChart(
   let result: any = null;
   for (const yahooTicker of yahooTickerCandidates(ticker)) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const chart = (await withRetry(() =>
         yahooFinance.chart(yahooTicker, {
           period1: period1Map[range],
@@ -217,7 +265,7 @@ export async function getProfile(ticker: string): Promise<CompanyProfile> {
   let s: any = null;
   for (const yahooTicker of yahooTickerCandidates(ticker)) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const summary = (await withRetry(() =>
         yahooFinance.quoteSummary(yahooTicker, {
           modules: ['assetProfile', 'price'],
@@ -257,20 +305,22 @@ export async function getDividends(ticker: string): Promise<DividendData> {
   const cached = await getCached<DividendData>(ticker, 'dividends');
   if (cached) return cached;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [s, hist] = await Promise.all([
-    withRetry(() =>
-      yahooFinance.quoteSummary(ticker, {
-        modules: ['summaryDetail', 'defaultKeyStatistics'],
-      }),
-    ),
-    withRetry(() =>
-      yahooFinance.historical(ticker, {
-        period1: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000),
-        period2: new Date(),
-      }),
-    ),
-  ]) as [any, any];
+  const { summary: s, hist } = await firstCandidate(ticker, async (yahooTicker) => {
+    const [summary, hist] = await Promise.all([
+      withRetry(() =>
+        yahooFinance.quoteSummary(yahooTicker, { modules: ['summaryDetail', 'defaultKeyStatistics'] }),
+      ),
+      withRetry(() =>
+        yahooFinance.historical(yahooTicker, {
+          period1: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000),
+          period2: new Date(),
+          events: 'dividends', // without this only prices are returned
+        }),
+      ),
+    ]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return { summary: summary as any, hist: hist as any[] };
+  });
 
   const dividendHistory = (hist ?? [])
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -304,21 +354,19 @@ export async function getEvents(ticker: string): Promise<CalendarEvent[]> {
   const cached = await getCached<CalendarEvent[]>(ticker, 'events');
   if (cached) return cached;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const s = (await withRetry(() =>
-    yahooFinance.quoteSummary(ticker, {
-      modules: ['calendarEvents', 'earningsTrend'],
-    }),
+   
+  const s = (await firstCandidate(ticker, (yahooTicker) =>
+    withRetry(() => yahooFinance.quoteSummary(yahooTicker, { modules: ['calendarEvents', 'earningsTrend'] })),
   )) as any;
 
   const events: CalendarEvent[] = [];
 
   if (s.calendarEvents?.earnings?.earningsDate) {
-    const raw = s.calendarEvents.earnings.earningsDate;
-    const dateStr = raw instanceof Date
-      ? raw.toISOString().split('T')[0]
-      : String(raw ?? '').split('T')[0];
-    events.push({ type: 'earnings', date: dateStr, description: 'Earnings Report' });
+    // Yahoo returns a list: one confirmed date or the start and end of an estimate.
+    const raw = [s.calendarEvents.earnings.earningsDate].flat()[0];
+    if (raw) {
+      events.push({ type: 'earnings', date: new Date(raw).toISOString().split('T')[0], description: 'Earnings Report' });
+    }
   }
 
   if (s.calendarEvents?.exDividendDate) {
@@ -341,7 +389,7 @@ export async function getNews(ticker: string, count = 6): Promise<NewsArticle[]>
 
   const fetchCount = Math.max(count, 10);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const result = (await withRetry(() =>
     yahooFinance.search(
       ticker,
@@ -388,7 +436,7 @@ export async function searchTickers(query: string): Promise<TickerSearchResult[]
         const searchLogo = logoFromWebsite(q.website);
         if (searchLogo) return searchLogo;
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         
         const summary = (await yahooFinance.quoteSummary(q.symbol, {
           modules: ['assetProfile'],
         })) as any;
@@ -409,21 +457,4 @@ export async function searchTickers(query: string): Promise<TickerSearchResult[]
       thumbnail: q.thumbnail?.url ?? null,
       logo: logos[index],
     }));
-}
-
-export async function refreshHoldingsPrices(ticker: string): Promise<void> {
-  try {
-    const quote = await getQuote(ticker);
-    const supabase = await createClient();
-    await supabase
-      .from('investment_holdings')
-      .update({
-        current_price: quote.price,
-        name: quote.name,
-        last_updated: new Date().toISOString(),
-      })
-      .eq('ticker', ticker);
-  } catch {
-    // Silently fail — price updates are non-critical
-  }
 }

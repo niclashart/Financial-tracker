@@ -1,11 +1,9 @@
+import type { z } from 'zod';
+import { describeTrade } from '@/lib/trades';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import type {
-  T212PositionRecord,
-  T212OrderRecord,
-  T212DividendRecord,
-  ImportRow,
-} from '@/lib/trading212/types';
+import { removeEstimatedDividend } from '@/lib/dividend-sync';
+import { BrokerImport, DividendRecord, OrderRecord, PositionRecord, parseBody } from '@/lib/validation';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -15,19 +13,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const { data: body, response } = await parseBody(request, BrokerImport);
+  if (response) return response;
+  const { account_id, rows, type, file_name } = body;
+
   try {
-    const body = await request.json();
-    const { account_id, rows, type, file_name } = body as {
-      account_id: string;
-      rows: ImportRow[];
-      type: string;
-      file_name?: string;
-    };
-
-    if (!account_id || !rows || !type) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-
     // Verify account belongs to user
     const { data: account } = await supabase
       .from('accounts')
@@ -40,14 +30,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Account not found' }, { status: 404 });
     }
 
-    const includedRows = rows.filter((r: ImportRow) => r.included && r.status !== 'duplicate');
+    const includedRows = [...rows.entries()].filter(([, r]) => r.included && r.status !== 'duplicate');
     let imported = 0;
     let skipped = 0;
     const errors: string[] = [];
+    const reject = (row: number, error: z.ZodError) => {
+      const issue = error.issues[0];
+      errors.push(`Row ${row + 1}: ${[issue.path.join('.'), issue.message].filter(Boolean).join(': ')}`);
+      skipped++;
+    };
 
     if (type === 'positions') {
-      for (const row of includedRows) {
-        const rec = row.original as T212PositionRecord;
+      for (const [index, row] of includedRows) {
+        const parsed = PositionRecord.safeParse(row.original);
+        if (!parsed.success) { reject(index, parsed.error); continue; }
+        const rec = parsed.data;
         // Check for existing holding with same ticker in this account
         const { data: existing } = await supabase
           .from('investment_holdings')
@@ -64,6 +61,7 @@ export async function POST(request: NextRequest) {
               shares: rec.shares,
               avg_cost_basis: rec.avg_price,
               current_price: rec.current_price,
+              currency: rec.currency,
               broker: 'trading212',
               last_updated: new Date().toISOString(),
             })
@@ -82,6 +80,7 @@ export async function POST(request: NextRequest) {
               shares: rec.shares,
               avg_cost_basis: rec.avg_price,
               current_price: rec.current_price,
+              currency: rec.currency,
               asset_type: 'stock',
               broker: 'trading212',
               last_updated: new Date().toISOString(),
@@ -91,26 +90,32 @@ export async function POST(request: NextRequest) {
           else { imported++; }
         }
       }
-    } else if (type === 'orders' || type === 'dividends') {
-      for (const row of includedRows) {
+    } else {
+      for (const [index, row] of includedRows) {
         let brokerTxId: string;
         let txAmount: number;
         let txDate: string;
         let txDescription: string;
         let txCategory: string;
+        let dividendTicker: string | null = null;
 
         if (type === 'orders') {
-          const rec = row.original as T212OrderRecord;
+          const parsed = OrderRecord.safeParse(row.original);
+          if (!parsed.success) { reject(index, parsed.error); continue; }
+          const rec = parsed.data;
           brokerTxId = rec.id;
           txAmount = rec.action === 'Buy' ? -(rec.total) : rec.total;
-          txDate = rec.date.split(' ')[0];
-          txDescription = `${rec.action} ${rec.shares}x ${rec.ticker}`;
+          txDate = rec.date;
+          txDescription = describeTrade(rec.action === 'Buy' ? 'buy' : 'sell', rec.shares, rec.ticker);
           txCategory = rec.action === 'Buy' ? 'Investment Buy' : 'Investment Sell';
         } else {
-          const rec = row.original as T212DividendRecord;
+          const parsed = DividendRecord.safeParse(row.original);
+          if (!parsed.success) { reject(index, parsed.error); continue; }
+          const rec = parsed.data;
+          dividendTicker = rec.ticker;
           brokerTxId = rec.id;
-          txAmount = Math.abs(rec.total);
-          txDate = rec.date.split(' ')[0];
+          txAmount = rec.total;
+          txDate = rec.date;
           txDescription = `Dividend ${rec.ticker}`;
           txCategory = 'Dividend';
         }
@@ -136,13 +141,16 @@ export async function POST(request: NextRequest) {
             category: txCategory,
             description: txDescription,
             date: txDate,
-            source: 'csv_upload',
+            source: 'csv_import',
             broker: 'trading212',
             broker_transaction_id: brokerTxId,
           });
 
         if (error) { errors.push(`${brokerTxId}: ${error.message}`); skipped++; }
-        else { imported++; }
+        else {
+          imported++;
+          if (dividendTicker) await removeEstimatedDividend(supabase, account_id, dividendTicker, txDate);
+        }
       }
     }
 
@@ -156,7 +164,7 @@ export async function POST(request: NextRequest) {
       records_processed: includedRows.length,
       records_imported: imported,
       records_skipped: skipped,
-      file_name: file_name ?? null,
+      file_name,
       error_details: errors.length > 0 ? { errors } : null,
     });
 

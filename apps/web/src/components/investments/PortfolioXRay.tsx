@@ -4,6 +4,8 @@ import { formatCurrency } from '@/lib/format';
 interface PortfolioXRayProps {
   holdings: InvestmentHolding[];
   quotes: Record<string, StockQuote>;
+  /** Trading currency per ticker; `quotes` are already converted. */
+  nativeCurrencies: Record<string, string>;
   profiles: Record<string, CompanyProfile>;
   currency?: string;
   locale?: string;
@@ -125,6 +127,7 @@ function ConcentrationPanel({
 export function PortfolioXRay({
   holdings,
   quotes,
+  nativeCurrencies,
   profiles,
   currency = 'USD',
   locale = 'en',
@@ -144,7 +147,7 @@ export function PortfolioXRay({
   const currencies = buildExposureRows(
     holdings,
     quotes,
-    (holding) => quotes[holding.ticker]?.currency ?? profiles[holding.ticker]?.currency ?? currency,
+    (holding) => nativeCurrencies[holding.ticker] ?? profiles[holding.ticker]?.currency ?? currency,
   );
   const positions = buildExposureRows(holdings, quotes, (holding) => holding.ticker);
   const topPosition = positions[0];

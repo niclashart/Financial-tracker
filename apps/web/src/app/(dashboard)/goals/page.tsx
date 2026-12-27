@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { GoalCard } from '@/components/goals/GoalCard';
+import { DEFAULT_CURRENCY } from '@/lib/format';
 import { GoalForm } from '@/components/goals/GoalForm';
 
 export const dynamic = 'force-dynamic';
@@ -11,10 +12,11 @@ export default async function GoalsPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('locale')
+    .select('currency, locale')
     .eq('id', user.id)
     .single();
 
+  const currency = profile?.currency ?? DEFAULT_CURRENCY;
   const locale = profile?.locale ?? 'en';
 
   const { data: goals } = await supabase
@@ -33,7 +35,7 @@ export default async function GoalsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {savingsGoals.map((goal) => (
-          <GoalCard key={goal.id} goal={goal} locale={locale} />
+          <GoalCard key={goal.id} goal={goal} currency={currency} locale={locale} />
         ))}
         <GoalForm locale={locale} />
       </div>

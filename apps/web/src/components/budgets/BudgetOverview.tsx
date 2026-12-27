@@ -8,10 +8,11 @@ interface BudgetOverviewProps {
     current_spend: number;
     month: string;
   }>;
+  currency: string;
   locale?: string;
 }
 
-export function BudgetOverview({ budgets, locale = 'en' }: BudgetOverviewProps) {
+export function BudgetOverview({ budgets, currency, locale = 'en' }: BudgetOverviewProps) {
   if (budgets.length === 0) return null;
 
   return (
@@ -27,6 +28,7 @@ export function BudgetOverview({ budgets, locale = 'en' }: BudgetOverviewProps) 
             monthlyLimit={b.monthly_limit}
             currentSpend={b.current_spend}
             month={b.month}
+            currency={currency}
             locale={locale}
           />
         ))}

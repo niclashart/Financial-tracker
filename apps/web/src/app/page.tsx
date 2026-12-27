@@ -1,3 +1,4 @@
+import Link from 'next/link';
 const cockpitMetrics = [
   { label: 'Net worth', value: '$248,640', delta: '+12.4%' },
   { label: 'Free cash flow', value: '$3,840', delta: '+8.1%' },
@@ -41,7 +42,7 @@ const operatingLoops = [
 ];
 
 const footerLinks = [
-  { heading: 'Product', links: ['Features', 'Pricing', 'Dashboard', 'Investments'] },
+  { heading: 'Product', links: ['Features', 'Dashboard', 'Investments'] },
   { heading: 'Areas', links: ['Budgets', 'Subscriptions', 'Insurance', 'Tax'] },
   { heading: 'Account', links: ['Sign in', 'Create account'] },
 ];
@@ -70,16 +71,15 @@ export default function LandingPage() {
       />
 
       <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-        <a href="/" className="flex items-center gap-3" aria-label="FinanceOS home">
+        <Link href="/" className="flex items-center gap-3" aria-label="FinanceOS home">
           <span className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-white text-sm font-black text-black shadow-[0_0_0_4px_rgba(255,255,255,0.04)]">
             F
           </span>
           <span className="text-[17px] font-extrabold tracking-tight">FinanceOS</span>
-        </a>
+        </Link>
         <nav className="hidden items-center gap-1 text-sm font-semibold text-white/45 md:flex">
           <a href="#features" className="rounded-md px-3 py-2 transition hover:bg-white/5 hover:text-white">Features</a>
           <a href="#workflow" className="rounded-md px-3 py-2 transition hover:bg-white/5 hover:text-white">Workflow</a>
-          <a href="/pricing" className="rounded-md px-3 py-2 transition hover:bg-white/5 hover:text-white">Pricing</a>
         </nav>
         <div className="flex items-center gap-2">
           <a href="/auth/login" className="hidden rounded-md px-3 py-2 text-sm font-bold text-white/55 transition hover:text-white sm:inline-flex">
@@ -209,9 +209,6 @@ export default function LandingPage() {
               One loop for everyday money and long-term wealth.
             </h2>
           </div>
-          <a href="/pricing" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/12 px-5 py-3 text-sm font-bold text-white/70 transition hover:border-white/25 hover:text-white">
-            View pricing
-          </a>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {operatingLoops.map((item) => (
@@ -261,7 +258,7 @@ export default function LandingPage() {
                 {group.links.map((link) => (
                   <li key={link}>
                     <a
-                      href={link === 'Pricing' ? '/pricing' : link === 'Sign in' ? '/auth/login' : link === 'Create account' ? '/auth/signup' : '#features'}
+                      href={link === 'Sign in' ? '/auth/login' : link === 'Create account' ? '/auth/signup' : '#features'}
                       className="text-sm text-white/45 transition hover:text-white"
                     >
                       {link}

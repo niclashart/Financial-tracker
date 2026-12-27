@@ -35,7 +35,7 @@ export function ImportReviewTable({ preview, accounts, onConfirm, onCancel, loca
       const res = await fetch('/api/broker/accounts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newAccountName, currency: 'EUR' }),
+        body: JSON.stringify({ name: newAccountName }),
       });
       if (!res.ok) throw new Error('Failed to create account');
       const account = await res.json();

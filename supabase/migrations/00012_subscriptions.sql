@@ -1,5 +1,7 @@
 -- Subscriptions table for SaaS billing
-CREATE TABLE public.subscriptions (
+-- Renumbered from 00002 (version clashed with 00002_investment_enhancements).
+-- Idempotent, so it is safe on databases where the old file was already applied.
+CREATE TABLE IF NOT EXISTS public.subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE UNIQUE,
   stripe_customer_id TEXT UNIQUE,
@@ -14,12 +16,13 @@ CREATE TABLE public.subscriptions (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_subscriptions_user_id ON public.subscriptions(user_id);
-CREATE INDEX idx_subscriptions_stripe_customer ON public.subscriptions(stripe_customer_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON public.subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_stripe_customer ON public.subscriptions(stripe_customer_id);
 
 -- RLS
 ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users read own subscription" ON public.subscriptions;
 CREATE POLICY "Users read own subscription" ON public.subscriptions
   FOR SELECT USING (auth.uid() = user_id);
 

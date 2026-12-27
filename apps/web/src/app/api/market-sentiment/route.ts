@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeMarketSentiment, MarketSentimentInputSchema } from '@financeos/ai';
+import { guardAiRequest } from '@/lib/ai-guard';
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,6 +21,9 @@ export async function POST(request: NextRequest) {
         { status: 503 }
       );
     }
+
+    const denied = await guardAiRequest();
+    if (denied) return denied;
 
     const result = await analyzeMarketSentiment(validatedInput.data.holdings, apiKey);
     return NextResponse.json(result);

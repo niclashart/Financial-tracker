@@ -1,4 +1,4 @@
-import type { Transaction, Category } from '@financeos/core';
+import { spendByCategory, type Transaction, type Category } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
 
 interface SpendingBreakdownProps {
@@ -7,6 +7,8 @@ interface SpendingBreakdownProps {
   currency?: string;
   locale?: string;
   title?: string;
+  /** Which transactions are included, e.g. "Last 30 days". */
+  period: string;
 }
 
 export function SpendingBreakdown({
@@ -15,17 +17,14 @@ export function SpendingBreakdown({
   currency = 'USD',
   locale = 'en',
   title,
+  period,
 }: SpendingBreakdownProps) {
-  const expenses = transactions.filter((tx) => tx.amount < 0 && tx.category !== 'Income' && tx.category !== 'Dividend');
-  const total = expenses.reduce((sum, tx) => sum + Math.abs(Number(tx.amount)), 0);
+  const spending = [...spendByCategory(transactions)].filter(([, amount]) => amount > 0);
+  const total = spending.reduce((sum, [, amount]) => sum + amount, 0);
 
   const catColorMap = new Map(categories.map((c) => [c.name, c.color]));
 
-  const rows = [...expenses.reduce((map, tx) => {
-    const category = tx.category ?? (locale === 'de' ? 'Sonstiges' : 'Other');
-    map.set(category, (map.get(category) ?? 0) + Math.abs(Number(tx.amount)));
-    return map;
-  }, new Map<string, number>())]
+  const rows = spending
     .map(([category, amount]) => ({
       category,
       amount,
@@ -44,12 +43,12 @@ export function SpendingBreakdown({
           </h3>
           <p className="mt-1 text-[11px] text-white/[0.4]">
             {locale === 'de'
-              ? `${rows.length} Kategorien · ${formatCurrency(total, currency, locale)}`
-              : `${rows.length} categories · ${formatCurrency(total, currency, locale)}`}
+              ? `${spending.length} Kategorien · ${formatCurrency(total, currency, locale)}`
+              : `${spending.length} categories · ${formatCurrency(total, currency, locale)}`}
           </p>
         </div>
         <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] text-white/[0.45]">
-          {locale === 'de' ? 'Letzte 100' : 'Last 100'}
+          {period}
         </span>
       </div>
 

@@ -1,10 +1,12 @@
 import type { DividendData } from '@financeos/core';
+import { formatCurrency, getCurrencySymbol } from '@/lib/format';
 
 interface DividendInfoProps {
   data: DividendData;
+  currency: string;
 }
 
-export function DividendInfo({ data }: DividendInfoProps) {
+export function DividendInfo({ data, currency }: DividendInfoProps) {
   const hasDividends = data.annualPayout !== null || data.currentYield !== null;
 
   if (!hasDividends) {
@@ -29,7 +31,7 @@ export function DividendInfo({ data }: DividendInfoProps) {
         {data.annualPayout !== null && (
           <div className="flex justify-between">
             <span className="text-white/[0.5]">Annual Payout</span>
-            <span className="font-medium text-white/[0.9]">${data.annualPayout.toFixed(2)}</span>
+            <span className="font-medium text-white/[0.9]">{formatCurrency(data.annualPayout, currency)}</span>
           </div>
         )}
         {data.payoutRatio !== null && (
@@ -59,7 +61,7 @@ export function DividendInfo({ data }: DividendInfoProps) {
             {data.history.slice(0, 8).map((h, i) => (
               <div key={i} className="flex justify-between text-xs">
                 <span className="text-white/[0.5]">{h.date}</span>
-                <span className="font-medium text-[#4ADE80]">+${h.amount.toFixed(4)}</span>
+                <span className="font-medium text-[#4ADE80]">+{getCurrencySymbol(currency)}{h.amount.toFixed(4)}</span>
               </div>
             ))}
           </div>

@@ -49,16 +49,19 @@ function estimatePeriod(dates: string[]): RecurringPeriod | null {
 
 function estimateNextDue(lastDate: string, period: RecurringPeriod): string {
   const d = new Date(lastDate);
+  const day = d.getUTCDate();
   switch (period) {
-    case 'weekly': d.setDate(d.getDate() + 7); break;
-    case 'monthly': d.setMonth(d.getMonth() + 1); break;
-    case 'yearly': d.setFullYear(d.getFullYear() + 1); break;
+    case 'weekly': d.setUTCDate(day + 7); break;
+    case 'monthly': d.setUTCMonth(d.getUTCMonth() + 1); break;
+    case 'yearly': d.setUTCFullYear(d.getUTCFullYear() + 1); break;
   }
+  // Jan 31 + 1 month overflows into March; step back to the last day of February.
+  if (period !== 'weekly' && d.getUTCDate() !== day) d.setUTCDate(0);
   return d.toISOString().split('T')[0];
 }
 
 export function detectRecurring(transactions: Transaction[]): DetectedRecurring[] {
-  const groups = groupByVendor(transactions);
+  const groups = groupByVendor(transactions.filter((tx) => Number(tx.amount) < 0));
   const results: DetectedRecurring[] = [];
 
   for (const [, txs] of groups) {
@@ -86,4 +89,24 @@ export function detectRecurring(transactions: Transaction[]): DetectedRecurring[
   }
 
   return results.sort((a, b) => b.transaction_count - a.transaction_count);
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const RECENT_DAYS = 400;
+/** Two yearly payments can lie this far back when the last one was almost a year ago. */
+export const RECURRING_LOOKBACK_DAYS = 800;
+
+/**
+ * Yearly payments need a long history. Everything else is judged by the recent past only,
+ * where old prices do not get in the way.
+ */
+export function detectCurrentRecurring(transactions: Transaction[], today: Date): DetectedRecurring[] {
+  const recentSince = new Date(today.getTime() - RECENT_DAYS * DAY).toISOString().slice(0, 10);
+  const recent = detectRecurring(transactions.filter((tx) => tx.date >= recentSince));
+  const found = new Set(recent.map((item) => normalizeVendor(item.vendor_name)));
+  const yearly = detectRecurring(transactions).filter(
+    (item) =>
+      item.period === 'yearly' && item.last_seen_date >= recentSince && !found.has(normalizeVendor(item.vendor_name)),
+  );
+  return [...recent, ...yearly];
 }

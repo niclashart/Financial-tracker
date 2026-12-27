@@ -3,6 +3,10 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { SmartInputBar } from '@/components/transactions/SmartInputBar';
 import { SpendingBreakdown } from '@/components/dashboard/SpendingBreakdown';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
+import { convertTransactions } from '@/lib/currency';
+import { DEFAULT_CURRENCY } from '@/lib/format';
+import { loadConverter } from '@/lib/yahoo-finance';
 import type { Category } from '@financeos/core';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +34,8 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
   let accounts: any[] = [];
   let transactions: any[] = [];
   let categories: Category[] = [];
-  let currency = 'USD';
+  let currency = DEFAULT_CURRENCY;
+  let missingRates: string[] = [];
   let locale = 'en';
   const params = await searchParams;
   const categoryFilter = params?.category;
@@ -43,7 +48,7 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
     if (!user) return null;
 
     const profileRes = await supabase.from('profiles').select('currency, locale').eq('id', user.id).single();
-    currency = profileRes.data?.currency ?? 'USD';
+    currency = profileRes.data?.currency ?? DEFAULT_CURRENCY;
     locale = profileRes.data?.locale ?? 'en';
 
     const { data: accountData } = await supabase
@@ -77,7 +82,9 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
       }
 
       const { data: txData } = await txQuery.limit(100);
-      transactions = txData ?? [];
+      const { convert, missing } = await loadConverter(currency, accounts.map((a: any) => a.currency));
+      transactions = convertTransactions(txData ?? [], accounts, convert).converted;
+      missingRates = missing;
     }
   } catch (e) {
     console.error('Transactions page error:', e);
@@ -94,6 +101,8 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
         </p>
       )}
 
+      <MissingRatesNotice currencies={missingRates} locale={locale} />
+
       <SmartInputBar accounts={accounts} currency={currency} locale={locale} />
 
       <TransactionForm accounts={accounts} categories={categories} locale={locale} />
@@ -104,6 +113,7 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
         currency={currency}
         locale={locale}
         title={locale === 'de' ? 'Ausgaben nach Kategorie' : 'Expenses by Category'}
+        period={locale === 'de' ? `${transactions.length} Buchungen` : `${transactions.length} transactions`}
       />
 
       <TransactionList transactions={transactions} categories={categories} currency={currency} locale={locale} />

@@ -8,10 +8,11 @@ interface BudgetCardProps {
   monthlyLimit: number;
   currentSpend: number;
   month: string;
+  currency: string;
   locale?: string;
 }
 
-export function BudgetCard({ category, monthlyLimit, currentSpend, month, locale = 'en' }: BudgetCardProps) {
+export function BudgetCard({ category, monthlyLimit, currentSpend, month, currency, locale = 'en' }: BudgetCardProps) {
   const router = useRouter();
   const progress = getBudgetProgress(monthlyLimit, currentSpend);
   const status = getBudgetStatus(progress);
@@ -20,7 +21,7 @@ export function BudgetCard({ category, monthlyLimit, currentSpend, month, locale
 
   const fmt = (n: number) => n.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US', {
     style: 'currency',
-    currency: 'EUR',
+    currency,
   });
 
   return (

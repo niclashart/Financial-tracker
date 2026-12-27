@@ -8,16 +8,17 @@ import { SubscriptionForm } from './SubscriptionForm';
 
 interface SubscriptionCardProps {
   item: RecurringItem;
+  currency: string;
   locale?: string;
 }
 
-export function SubscriptionCard({ item, locale = 'en' }: SubscriptionCardProps) {
+export function SubscriptionCard({ item, currency, locale = 'en' }: SubscriptionCardProps) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
 
   const fmt = (n: number) => n.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US', {
     style: 'currency',
-    currency: 'EUR',
+    currency,
   });
 
   const yearlyTotal = item.period === 'weekly' ? item.amount * 52

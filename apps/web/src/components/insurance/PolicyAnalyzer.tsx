@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { PolicyAnalyzerOutput } from '@financeos/ai';
 import { formatCurrency } from '@/lib/format';
 
 export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: string; currency?: string }) {
+  const router = useRouter();
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +40,10 @@ export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: s
 
   async function handleSave() {
     if (!result) return;
+    setError(null);
+    const failed = locale === 'de'
+      ? 'Die Polizze konnte nicht gespeichert werden. Versuche es erneut.'
+      : 'The policy could not be saved. Try again.';
 
     try {
       const res = await fetch('/api/insurance/save', {
@@ -46,12 +52,15 @@ export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: s
         body: JSON.stringify(result),
       });
 
-      if (res.ok) {
-        setResult(null);
-        setText('');
+      if (!res.ok) {
+        setError(failed);
+        return;
       }
+      setResult(null);
+      setText('');
+      router.refresh();
     } catch {
-      setError('Failed to save policy');
+      setError(failed);
     }
   }
 

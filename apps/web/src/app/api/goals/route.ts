@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { GoalCreate, GoalUpdate, parseBody } from '@/lib/validation';
 
 export async function GET() {
   const supabase = await createClient();
@@ -21,15 +22,12 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
-  const { name, target_amount, deadline, emoji } = body;
-  if (!name || !target_amount) {
-    return NextResponse.json({ error: 'name and target_amount required' }, { status: 400 });
-  }
+  const { data: body, response } = await parseBody(request, GoalCreate);
+  if (response) return response;
 
   const { data, error } = await supabase
     .from('savings_goals')
-    .insert({ user_id: user.id, name, target_amount, deadline, emoji })
+    .insert({ ...body, user_id: user.id })
     .select()
     .single();
 
@@ -42,17 +40,17 @@ export async function PATCH(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
-  const { id, current_amount, ...updates } = body;
-  if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
+  const { data: body, response } = await parseBody(request, GoalUpdate);
+  if (response) return response;
+  const { id, ...updates } = body;
 
   const { data, error } = await supabase
     .from('savings_goals')
-    .update({ ...updates, ...(current_amount !== undefined && { current_amount }) })
+    .update(updates)
     .eq('id', id)
     .eq('user_id', user.id)
     .select()
-    .single();
+    .maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });

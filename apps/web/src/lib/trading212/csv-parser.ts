@@ -37,6 +37,16 @@ function findColumn(headers: string[], ...candidates: string[]): string | null {
   return null;
 }
 
+/** Exact match only: "Dividend" contains "id" too. */
+function findIdColumn(headers: string[]): string {
+  return headers.find((header) => header.toLowerCase().trim() === 'id') ?? '';
+}
+
+/** Imports are deduplicated by ID, so rows without one need a value that is the same on every import. */
+function withId<T extends { id: string; date: string; ticker: string; total: number }>(record: T, quantity: number): T {
+  return record.id ? record : { ...record, id: [record.date, record.ticker, quantity, record.total].join('|') };
+}
+
 function num(val: string | undefined | null): number {
   if (!val) return 0;
   return parseFloat(val.replace(/,/g, '')) || 0;
@@ -61,7 +71,7 @@ function parsePositions(rows: Record<string, string>[], headers: string[]): T212
 }
 
 function parseOrders(rows: Record<string, string>[], headers: string[]): T212OrderRecord[] {
-  const colId = findColumn(headers, 'id') ?? '';
+  const colId = findIdColumn(headers);
   const colDate = findColumn(headers, 'date/time', 'date') ?? '';
   const colAction = findColumn(headers, 'action', 'type') ?? '';
   const colTicker = findColumn(headers, 'ticker') ?? '';
@@ -85,11 +95,11 @@ function parseOrders(rows: Record<string, string>[], headers: string[]): T212Ord
     fx_rate: num(row[colFxRate]) || null,
     total: num(row[colTotal]),
     charges: num(row[colCharges]),
-  })).filter((r) => r.ticker.length > 0 && r.shares > 0);
+  })).filter((r) => r.ticker.length > 0 && r.shares > 0).map((r) => withId(r, r.shares));
 }
 
 function parseDividends(rows: Record<string, string>[], headers: string[]): T212DividendRecord[] {
-  const colId = findColumn(headers, 'id') ?? '';
+  const colId = findIdColumn(headers);
   const colDate = findColumn(headers, 'date/time', 'date') ?? '';
   const colTicker = findColumn(headers, 'ticker', 'instrument/ticker') ?? '';
   const colName = findColumn(headers, 'name', 'instrument') ?? '';
@@ -109,7 +119,7 @@ function parseDividends(rows: Record<string, string>[], headers: string[]): T212
     total: Math.abs(num(row[colTotal])),
     currency: (row[colCurrency] ?? '').trim() || 'EUR',
     withholding_tax: num(row[colTax]),
-  })).filter((r) => r.ticker.length > 0 && r.total > 0);
+  })).filter((r) => r.ticker.length > 0 && r.total > 0).map((r) => withId(r, r.quantity));
 }
 
 export function parseT212Csv(csvText: string, fileName?: string): ParsedCsvResult {

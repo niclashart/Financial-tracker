@@ -1,3 +1,5 @@
+import { removeEstimatedDividend } from '@/lib/dividend-sync';
+import { describeTrade } from '@/lib/trades';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
@@ -110,17 +112,19 @@ export async function POST(request: NextRequest) {
           .maybeSingle();
 
         if (existing) {
-          await supabase
+          const { error } = await supabase
             .from('investment_holdings')
             .update({
               shares: pos.shares,
               avg_cost_basis: pos.avg_price,
               current_price: pos.current_price,
+              currency: pos.currency,
               broker: 'trading212',
               last_updated: new Date().toISOString(),
             })
             .eq('id', existing.id);
-          totalImported++;
+          if (error) { errors.push(`Position ${pos.ticker}: ${error.message}`); totalSkipped++; }
+          else { totalImported++; }
         } else {
           const { error } = await supabase
             .from('investment_holdings')
@@ -131,6 +135,7 @@ export async function POST(request: NextRequest) {
               shares: pos.shares,
               avg_cost_basis: pos.avg_price,
               current_price: pos.current_price,
+              currency: pos.currency,
               asset_type: 'stock',
               broker: 'trading212',
               last_updated: new Date().toISOString(),
@@ -165,7 +170,7 @@ export async function POST(request: NextRequest) {
             account_id,
             amount: txAmount,
             category: tx.action === 'Buy' ? 'Investment Buy' : 'Investment Sell',
-            description: `${tx.action} ${tx.shares}x ${tx.ticker}`,
+            description: describeTrade(tx.action === 'Buy' ? 'buy' : 'sell', tx.shares, tx.ticker),
             date: tx.date.split('T')[0],
             source: 'csv_import',
             broker: 'trading212',
@@ -206,7 +211,10 @@ export async function POST(request: NextRequest) {
             broker_transaction_id: div.id,
           });
         if (error) { errors.push(`Div ${div.id}: ${error.message}`); totalSkipped++; }
-        else { totalImported++; }
+        else {
+          totalImported++;
+          await removeEstimatedDividend(supabase, account_id, div.ticker, div.date.split('T')[0]);
+        }
       }
     } catch (e) {
       errors.push(formatTrading212Error('Dividends', e));

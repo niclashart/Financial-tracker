@@ -1,16 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
-
-function toDateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function normalizeMonthKey(month: string) {
-  return month.length === 7 ? `${month}-01` : month;
-}
+import { withCurrentSpend } from '@/lib/budget-spend';
+import { DEFAULT_CURRENCY } from '@/lib/format';
+import { BudgetCreate, BudgetMonth, BudgetUpdate, parseBody } from '@/lib/validation';
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -19,7 +11,9 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const monthParam = searchParams.get('month');
-  const month = monthParam ? normalizeMonthKey(monthParam) : null;
+  const parsedMonth = monthParam ? BudgetMonth.safeParse(monthParam) : null;
+  if (parsedMonth && !parsedMonth.success) return NextResponse.json({ error: 'Invalid month' }, { status: 400 });
+  const month = parsedMonth?.data ?? null;
 
   let query = supabase
     .from('budgets')
@@ -32,43 +26,31 @@ export async function GET(request: NextRequest) {
   const { data: budgets, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const { data: accounts } = await supabase
-    .from('accounts')
-    .select('id')
-    .eq('user_id', user.id);
+  const { data: profile } = await supabase.from('profiles').select('currency').eq('id', user.id).single();
 
-  const accountIds = (accounts ?? []).map((account) => account.id);
-  const categories = [...new Set((budgets ?? []).map((budget) => budget.category))];
-  const spendByCategory = new Map<string, number>();
-
-  if (accountIds.length > 0 && categories.length > 0) {
-    const firstMonth = month ?? budgets?.[0]?.month;
-    const monthStart = firstMonth ? new Date(firstMonth) : new Date();
-    const periodStart = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1);
-    const periodEnd = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1);
-
-    const { data: txs, error: txError } = await supabase
-      .from('transactions')
-      .select('amount, category')
-      .in('account_id', accountIds)
-      .in('category', categories)
-      .gte('date', toDateKey(periodStart))
-      .lt('date', toDateKey(periodEnd));
-
-    if (txError) return NextResponse.json({ error: txError.message }, { status: 500 });
-
-    for (const tx of txs ?? []) {
-      const category = tx.category ?? 'Other';
-      spendByCategory.set(category, (spendByCategory.get(category) ?? 0) + Math.abs(Number(tx.amount)));
+  try {
+    // Without a month the list spans several months, and each budget counts its own.
+    const months = [...new Set(budgets.map((budget) => budget.month as string))];
+    const results = await Promise.all(
+      months.map((m) =>
+        withCurrentSpend(
+          supabase,
+          user.id,
+          profile?.currency ?? DEFAULT_CURRENCY,
+          m,
+          budgets.filter((budget) => budget.month === m),
+        ),
+      ),
+    );
+    const missing = [...new Set(results.flatMap((result) => result.missing))];
+    if (missing.length > 0) {
+      return NextResponse.json({ error: `No exchange rate for ${missing.join(', ')}` }, { status: 503 });
     }
+    return NextResponse.json(results.flatMap((result) => result.budgets));
+  } catch (err) {
+    console.error('Loading budget spend failed:', err);
+    return NextResponse.json({ error: 'Failed to load spending' }, { status: 500 });
   }
-
-  const budgetsWithSpend = (budgets ?? []).map((budget) => ({
-    ...budget,
-    current_spend: spendByCategory.get(budget.category) ?? 0,
-  }));
-
-  return NextResponse.json(budgetsWithSpend);
 }
 
 export async function POST(request: NextRequest) {
@@ -76,15 +58,12 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
-  const { category, monthly_limit, month } = body;
-  if (!category || !monthly_limit || !month) {
-    return NextResponse.json({ error: 'category, monthly_limit, month required' }, { status: 400 });
-  }
+  const { data: body, response } = await parseBody(request, BudgetCreate);
+  if (response) return response;
 
   const { data, error } = await supabase
     .from('budgets')
-    .insert({ user_id: user.id, category, monthly_limit, month: normalizeMonthKey(month) })
+    .insert({ ...body, user_id: user.id })
     .select()
     .single();
 
@@ -103,11 +82,9 @@ export async function PATCH(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = await request.json();
+  const { data: body, response } = await parseBody(request, BudgetUpdate);
+  if (response) return response;
   const { id, monthly_limit } = body;
-  if (!id || !monthly_limit) {
-    return NextResponse.json({ error: 'id and monthly_limit required' }, { status: 400 });
-  }
 
   const { data, error } = await supabase
     .from('budgets')
@@ -115,7 +92,7 @@ export async function PATCH(request: NextRequest) {
     .eq('id', id)
     .eq('user_id', user.id)
     .select()
-    .single();
+    .maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });

@@ -14,6 +14,7 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/budgets', label: 'Budgets', icon: '📊' },
     { href: '/goals', label: 'Ziele', icon: '🎯' },
     { href: '/subscriptions', label: 'Abos', icon: '🔄' },
+    { href: '/insurance', label: 'Versicherungen', icon: '🛡️' },
     { href: '/tax', label: 'Steuern', icon: '🧾' },
   ],
   en: [
@@ -24,11 +25,17 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/budgets', label: 'Budgets', icon: '📊' },
     { href: '/goals', label: 'Goals', icon: '🎯' },
     { href: '/subscriptions', label: 'Subs', icon: '🔄' },
+    { href: '/insurance', label: 'Insurance', icon: '🛡️' },
     { href: '/tax', label: 'Tax', icon: '🧾' },
   ],
 };
 
-export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: string }) {
+interface NavProps {
+  userEmail: string;
+  locale?: string;
+}
+
+export function Nav({ userEmail, locale = 'en' }: NavProps) {
   const router = useRouter();
   const pathname = usePathname();
   const supabase = createClient();
@@ -51,7 +58,7 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
             </div>
             <span className="text-[15px] font-bold tracking-tight text-white">FinanceOS</span>
           </div>
-          <nav className="hidden items-center gap-1 sm:flex">
+          <nav className="hidden items-center gap-1 xl:flex">
             {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
 
@@ -59,14 +66,14 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
                 <div className="group relative flex items-center" key={item.href}>
                   <a
                     href={item.href}
-                    className={`inline-flex h-8 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors ${
                       isActive
                         ? 'text-white/[0.9]'
                         : 'text-white/[0.4] hover:text-white/[0.7]'
                     }`}
                   >
                     {item.label}
-                    <svg className="ml-1 h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                   </a>
@@ -106,7 +113,7 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex h-8 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors ${
                     isActive
                       ? 'text-white/[0.9]'
                       : 'text-white/[0.4] hover:text-white/[0.7]'
@@ -166,14 +173,14 @@ export function Nav({ userEmail, locale = 'en' }: { userEmail: string; locale?: 
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-white/[0.06] bg-[#0f0f0f]/80 backdrop-blur-sm sm:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex overflow-x-auto border-t border-white/[0.06] bg-[#0f0f0f]/80 backdrop-blur-sm xl:hidden">
         {items.map((item) => {
           const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
           return (
             <a
               key={item.href}
               href={item.href}
-              className={`flex flex-1 flex-col items-center py-2 text-[10px] font-medium ${
+              className={`flex min-w-[72px] flex-1 flex-col items-center px-1 py-2 text-[10px] font-medium ${
                 isActive ? 'text-white/[0.9]' : 'text-white/[0.35]'
               }`}
             >

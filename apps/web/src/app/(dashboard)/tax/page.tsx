@@ -5,6 +5,12 @@ import { CapitalGainsTable } from '@/components/tax/CapitalGainsTable';
 import { DividendIncomeSummary } from '@/components/tax/DividendIncomeSummary';
 import { UnrealizedGainsCard } from '@/components/tax/UnrealizedGainsCard';
 import { TaxExportButton } from '@/components/tax/TaxExportButton';
+import { MissingRatesNotice } from '@/components/shared/MissingRatesNotice';
+import { summarizeCashFlow } from '@financeos/core';
+import { convertCapitalGains, convertHoldings, convertTransactions } from '@/lib/currency';
+import { fetchAll } from '@/lib/fetch-all';
+import { DEFAULT_CURRENCY } from '@/lib/format';
+import { loadConverter } from '@/lib/yahoo-finance';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,7 +63,7 @@ export default async function TaxPage({
       supabase.from('accounts').select('*').eq('user_id', user.id),
     ]);
 
-    const currency = profileRes.data?.currency ?? 'USD';
+    const currency = profileRes.data?.currency ?? DEFAULT_CURRENCY;
     const locale = profileRes.data?.locale ?? 'en';
     const accounts = accountsRes.data ?? [];
     const accountIds = accounts.map((a: { id: string }) => a.id);
@@ -80,42 +86,39 @@ export default async function TaxPage({
     const yearStart = `${year}-01-01`;
     const yearEnd = `${year}-12-31`;
 
-    const [capitalGainsRes, holdingsRes, dividendTxRes, incomeTxRes, expenseTxRes] =
-      await Promise.all([
-        supabase
-          .from('capital_gains_events')
-          .select('*')
-          .eq('user_id', user.id)
-          .gte('sale_date', yearStart)
-          .lte('sale_date', yearEnd)
-          .order('sale_date', { ascending: false }),
-        supabase
-          .from('investment_holdings')
-          .select('*')
-          .in('account_id', accountIds),
+    const [capitalGainsRes, holdingsRes, yearRows] = await Promise.all([
+      supabase
+        .from('capital_gains_events')
+        .select('*')
+        .eq('user_id', user.id)
+        .gte('sale_date', yearStart)
+        .lte('sale_date', yearEnd)
+        .order('sale_date', { ascending: false }),
+      supabase.from('investment_holdings').select('*').in('account_id', accountIds),
+      fetchAll((from, to) =>
         supabase
           .from('transactions')
-          .select('description, amount, date')
-          .in('account_id', accountIds)
-          .ilike('category', '%Dividend%')
-          .gte('date', yearStart)
-          .lte('date', yearEnd),
-        supabase
-          .from('transactions')
-          .select('amount')
-          .in('account_id', accountIds)
-          .eq('category', 'Income')
-          .gte('date', yearStart)
-          .lte('date', yearEnd),
-        supabase
-          .from('transactions')
-          .select('amount')
+          .select('account_id, description, amount, category, date')
           .in('account_id', accountIds)
           .gte('date', yearStart)
-          .lte('date', yearEnd),
-      ]);
+          .lte('date', yearEnd)
+          .order('id')
+          .range(from, to),
+      ),
+    ]);
 
-    const capitalGainsEvents: CapitalGainsEvent[] = (capitalGainsRes.data ?? []).map(
+    const failed = [capitalGainsRes, holdingsRes].find((res) => res.error);
+    if (failed?.error) throw new Error(failed.error.message);
+
+    const { convert, missing } = await loadConverter(currency, [
+      ...accounts.map((a: { currency: string | null }) => a.currency),
+      ...(holdingsRes.data ?? []).map((h) => h.currency),
+    ]);
+    const yearTxs = convertTransactions(yearRows, accounts, convert).converted;
+    const dividendTxs = yearTxs.filter((tx) => /dividend/i.test(tx.category ?? ''));
+    const incomeTxs = yearTxs.filter((tx) => tx.category === 'Income');
+
+    const capitalGainsEvents: CapitalGainsEvent[] = convertCapitalGains(capitalGainsRes.data ?? [], accounts, convert).converted.map(
       (e: Record<string, unknown>) => ({
         ticker: String(e.ticker ?? ''),
         shares_sold: Number(e.shares_sold) || 0,
@@ -127,7 +130,7 @@ export default async function TaxPage({
       }),
     );
 
-    const allHoldings: HoldingWithPurchase[] = (holdingsRes.data ?? []).map(
+    const allHoldings: HoldingWithPurchase[] = convertHoldings(holdingsRes.data ?? [], convert).converted.map(
       (h: Record<string, unknown>) => ({
         id: String(h.id ?? ''),
         ticker: String(h.ticker ?? ''),
@@ -183,7 +186,7 @@ export default async function TaxPage({
     // 2. Dividend Income: group by ticker from description
     const dividendMap = new Map<string, { ticker: string; total: number; count: number }>();
 
-    for (const tx of dividendTxRes.data ?? []) {
+    for (const tx of dividendTxs) {
       const description = String(tx.description ?? '');
       // Extract ticker from description patterns like "Dividend: AAPL" or just use description
       const tickerMatch = description.match(/\b([A-Z]{2,5})\b/);
@@ -219,20 +222,12 @@ export default async function TaxPage({
     const totalUnrealized = unrealizedHoldings.reduce((sum, h) => sum + h.unrealized_gain, 0);
 
     // 4. Income Summary
-    const totalIncome = (incomeTxRes.data ?? []).reduce(
-      (sum: number, tx: Record<string, unknown>) => sum + Math.abs(Number(tx.amount) || 0),
+    const totalIncome = incomeTxs.reduce(
+      (sum, tx) => sum + Math.abs(tx.amount),
       0,
     );
 
-    // Total expenses: all transactions with negative amounts (excluding investment buys/sells and dividends)
-    const ignoredCategories = new Set(['Investment Buy', 'Investment Sell', 'Dividend']);
-    const totalExpenses = (expenseTxRes.data ?? [])
-      .filter((tx: Record<string, unknown>) => {
-        const category = String(tx.category ?? '');
-        const amount = Number(tx.amount) || 0;
-        return amount < 0 && !ignoredCategories.has(category);
-      })
-      .reduce((sum: number, tx: Record<string, unknown>) => sum + Math.abs(Number(tx.amount) || 0), 0);
+    const totalExpenses = summarizeCashFlow(yearTxs).expenses;
 
     return (
       <div className="space-y-6">
@@ -242,6 +237,7 @@ export default async function TaxPage({
           </h1>
           <TaxYearSelector year={year} locale={locale} />
         </div>
+        <MissingRatesNotice currencies={missing} locale={locale} />
 
         <IncomeSummary
           income={totalIncome}

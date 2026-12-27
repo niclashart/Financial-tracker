@@ -29,7 +29,6 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
   const [hasStoredKey, setHasStoredKey] = useState(false);
   const [maskedKey, setMaskedKey] = useState('');
   const [saving, setSaving] = useState(false);
-  const [testing, setTesting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
   const [syncResult, setSyncResult] = useState<BrokerSyncResult | null>(null);
