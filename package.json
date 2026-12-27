@@ -12,6 +12,7 @@
     "test:db": "supabase/tests/run.sh"
   },
   "devDependencies": {
+    "eslint": "^9.39.4",
     "turbo": "^2.3.0",
     "typescript": "^5.7.0",
     "vitest": "^2.1.0"
