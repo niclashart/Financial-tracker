@@ -44,7 +44,7 @@ export interface ParsedCsvResult {
   errors: string[];
 }
 
-// Review row for the UI — adds status and optional edits
+// Review row for the UI, adds status and optional edits
 export interface ImportRow {
   id: string;
   original: T212Record;

@@ -40,10 +40,10 @@ export function DividendHoldingsTable({ rows, currency = 'USD', locale = 'en' }:
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-t border-white/[0.04] text-[10px] uppercase tracking-[0.18em] text-white/[0.35]">
-              <th className="px-5 py-2 font-medium">Company</th>
+              <th className="px-5 py-2 font-medium">{locale === 'de' ? 'Unternehmen' : 'Company'}</th>
               <th className="px-5 py-2 font-medium text-right">{locale === 'de' ? 'Anteile' : 'Shares'}</th>
               <th className="px-5 py-2 font-medium text-right">{locale === 'de' ? 'Jährl. Ausschüttung' : 'Annual/Share'}</th>
-              <th className="px-5 py-2 font-medium text-right">Yield</th>
+              <th className="px-5 py-2 font-medium text-right">{locale === 'de' ? 'Rendite' : 'Yield'}</th>
               <th className="px-5 py-2 font-medium text-right">{locale === 'de' ? 'Jährl. Einkommen' : 'Annual Income'}</th>
               <th className="px-5 py-2 font-medium text-right">{locale === 'de' ? 'Letzte Zahlung' : 'Last Payment'}</th>
             </tr>
@@ -52,7 +52,7 @@ export function DividendHoldingsTable({ rows, currency = 'USD', locale = 'en' }:
             {filtered.map((r) => {
               const displayName = r.quote?.name ?? r.holding.name ?? r.holding.ticker;
               const annualIncome = r.holding.shares * (r.dividend.annualPayout ?? 0);
-              const lastPayment = r.dividend.history.length > 0 ? r.dividend.history[0].date : '—';
+              const lastPayment = r.dividend.history.length > 0 ? r.dividend.history[0].date : '-';
 
               return (
                 <tr key={r.holding.id} className="group cursor-pointer hover:bg-white/[0.02]">
@@ -67,10 +67,10 @@ export function DividendHoldingsTable({ rows, currency = 'USD', locale = 'en' }:
                   </td>
                   <td className="px-5 py-2.5 text-right text-white/[0.6]">{r.holding.shares}</td>
                   <td className="px-5 py-2.5 text-right text-white/[0.6]">
-                    {r.dividend.annualPayout != null ? formatCurrency(r.dividend.annualPayout, currency, locale) : '—'}
+                    {r.dividend.annualPayout != null ? formatCurrency(r.dividend.annualPayout, currency, locale) : '-'}
                   </td>
                   <td className="px-5 py-2.5 text-right font-medium text-white/[0.9]">
-                    {r.dividend.currentYield != null ? `${r.dividend.currentYield.toFixed(2)}%` : '—'}
+                    {r.dividend.currentYield != null ? `${r.dividend.currentYield.toFixed(2)}%` : '-'}
                   </td>
                   <td className="px-5 py-2.5 text-right font-medium text-[#4ADE80]">
                     {formatCurrency(annualIncome, currency, locale)}
@@ -87,7 +87,7 @@ export function DividendHoldingsTable({ rows, currency = 'USD', locale = 'en' }:
         {filtered.map((r) => {
           const displayName = r.quote?.name ?? r.holding.name ?? r.holding.ticker;
           const annualIncome = r.holding.shares * (r.dividend.annualPayout ?? 0);
-          const lastPayment = r.dividend.history.length > 0 ? r.dividend.history[0].date : '—';
+          const lastPayment = r.dividend.history.length > 0 ? r.dividend.history[0].date : '-';
 
           return (
             <a

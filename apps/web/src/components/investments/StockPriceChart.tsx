@@ -19,17 +19,18 @@ interface StockPriceChartProps {
   currency: string;
   /** 0.01 for shares quoted in pence. */
   priceFactor: number;
+  locale?: string;
 }
 
-function formatXAxis(timestamp: number, range: ChartRange) {
+function formatXAxis(timestamp: number, range: ChartRange, locale: string) {
   const d = new Date(timestamp);
   if (range === '1D' || range === '5D' || range === '1W') {
-    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   }
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
-export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceChartProps) {
+export function StockPriceChart({ ticker, currency, priceFactor, locale = 'en' }: StockPriceChartProps) {
   const [range, setRange] = useState<ChartRange>('1M');
   const [data, setData] = useState<StockChartData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,8 +65,8 @@ export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceCha
   if (error) {
     return (
       <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
-        <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">Price Chart</h3>
-        <p className="text-sm text-[#ef4444]">{error}</p>
+        <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">{locale === 'de' ? 'Kursverlauf' : 'Price Chart'}</h3>
+        <p className="text-sm text-[#ef4444]">{locale === 'de' ? 'Kursdaten konnten nicht geladen werden.' : error}</p>
       </div>
     );
   }
@@ -73,7 +74,7 @@ export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceCha
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white/[0.9]">Price Chart</h3>
+        <h3 className="text-sm font-semibold text-white/[0.9]">{locale === 'de' ? 'Kursverlauf' : 'Price Chart'}</h3>
         <div className="flex gap-1 overflow-x-auto">
           {RANGES.map((r) => (
             <button
@@ -97,7 +98,7 @@ export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceCha
         </div>
       ) : data.length === 0 ? (
         <div className="flex h-64 items-center justify-center text-sm text-white/[0.4]">
-          No chart data available
+          {locale === 'de' ? 'Keine Kursdaten vorhanden' : 'No chart data available'}
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={300}>
@@ -110,7 +111,7 @@ export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceCha
             </defs>
             <XAxis
               dataKey="timestamp"
-              tickFormatter={(ts) => formatXAxis(ts, range)}
+              tickFormatter={(ts) => formatXAxis(ts, range, locale)}
               tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
               axisLine={false}
               tickLine={false}
@@ -121,7 +122,7 @@ export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceCha
               tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(v: number) => formatCurrency(v * priceFactor, currency)}
+              tickFormatter={(v: number) => formatCurrency(v * priceFactor, currency, locale)}
               width={70}
             />
             <Tooltip
@@ -132,10 +133,10 @@ export function StockPriceChart({ ticker, currency, priceFactor }: StockPriceCha
                 backgroundColor: 'rgba(255,255,255,0.03)',
                 color: 'rgba(255,255,255,0.9)',
               }}
-              labelFormatter={(ts) => new Date(ts as number).toLocaleString()}
+              labelFormatter={(ts) => new Date(ts as number).toLocaleString(locale)}
               formatter={(value: number, name: string) => {
-                if (name === 'close') return [formatCurrency(value * priceFactor, currency), 'Close'];
-                return [formatCurrency(value * priceFactor, currency), name.charAt(0).toUpperCase() + name.slice(1)];
+                if (name === 'close') return [formatCurrency(value * priceFactor, currency, locale), locale === 'de' ? 'Schlusskurs' : 'Close'];
+                return [formatCurrency(value * priceFactor, currency, locale), name.charAt(0).toUpperCase() + name.slice(1)];
               }}
             />
             <Area

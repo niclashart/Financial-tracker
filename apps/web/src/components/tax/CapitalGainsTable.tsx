@@ -33,7 +33,7 @@ export function CapitalGainsTable({ events, totals, currency = 'USD', locale = '
         </p>
         <p className="text-sm text-white/[0.35]">
           {locale === 'de'
-            ? 'Keine realisierten Kursgewinne fuer dieses Jahr.'
+            ? 'Keine realisierten Kursgewinne für dieses Jahr.'
             : 'No realized capital gains for this year.'}
         </p>
       </div>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Account, Category } from '@financeos/core';
 import { CreateAccountForm } from '@/components/transactions/CreateAccountForm';
 import { CategoryPicker } from '@/components/categories/CategoryPicker';
+import { categoryLabel } from '@/lib/category-label';
 
 interface TransactionFormProps {
   accounts: Account[];
@@ -204,7 +205,7 @@ export function TransactionForm({ accounts: initialAccounts, categories = [], in
             >
               <option value="">{locale === 'de' ? 'Kategorie wählen' : 'Select category'}</option>
               {['Groceries', 'Dining', 'Transport', 'Utilities', 'Entertainment', 'Shopping', 'Healthcare', 'Education', 'Housing', 'Insurance', 'Subscriptions', 'Travel', 'Income', 'Other'].map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c}>{categoryLabel(c, locale)}</option>
               ))}
             </select>
           )}

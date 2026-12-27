@@ -1,6 +1,7 @@
 'use client';
 
 import type { Category } from '@financeos/core';
+import { categoryLabel } from '@/lib/category-label';
 
 interface CategoryPickerProps {
   categories: Category[];
@@ -28,7 +29,7 @@ export function CategoryPicker({ categories, value, onChange, direction = 'expen
       </option>
       {filtered.map((c) => (
         <option key={c.id} value={c.name}>
-          {c.icon} {c.name}
+          {c.icon} {categoryLabel(c.name, locale)}
         </option>
       ))}
     </select>

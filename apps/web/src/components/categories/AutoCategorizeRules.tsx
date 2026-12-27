@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Category, CategoryRule } from '@financeos/core';
+import { categoryLabel } from '@/lib/category-label';
 
 interface AutoCategorizeRulesProps {
   categories: Category[];
@@ -88,9 +89,9 @@ export function AutoCategorizeRules({ categories, initialRules, locale = 'en' }:
             required
             className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-3 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] transition-all"
           >
-            <option value="">Select</option>
+            <option value="">{locale === 'de' ? 'Auswählen' : 'Select'}</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+              <option key={c.id} value={c.id}>{c.icon} {categoryLabel(c.name, locale)}</option>
             ))}
           </select>
         </div>
@@ -111,7 +112,7 @@ export function AutoCategorizeRules({ categories, initialRules, locale = 'en' }:
                 <div className="flex items-center gap-2">
                   <code className="text-xs text-white/[0.6] bg-white/[0.04] px-2 py-0.5 rounded">{rule.vendor_pattern}</code>
                   <span className="text-xs text-white/[0.35]">→</span>
-                  <span className="text-sm text-white/[0.9]">{cat ? `${cat.icon} ${cat.name}` : '?'}</span>
+                  <span className="text-sm text-white/[0.9]">{cat ? `${cat.icon} ${categoryLabel(cat.name, locale)}` : '?'}</span>
                 </div>
                 <button
                   onClick={() => handleDelete(rule.id)}

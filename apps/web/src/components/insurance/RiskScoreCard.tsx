@@ -23,6 +23,13 @@ const levelColors: Record<RiskLevel, { bg: string; text: string; ring: string }>
   critical: { bg: 'bg-[#ef4444]', text: 'text-[#ef4444]', ring: 'ring-[#ef4444]' },
 };
 
+const GERMAN_LEVELS: Record<RiskLevel, string> = {
+  healthy: 'Gesund',
+  moderate: 'Mittel',
+  warning: 'Angespannt',
+  critical: 'Kritisch',
+};
+
 export function RiskScoreCard({ score, level, runwayMonths, coverageGap, breakdown, currency = 'USD', locale = 'en' }: RiskScoreCardProps) {
   const colors = levelColors[level];
 
@@ -49,10 +56,10 @@ export function RiskScoreCard({ score, level, runwayMonths, coverageGap, breakdo
         </div>
         <div>
           <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${colors.text} bg-white/[0.03]`}>
-            {level}
+            {locale === 'de' ? GERMAN_LEVELS[level] : level}
           </span>
           <p className="mt-1 text-xs text-white/[0.35]">
-            {locale === 'de' ? 'Laufzeit' : 'Runway'}: {runwayMonths === Infinity ? '∞' : `${runwayMonths.toFixed(1)} ${locale === 'de' ? 'Monate' : 'months'}`}
+            {locale === 'de' ? 'Laufzeit' : 'Runway'}: {runwayMonths === Infinity ? '∞' : `${runwayMonths.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${locale === 'de' ? 'Monate' : 'months'}`}
           </p>
           <p className="mt-0.5 text-xs text-white/[0.35]">
             {locale === 'de' ? 'Deckungslücke' : 'Coverage gap'}: {coverageGap > 0 ? `-${formatCurrency(coverageGap, currency, locale)}` : (locale === 'de' ? 'Ausreichend' : 'Adequate')}

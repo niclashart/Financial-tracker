@@ -68,10 +68,10 @@ export default async function SettingsPage() {
 
         <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
           <h2 className="mb-1 text-sm font-semibold text-white/[0.9]">
-            {locale === 'de' ? 'Account' : 'Account'}
+            {locale === 'de' ? 'Konto' : 'Account'}
           </h2>
           <p className="mb-5 text-xs text-white/[0.35]">
-            {locale === 'de' ? 'Account-Details und Sicherheit.' : 'Account details and security.'}
+            {locale === 'de' ? 'Kontodetails und Sicherheit.' : 'Account details and security.'}
           </p>
           <dl className="space-y-4">
             <div>

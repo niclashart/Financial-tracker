@@ -6,35 +6,9 @@ import type { Account, AssetType } from '@financeos/core';
 import type { TickerSearchResult } from '@financeos/core';
 import { TickerSearch } from './TickerSearch';
 import { GlassSelect } from '../shared/GlassSelect';
+import { assetTypeLabel } from '@/lib/asset-type-label';
 
-const ASSET_TYPES: Record<string, { value: AssetType; label: string }[]> = {
-  de: [
-    { value: 'stock', label: 'Aktie' },
-    { value: 'etf', label: 'ETF' },
-    { value: 'bond', label: 'Anleihe' },
-    { value: 'crypto', label: 'Krypto' },
-    { value: 'mutual_fund', label: 'Fonds' },
-    { value: 'gold', label: 'Gold' },
-    { value: 'silver', label: 'Silber' },
-    { value: 'copper', label: 'Kupfer' },
-    { value: 'art', label: 'Kunst' },
-    { value: 'collectible', label: 'Sammlerstück' },
-    { value: 'other', label: 'Sonstiges' },
-  ],
-  en: [
-    { value: 'stock', label: 'Stock' },
-    { value: 'etf', label: 'ETF' },
-    { value: 'bond', label: 'Bond' },
-    { value: 'crypto', label: 'Crypto' },
-    { value: 'mutual_fund', label: 'Mutual Fund' },
-    { value: 'gold', label: 'Gold' },
-    { value: 'silver', label: 'Silver' },
-    { value: 'copper', label: 'Copper' },
-    { value: 'art', label: 'Art' },
-    { value: 'collectible', label: 'Collectible' },
-    { value: 'other', label: 'Other' },
-  ],
-};
+const ASSET_TYPES: AssetType[] = ['stock', 'etf', 'bond', 'crypto', 'mutual_fund', 'gold', 'silver', 'copper', 'art', 'collectible', 'other'];
 
 const MARKET_ASSET_TYPES: AssetType[] = ['stock', 'etf', 'bond', 'crypto', 'mutual_fund'];
 
@@ -235,13 +209,14 @@ export function AddHoldingForm({ accounts: initialAccounts, locale = 'en', curre
               setAssetType(v as AssetType);
               setTicker(null);
             }}
-            options={(ASSET_TYPES[locale] ?? ASSET_TYPES.en)}
+            options={ASSET_TYPES.map((value) => ({ value, label: assetTypeLabel(value, locale) }))}
           />
         </div>
         {MARKET_ASSET_TYPES.includes(assetType) ? (
           <div className="sm:col-span-2">
             <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Ticker' : 'Ticker'}</label>
             <TickerSearch
+              locale={locale}
               onSelect={async (result) => {
                 setTicker(result);
                 const type = result.type.toLowerCase();

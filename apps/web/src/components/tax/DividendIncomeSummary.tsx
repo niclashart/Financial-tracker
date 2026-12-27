@@ -33,7 +33,7 @@ export function DividendIncomeSummary({
       {dividends.length === 0 ? (
         <p className="mt-4 text-sm text-white/[0.35]">
           {locale === 'de'
-            ? 'Keine Dividenden fuer diesen Zeitraum.'
+            ? 'Keine Dividenden für diesen Zeitraum.'
             : 'No dividends for this period.'}
         </p>
       ) : (

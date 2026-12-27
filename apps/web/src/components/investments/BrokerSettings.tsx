@@ -129,7 +129,7 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
         await saveCurrentKey();
       }
 
-      // Send with or without api_key — server will use stored key if available
+      // Send with or without api_key: the server will use stored key if available
       const res = await fetch('/api/broker/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -227,14 +227,14 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
             </div>
             <div>
               <label className="sr-only" htmlFor="t212-api-secret">
-                {locale === 'de' ? 'Secret Key' : 'Secret Key'}
+                {locale === 'de' ? 'Geheimer Schlüssel' : 'Secret Key'}
               </label>
               <input
                 id="t212-api-secret"
                 type="password"
                 value={apiSecret}
                 onChange={(e) => setApiSecret(e.target.value)}
-                placeholder={locale === 'de' ? 'Secret Key' : 'Secret Key'}
+                placeholder={locale === 'de' ? 'Geheimer Schlüssel' : 'Secret Key'}
                 className="block w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm text-white/[0.9] backdrop-blur-xl focus:border-white/[0.14] focus:outline-none"
               />
             </div>
@@ -249,7 +249,7 @@ export function BrokerSettings({ accounts, locale = 'en' }: BrokerSettingsProps)
         )}
         {testResult === 'error' && (
           <p className="mt-1 text-xs text-[#ef4444]">
-            {locale === 'de' ? 'Verbindung fehlgeschlagen. API-Schlüssel ID und Secret Key prüfen.' : 'Connection failed. Check API key ID and secret key.'}
+            {locale === 'de' ? 'Verbindung fehlgeschlagen. API-Schlüssel-ID und geheimen Schlüssel prüfen.' : 'Connection failed. Check API key ID and secret key.'}
           </p>
         )}
       </div>

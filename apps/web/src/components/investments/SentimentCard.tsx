@@ -32,7 +32,11 @@ export function SentimentCard({ holdings, locale = 'en' }: SentimentCardProps) {
       const data: MarketSentimentOutput = await res.json();
       setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(
+        locale === 'de'
+          ? 'Analyse fehlgeschlagen. Bitte versuche es später erneut.'
+          : err instanceof Error ? err.message : 'Something went wrong',
+      );
     } finally {
       setLoading(false);
     }

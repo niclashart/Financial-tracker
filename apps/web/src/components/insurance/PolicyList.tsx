@@ -53,10 +53,10 @@ export function PolicyList({ policies, currency = 'USD', locale = 'en' }: Policy
             </div>
             <div className="text-right">
               <p className="text-sm font-semibold text-white/[0.9]">
-                {policy.coverage_limit != null ? formatCurrency(policy.coverage_limit, currency, locale) : '—'}
+                {policy.coverage_limit != null ? formatCurrency(policy.coverage_limit, currency, locale) : '-'}
               </p>
               <p className="text-[10px] text-white/[0.35]">
-                {policy.premium_monthly != null ? `${formatCurrency(policy.premium_monthly, currency, locale)}/${locale === 'de' ? 'Mo.' : 'mo'}` : '—'}
+                {policy.premium_monthly != null ? `${formatCurrency(policy.premium_monthly, currency, locale)}/${locale === 'de' ? 'Mo.' : 'mo'}` : '-'}
               </p>
             </div>
           </div>

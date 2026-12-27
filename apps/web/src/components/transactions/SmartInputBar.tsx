@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { SmartParseOutput } from '@financeos/ai';
 import type { Account } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
+import { categoryLabel } from '@/lib/category-label';
 
 export function SmartInputBar({ accounts, currency = 'USD', locale = 'en' }: { accounts: Account[]; currency?: string; locale?: string }) {
   const router = useRouter();
@@ -114,7 +115,7 @@ export function SmartInputBar({ accounts, currency = 'USD', locale = 'en' }: { a
               {locale === 'de' ? 'Analysiere...' : 'Parsing...'}
             </span>
           ) : (
-            locale === 'de' ? 'Smart Parse' : 'Smart Parse'
+            locale === 'de' ? 'Schnellerfassung' : 'Smart Parse'
           )}
         </button>
       </div>
@@ -132,7 +133,7 @@ export function SmartInputBar({ accounts, currency = 'USD', locale = 'en' }: { a
       {preview && (
         <div className="mt-3 rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-3 backdrop-blur-xl">
           <p className="mb-2 text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
-            {locale === 'de' ? 'Geparste Transaktion — bestätigen zum Hinzufügen:' : 'Parsed transaction — confirm to add:'}
+            {locale === 'de' ? 'Erkannte Transaktion, zum Speichern bestätigen:' : 'Parsed transaction, confirm to add:'}
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-5">
             <div>
@@ -141,7 +142,7 @@ export function SmartInputBar({ accounts, currency = 'USD', locale = 'en' }: { a
             </div>
             <div>
               <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Kategorie:' : 'Category:'}</span>{' '}
-              <span className="text-sm text-white/[0.6]">{preview.category}</span>
+              <span className="text-sm text-white/[0.6]">{categoryLabel(preview.category, locale)}</span>
             </div>
             <div>
               <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">{locale === 'de' ? 'Händler:' : 'Vendor:'}</span>{' '}
@@ -167,7 +168,7 @@ export function SmartInputBar({ accounts, currency = 'USD', locale = 'en' }: { a
                 </select>
               ) : (
                 <span className="text-xs text-white/[0.4]">
-                  {locale === 'de' ? 'Keine Konten — erstelle eins im Formular unten' : 'No accounts — create one in the form below'}
+                  {locale === 'de' ? 'Keine Konten. Erstelle eins im Formular unten.' : 'No accounts. Create one in the form below.'}
                 </span>
               )}
             </div>

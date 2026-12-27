@@ -1,5 +1,6 @@
 import { spendByCategory, type Transaction, type Category } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
+import { categoryLabel } from '@/lib/category-label';
 
 interface SpendingBreakdownProps {
   transactions: Transaction[];
@@ -61,7 +62,7 @@ export function SpendingBreakdown({
           {rows.map((row) => (
             <div key={row.category}>
               <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-                <span className="truncate text-white/[0.7]">{row.category}</span>
+                <span className="truncate text-white/[0.7]">{categoryLabel(row.category, locale)}</span>
                 <span className="shrink-0 font-mono text-white/[0.45]">
                   {formatCurrency(row.amount, currency, locale)}
                 </span>

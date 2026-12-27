@@ -52,13 +52,13 @@ export default function LoginPage() {
         <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
           <div className="mb-8 text-center">
             <h1 className="text-2xl font-bold text-white tracking-tight">FinanceOS</h1>
-            <p className="mt-1 text-sm text-white/[0.4]">Sign in to your account</p>
+            <p className="mt-1 text-sm text-white/[0.4]">Melde dich an</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35] mb-1">
-                Email
+                E-Mail
               </label>
               <input
                 id="email"
@@ -67,13 +67,13 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="block w-full bg-white/[0.03] border border-white/[0.08] rounded-none text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] transition-all px-3 py-2 text-sm"
-                placeholder="you@example.com"
+                placeholder="du@beispiel.de"
               />
             </div>
 
             <div>
               <label htmlFor="password" className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35] mb-1">
-                Password
+                Passwort
               </label>
               <input
                 id="password"
@@ -95,13 +95,13 @@ export default function LoginPage() {
               disabled={loading || googleLoading}
               className="w-full bg-white text-black rounded-none font-semibold text-sm hover:bg-white/90 active:scale-[0.98] disabled:opacity-50 px-4 py-2.5 transition-all"
             >
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? 'Anmeldung läuft...' : 'Anmelden'}
             </button>
           </form>
 
           <div className="my-5 flex items-center gap-3">
             <div className="h-px flex-1 bg-white/[0.08]" />
-            <span className="text-[10px] uppercase tracking-[0.2em] text-white/[0.3]">or</span>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-white/[0.3]">oder</span>
             <div className="h-px flex-1 bg-white/[0.08]" />
           </div>
 
@@ -114,13 +114,13 @@ export default function LoginPage() {
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-[#0f0f0f]">
               G
             </span>
-            {googleLoading ? 'Redirecting...' : 'Continue with Google'}
+            {googleLoading ? 'Weiterleitung...' : 'Weiter mit Google'}
           </button>
 
           <p className="mt-6 text-center text-sm text-white/[0.4]">
-            Don&apos;t have an account?{' '}
+            Noch kein Konto?{' '}
             <a href="/auth/signup" className="text-[#DA5427] hover:text-[#f26b42] font-medium">
-              Sign up
+              Registrieren
             </a>
           </p>
         </div>

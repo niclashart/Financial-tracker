@@ -42,7 +42,7 @@ export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: s
     if (!result) return;
     setError(null);
     const failed = locale === 'de'
-      ? 'Die Polizze konnte nicht gespeichert werden. Versuche es erneut.'
+      ? 'Die Police konnte nicht gespeichert werden. Versuche es erneut.'
       : 'The policy could not be saved. Try again.';
 
     try {
@@ -67,18 +67,18 @@ export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: s
   return (
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300">
       <h3 className="mb-3 text-sm font-semibold text-white/[0.9]">
-        {locale === 'de' ? 'KI-Polizzen-Interpreter' : 'AI Policy Interpreter'}
+        {locale === 'de' ? 'KI-Policen-Analyse' : 'AI Policy Interpreter'}
       </h3>
       <p className="mb-3 text-xs text-white/[0.35]">
         {locale === 'de'
-          ? 'Füge deinen Versicherungspolizzen-Text ein und die KI extrahiert die wichtigsten Details.'
+          ? 'Füge deinen Versicherungspolicen-Text ein und die KI extrahiert die wichtigsten Details.'
           : 'Paste your insurance policy text and the AI will extract key details.'}
       </p>
 
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={locale === 'de' ? 'Füge deinen Versicherungspolizzen-Text hier ein...' : 'Paste your insurance policy text here...'}
+        placeholder={locale === 'de' ? 'Füge deinen Versicherungspolicen-Text hier ein...' : 'Paste your insurance policy text here...'}
         rows={6}
         className="w-full bg-white/[0.03] border border-white/[0.08] px-3 py-2 text-sm text-white placeholder:text-white/[0.3] focus:ring-2 focus:ring-white/[0.2] focus:border-white/[0.2] outline-none"
       />
@@ -88,7 +88,7 @@ export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: s
         disabled={loading || !text.trim()}
         className="mt-3 bg-white text-black rounded-none font-semibold hover:bg-white/90 disabled:opacity-50 px-4 py-2 text-sm"
       >
-        {loading ? (locale === 'de' ? 'Analysiere...' : 'Analyzing...') : (locale === 'de' ? 'Polizze analysieren' : 'Analyze Policy')}
+        {loading ? (locale === 'de' ? 'Analysiere...' : 'Analyzing...') : (locale === 'de' ? 'Police analysieren' : 'Analyze Policy')}
       </button>
 
       {error && (
@@ -98,7 +98,7 @@ export function PolicyAnalyzer({ locale = 'en', currency = 'USD' }: { locale?: s
       {result && (
         <div className="mt-4 rounded-xl border border-[#DA5427]/[0.3] bg-[#DA5427]/[0.05] p-4">
           <p className="mb-3 text-xs font-medium text-[#DA5427]">
-            {locale === 'de' ? 'Extrahierte Polizzen-Details:' : 'Extracted Policy Details:'}
+            {locale === 'de' ? 'Extrahierte Policen-Details:' : 'Extracted Policy Details:'}
           </p>
           <div className="space-y-2 text-xs">
             <div><span className="text-[#DA5427]">{locale === 'de' ? 'Anbieter' : 'Provider'}:</span> <span className="font-medium text-white/[0.9]">{result.provider}</span></div>

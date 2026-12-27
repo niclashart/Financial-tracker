@@ -89,13 +89,13 @@ export function HoldingsTable({ holdings, quotes, logos, currency = 'USD', local
           </colgroup>
           <thead>
             <tr className="border-t border-white/[0.04] text-[10px] uppercase tracking-[0.12em] text-white/[0.35]">
-              <th className="px-3 py-2 font-medium">Company</th>
+              <th className="px-3 py-2 font-medium">{locale === 'de' ? 'Unternehmen' : 'Company'}</th>
               <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'Anteile' : 'Shares'}</th>
               <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'Ø Kosten' : 'Avg Cost'}</th>
               <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'Aktuell' : 'Price'}</th>
-              <th className="px-2 py-2 font-medium text-right">Change</th>
+              <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'Änderung' : 'Change'}</th>
               <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'Wert' : 'Value'}</th>
-              <th className="px-2 py-2 font-medium text-right">P/L</th>
+              <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'G/V' : 'P/L'}</th>
               <th className="px-3 py-2 font-medium text-right">{locale === 'de' ? 'Aktion' : 'Action'}</th>
             </tr>
           </thead>
@@ -131,13 +131,13 @@ export function HoldingsTable({ holdings, quotes, logos, currency = 'USD', local
                   </td>
                   <td className="px-2 py-2.5 text-right text-white/[0.6]">{h.shares}</td>
                   <td className="px-2 py-2.5 text-right text-white/[0.6]">
-                    {h.avg_cost_basis != null ? formatCurrency(h.avg_cost_basis, currency, locale) : '—'}
+                    {h.avg_cost_basis != null ? formatCurrency(h.avg_cost_basis, currency, locale) : '-'}
                   </td>
                   <td className="px-2 py-2.5 text-right font-medium text-white/[0.9]">
                     {formatCurrency(price, currency, locale)}
                   </td>
                   <td className={`px-2 py-2.5 text-right ${change >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
-                    {quote ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}` : '—'}
+                    {quote ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}` : '-'}
                     <span className="ml-0.5 block text-[10px] lg:inline">
                       {quote ? `(${changePercent >= 0 ? '+' : ''}${changePercent.toFixed(2)}%)` : ''}
                     </span>
@@ -146,7 +146,7 @@ export function HoldingsTable({ holdings, quotes, logos, currency = 'USD', local
                     {formatCurrency(value, currency, locale)}
                   </td>
                   <td className={`px-2 py-2.5 text-right font-medium ${pl !== null ? (pl >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]') : 'text-white/[0.4]'}`}>
-                    {pl !== null ? `${pl >= 0 ? '+' : ''}${formatCurrency(pl, currency, locale)}` : '—'}
+                    {pl !== null ? `${pl >= 0 ? '+' : ''}${formatCurrency(pl, currency, locale)}` : '-'}
                     {plPercent !== null && (
                       <span className="ml-1 block lg:inline">({plPercent >= 0 ? '+' : ''}{plPercent.toFixed(1)}%)</span>
                     )}
@@ -201,7 +201,7 @@ export function HoldingsTable({ holdings, quotes, logos, currency = 'USD', local
                 </div>
                 {pl !== null && (
                   <div className={`mt-0.5 text-xs ${pl >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
-                    P/L: {pl >= 0 ? '+' : ''}{formatCurrency(pl, currency, locale)}
+                    {locale === 'de' ? 'G/V' : 'P/L'}: {pl >= 0 ? '+' : ''}{formatCurrency(pl, currency, locale)}
                   </div>
                 )}
               </div>

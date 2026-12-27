@@ -3,6 +3,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import type { InvestmentHolding } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
+import { assetTypeLabel } from '@/lib/asset-type-label';
 
 const COLORS = ['#DA5427', '#f59e0b', '#8b5cf6', '#4ADE80', '#3b82f6', '#94a3b8'];
 
@@ -17,7 +18,7 @@ export function AllocationChart({ holdings, currency = 'USD', locale = 'en' }: A
 
   const byType = holdings.reduce<Record<string, number>>((acc, h) => {
     const value = h.shares * (h.current_price ?? h.avg_cost_basis ?? 0);
-    const key = h.asset_type.replace('_', ' ');
+    const key = assetTypeLabel(h.asset_type, locale);
     acc[key] = (acc[key] ?? 0) + value;
     return acc;
   }, {});

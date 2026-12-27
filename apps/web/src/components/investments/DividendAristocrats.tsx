@@ -146,7 +146,7 @@ export function DividendAristocrats({
                 <th className="px-2 py-2 font-medium text-right">{labels.years}</th>
                 <th className="px-2 py-2 font-medium text-right">{labels.yield}</th>
                 <th className="px-2 py-2 font-medium text-right">{labels.dividend}</th>
-                <th className="px-2 py-2 font-medium text-right">Price</th>
+                <th className="px-2 py-2 font-medium text-right">{locale === 'de' ? 'Kurs' : 'Price'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.04]">
@@ -173,12 +173,12 @@ export function DividendAristocrats({
                     <td className="px-2 py-2.5 text-right font-medium text-white/[0.9]">
                       {stock.dividendYield !== null
                         ? `${stock.dividendYield.toFixed(2)}%`
-                        : '—'}
+                        : '-'}
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
                       {stock.dividendRate !== null
                         ? formatCurrency(stock.dividendRate, MARKET_CURRENCY, locale)
-                        : '—'}
+                        : '-'}
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
                       {formatCurrency(stock.price, MARKET_CURRENCY, locale)}

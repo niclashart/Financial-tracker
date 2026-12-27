@@ -34,12 +34,12 @@ export default function SignupPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0f0f0f] px-4">
         <div className="w-full max-w-sm rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl text-center">
-          <h1 className="text-2xl font-bold text-white tracking-tight">Check your email</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Prüfe deine E-Mails</h1>
           <p className="mt-2 text-sm text-white/[0.4]">
-            We&apos;ve sent you a confirmation link. Please check your email to verify your account.
+            Wir haben dir einen Bestätigungslink geschickt. Bitte öffne ihn, um dein Konto zu aktivieren.
           </p>
           <a href="/auth/login" className="mt-4 inline-block text-sm text-[#DA5427] hover:text-[#f26b42] font-medium">
-            Back to login
+            Zurück zur Anmeldung
           </a>
         </div>
       </div>
@@ -52,13 +52,13 @@ export default function SignupPage() {
         <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
           <div className="mb-8 text-center">
             <h1 className="text-2xl font-bold text-white tracking-tight">FinanceOS</h1>
-            <p className="mt-1 text-sm text-white/[0.4]">Create your account</p>
+            <p className="mt-1 text-sm text-white/[0.4]">Konto erstellen</p>
           </div>
 
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35] mb-1">
-                Email
+                E-Mail
               </label>
               <input
                 id="email"
@@ -72,7 +72,7 @@ export default function SignupPage() {
 
             <div>
               <label htmlFor="password" className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35] mb-1">
-                Password
+                Passwort
               </label>
               <input
                 id="password"
@@ -94,14 +94,14 @@ export default function SignupPage() {
               disabled={loading}
               className="w-full bg-white text-black rounded-none font-semibold text-sm hover:bg-white/90 active:scale-[0.98] disabled:opacity-50 px-4 py-2.5 transition-all"
             >
-              {loading ? 'Creating account...' : 'Create account'}
+              {loading ? 'Konto wird erstellt...' : 'Konto erstellen'}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-white/[0.4]">
-            Already have an account?{' '}
+            Schon ein Konto?{' '}
             <a href="/auth/login" className="text-[#DA5427] hover:text-[#f26b42] font-medium">
-              Sign in
+              Anmelden
             </a>
           </p>
         </div>

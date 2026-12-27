@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { isInvestmentTransfer, summarizeCashFlow, type Transaction, type Category } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
+import { categoryLabel } from '@/lib/category-label';
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -38,7 +39,7 @@ export function TransactionList({ transactions, categories = [], currency = 'USD
         if (filter === 'expenses' && isIncome) return false;
         if (!normalizedQuery) return true;
 
-        return [tx.vendor, tx.description, tx.category]
+        return [tx.vendor, tx.description, tx.category, categoryLabel(tx.category ?? '', locale)]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(normalizedQuery));
       })
@@ -57,7 +58,7 @@ export function TransactionList({ transactions, categories = [], currency = 'USD
       <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-8 text-center backdrop-blur-xl">
         <p className="text-sm text-white/[0.6]">
           {locale === 'de'
-            ? 'Noch keine Transaktionen. Nutze Smart Parse oder füge eine manuell hinzu.'
+            ? 'Noch keine Transaktionen. Nutze die Schnellerfassung oder füge eine manuell hinzu.'
             : 'No transactions yet. Use Smart Parse or add one manually.'}
         </p>
       </div>
@@ -136,7 +137,7 @@ export function TransactionList({ transactions, categories = [], currency = 'USD
                   </p>
                   <div className="mt-0.5 flex items-center gap-2">
                     <span className={`inline-block px-2 py-0.5 rounded-full border border-white/[0.08] text-[10px]`} style={{ backgroundColor: `${catColor}15`, color: catColor }}>
-                      {tx.category ?? 'Other'}
+                      {categoryLabel(tx.category ?? 'Other', locale)}
                     </span>
                     <span className="text-[10px] text-white/[0.35]">
                       {new Date(tx.date).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}

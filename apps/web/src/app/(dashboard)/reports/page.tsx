@@ -12,6 +12,7 @@ import { convertTransactions } from '@/lib/currency';
 import { fetchAll } from '@/lib/fetch-all';
 import { DEFAULT_CURRENCY } from '@/lib/format';
 import { loadConverter } from '@/lib/yahoo-finance';
+import { categoryLabel } from '@/lib/category-label';
 
 export const dynamic = 'force-dynamic';
 
@@ -131,7 +132,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     if (amount >= 0 && !incomeCategories.has(tx.category)) continue;
     if (incomeCategories.has(tx.category)) continue;
     const month = String(tx.date).substring(0, 7);
-    const category = tx.category || (locale === 'de' ? 'Sonstiges' : 'Other');
+    const category = categoryLabel(tx.category || 'Other', locale);
     if (!categoryByMonthMap.has(month)) {
       categoryByMonthMap.set(month, new Map());
     }
@@ -156,7 +157,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
       if (key !== 'month') allCategoryNames.add(key);
     }
   }
-  const catColorFromDB = new Map(categories.map((c: any) => [c.name, c.color]));
+  const catColorFromDB = new Map(categories.map((c: any) => [categoryLabel(c.name, locale), c.color]));
   let paletteIndex = 0;
   for (const name of allCategoryNames) {
     categoryColors[name] = catColorFromDB.get(name) ?? CATEGORY_PALETTE[paletteIndex % CATEGORY_PALETTE.length];

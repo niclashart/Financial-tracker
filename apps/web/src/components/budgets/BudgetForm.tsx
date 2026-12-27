@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { categoryLabel } from '@/lib/category-label';
 
 const CATEGORIES = [
   'Groceries', 'Dining', 'Transport', 'Utilities', 'Entertainment',
@@ -47,7 +48,7 @@ export function BudgetForm({ locale = 'en' }: BudgetFormProps) {
       setLimit('');
       router.refresh();
     } catch {
-      alert('Failed to create budget');
+      alert(locale === 'de' ? 'Budget konnte nicht angelegt werden.' : 'Failed to create budget');
     } finally {
       setLoading(false);
     }
@@ -71,7 +72,7 @@ export function BudgetForm({ locale = 'en' }: BudgetFormProps) {
         onChange={(e) => setCategory(e.target.value)}
         className="w-full rounded-[12px] border border-white/[0.08] bg-white/[0.05] px-4 py-2.5 text-sm text-white"
       >
-        {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        {CATEGORIES.map((c) => <option key={c} value={c}>{categoryLabel(c, locale)}</option>)}
       </select>
       <input
         type="number"

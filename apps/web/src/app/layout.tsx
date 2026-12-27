@@ -22,13 +22,13 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: 'FinanceOS — Unified Financial Tracker',
+  title: 'FinanceOS: Persönlicher Finanz-Tracker',
   description: 'Track spending, investments, and insurance in one place',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="de">
       <body className={`${jakarta.variable} ${mono.variable} ${serif.variable} font-sans min-h-screen bg-[#0a0a0a] antialiased noise-overlay`}>
         {children}
       </body>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Category } from '@financeos/core';
+import { categoryLabel } from '@/lib/category-label';
 
 interface CategoryManagerProps {
   initialCategories: Category[];
@@ -94,7 +95,7 @@ export function CategoryManager({ initialCategories, locale = 'en' }: CategoryMa
       <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-2">
         <div className="min-w-[60px]">
           <label className="block text-[10px] font-normal uppercase tracking-[0.2em] text-white/[0.35]">
-            {locale === 'de' ? 'Icon' : 'Icon'}
+            {locale === 'de' ? 'Symbol' : 'Icon'}
           </label>
           <input
             type="text"
@@ -136,9 +137,9 @@ export function CategoryManager({ initialCategories, locale = 'en' }: CategoryMa
             onChange={(e) => setNewType(e.target.value as 'income' | 'expense' | 'both')}
             className="mt-1 block w-full bg-white/[0.03] border border-white/[0.08] rounded-none px-2 py-1.5 text-sm text-white focus:ring-2 focus:ring-white/[0.2] transition-all"
           >
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
-            <option value="both">Both</option>
+            <option value="expense">{locale === 'de' ? 'Ausgabe' : 'Expense'}</option>
+            <option value="income">{locale === 'de' ? 'Einnahme' : 'Income'}</option>
+            <option value="both">{locale === 'de' ? 'Beides' : 'Both'}</option>
           </select>
         </div>
         <button
@@ -168,9 +169,9 @@ export function CategoryManager({ initialCategories, locale = 'en' }: CategoryMa
                 ) : (
                   <>
                     <span className="text-sm">{cat.icon}</span>
-                    <span className="text-sm text-white/[0.9]">{cat.name}</span>
+                    <span className="text-sm text-white/[0.9]">{categoryLabel(cat.name, locale)}</span>
                     <span className="h-3 w-3 rounded-full" style={{ backgroundColor: cat.color }} />
-                    {cat.is_system && <span className="text-[10px] text-white/[0.25]">system</span>}
+                    {cat.is_system && <span className="text-[10px] text-white/[0.25]">{locale === 'de' ? 'Standard' : 'system'}</span>}
                   </>
                 )}
               </div>
@@ -219,7 +220,7 @@ export function CategoryManager({ initialCategories, locale = 'en' }: CategoryMa
                   ) : (
                     <>
                       <span className="text-sm">{cat.icon}</span>
-                      <span className="text-sm text-white/[0.9]">{cat.name}</span>
+                      <span className="text-sm text-white/[0.9]">{categoryLabel(cat.name, locale)}</span>
                       <span className="h-3 w-3 rounded-full" style={{ backgroundColor: cat.color }} />
                     </>
                   )}

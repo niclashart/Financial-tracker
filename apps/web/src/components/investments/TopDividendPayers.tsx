@@ -236,19 +236,19 @@ export function TopDividendPayers({
                       {payer.dividendYield !== null ? (
                         <span className="text-[#4ADE80]">{payer.dividendYield.toFixed(2)}%</span>
                       ) : (
-                        <span className="text-white/[0.4]">—</span>
+                        <span className="text-white/[0.4]">-</span>
                       )}
                     </td>
                     <td className="px-2 py-2.5 text-right text-white/[0.6]">
                       {payer.dividendRate !== null
                         ? formatCurrency(payer.dividendRate, displayCurrency, locale)
-                        : '—'}
+                        : '-'}
                     </td>
                     {activeTab === 'portfolio' && (
                       <td className="px-2 py-2.5 text-right text-white/[0.6]">
                         {'annualIncome' in payer && payer.annualIncome !== null
                           ? formatCurrency(payer.annualIncome, displayCurrency, locale)
-                          : '—'}
+                          : '-'}
                       </td>
                     )}
                   </tr>
@@ -286,7 +286,7 @@ export function TopDividendPayers({
                     {payer.dividendYield !== null ? (
                       <span className="text-[#4ADE80]">{payer.dividendYield.toFixed(2)}%</span>
                     ) : (
-                      <span className="text-white/[0.4]">—</span>
+                      <span className="text-white/[0.4]">-</span>
                     )}
                     {payer.dividendRate !== null && (
                       <span className="text-white/[0.6]">

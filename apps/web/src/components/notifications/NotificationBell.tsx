@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Notification } from '@financeos/core';
 
-export function NotificationBell() {
+export function NotificationBell({ locale = 'en' }: { locale?: string }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -62,15 +62,15 @@ export function NotificationBell() {
       {open && (
         <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto rounded-[16px] border border-white/[0.08] bg-[#0f0f0f] backdrop-blur-xl shadow-xl z-50">
           <div className="flex justify-between items-center p-3 border-b border-white/[0.08]">
-            <span className="text-sm font-medium text-white">Notifications</span>
+            <span className="text-sm font-medium text-white">{locale === 'de' ? 'Mitteilungen' : 'Notifications'}</span>
             {unread > 0 && (
               <button onClick={markAllRead} className="text-xs text-[#DA5427] hover:underline">
-                Mark all read
+                {locale === 'de' ? 'Alle als gelesen markieren' : 'Mark all read'}
               </button>
             )}
           </div>
           {notifications.length === 0 ? (
-            <p className="p-4 text-sm text-white/40 text-center">No notifications</p>
+            <p className="p-4 text-sm text-white/40 text-center">{locale === 'de' ? 'Keine Mitteilungen' : 'No notifications'}</p>
           ) : (
             <div className="divide-y divide-white/[0.05]">
               {notifications.map(n => (

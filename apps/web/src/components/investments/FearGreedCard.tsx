@@ -52,7 +52,11 @@ export function FearGreedCard({ locale = 'en' }: FearGreedCardProps) {
       const json: FearGreedOutput = await res.json();
       setData(json);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(
+        locale === 'de'
+          ? 'Analyse fehlgeschlagen. Bitte versuche es später erneut.'
+          : err instanceof Error ? err.message : 'Something went wrong',
+      );
     } finally {
       setLoading(false);
     }
@@ -171,7 +175,7 @@ export function FearGreedCard({ locale = 'en' }: FearGreedCardProps) {
                 <div key={f.name} className="flex items-start justify-between gap-2 text-xs">
                   <div className="min-w-0">
                     <span className="text-white/[0.6]">{f.name}</span>
-                    {f.detail && <span className="ml-1 text-white/[0.4]">— {f.detail}</span>}
+                    {f.detail && <span className="ml-1 text-white/[0.4]">({f.detail})</span>}
                   </div>
                   <span className={`shrink-0 font-medium ${signalColor[f.signal] ?? 'text-white/[0.5]'}`}>
                     {f.signal === 'Fear' ? (locale === 'de' ? 'Angst' : 'Fear')

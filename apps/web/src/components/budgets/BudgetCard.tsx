@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { getBudgetProgress, getBudgetStatus, getBudgetColor } from '@financeos/core';
+import { categoryLabel } from '@/lib/category-label';
 
 interface BudgetCardProps {
   category: string;
@@ -30,7 +31,7 @@ export function BudgetCard({ category, monthlyLimit, currentSpend, month, curren
       className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl p-5 text-left hover:bg-white/[0.06] transition-colors w-full"
     >
       <div className="flex justify-between items-start mb-3">
-        <span className="text-sm font-medium text-white/70">{category}</span>
+        <span className="text-sm font-medium text-white/70">{categoryLabel(category, locale)}</span>
         <span className="text-xs text-white/40">{progress}%</span>
       </div>
 

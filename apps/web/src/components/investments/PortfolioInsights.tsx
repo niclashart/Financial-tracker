@@ -78,12 +78,12 @@ export function PortfolioInsights({
 
   const insights: Insight[] = [
     {
-      label: locale === 'de' ? 'Groesste Position' : 'Largest Position',
-      value: largest ? `${largest.holding.ticker} ${largestWeight.toFixed(1)}%` : '—',
+      label: locale === 'de' ? 'Größte Position' : 'Largest Position',
+      value: largest ? `${largest.holding.ticker} ${largestWeight.toFixed(1)}%` : '-',
       detail: largest
         ? formatCurrency(largest.value, currency, locale)
         : locale === 'de'
-          ? 'Kein Wert verfuegbar'
+          ? 'Kein Wert verfügbar'
           : 'No value available',
       tone: largestWeight >= 25 ? 'warning' : 'neutral',
     },
@@ -100,7 +100,7 @@ export function PortfolioInsights({
       tone: dailyBest && dailyBest.quote.changePercent >= 0 ? 'good' : 'neutral',
     },
     {
-      label: locale === 'de' ? 'Tagesschwaechster' : 'Daily Worst',
+      label: locale === 'de' ? 'Tagesschwächster' : 'Daily Worst',
       value: dailyWorst
         ? `${dailyWorst.holding.ticker} ${formatPercent(dailyWorst.quote.changePercent)}`
         : '-',
@@ -122,7 +122,7 @@ export function PortfolioInsights({
       tone: best?.gain != null && best.gain >= 0 ? 'good' : 'neutral',
     },
     {
-      label: locale === 'de' ? 'Schwaechster Performer' : 'Weakest Performer',
+      label: locale === 'de' ? 'Schwächster Performer' : 'Weakest Performer',
       value: worst?.gainPercent != null ? `${worst.holding.ticker} ${formatPercent(worst.gainPercent)}` : '-',
       detail: worst?.gain != null
         ? formatCurrency(worst.gain, currency, locale)
@@ -134,8 +134,8 @@ export function PortfolioInsights({
     {
       label: locale === 'de' ? 'Datenqualität' : 'Data Quality',
       value: missingCostBasis === 0 && missingLiveQuotes === 0
-        ? locale === 'de' ? 'Vollstaendig' : 'Complete'
-        : `${missingCostBasis + missingLiveQuotes} ${locale === 'de' ? 'Luecken' : 'gaps'}`,
+        ? locale === 'de' ? 'Vollständig' : 'Complete'
+        : `${missingCostBasis + missingLiveQuotes} ${locale === 'de' ? 'Lücken' : 'gaps'}`,
       detail: locale === 'de'
         ? `${missingCostBasis} ohne Kostenbasis, ${missingLiveQuotes} ohne Kurs`
         : `${missingCostBasis} missing cost basis, ${missingLiveQuotes} missing quotes`,
@@ -153,7 +153,7 @@ export function PortfolioInsights({
     <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-white/[0.9]">
-          {locale === 'de' ? 'Portfolio Insights' : 'Portfolio Insights'}
+          {locale === 'de' ? 'Portfolio-Überblick' : 'Portfolio Insights'}
         </h3>
         <div className="text-xs text-white/[0.45]">
           {locale === 'de'

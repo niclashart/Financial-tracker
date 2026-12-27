@@ -6,6 +6,7 @@ import { CompanyLogo } from './CompanyLogo';
 
 interface TickerSearchProps {
   onSelect: (result: TickerSearchResult) => void;
+  locale?: string;
 }
 
 function TickerLogo({ result, size = 'sm' }: { result: TickerSearchResult; size?: 'sm' | 'md' }) {
@@ -19,7 +20,7 @@ function TickerLogo({ result, size = 'sm' }: { result: TickerSearchResult; size?
   );
 }
 
-export function TickerSearch({ onSelect }: TickerSearchProps) {
+export function TickerSearch({ onSelect, locale = 'en' }: TickerSearchProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<TickerSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -80,7 +81,7 @@ export function TickerSearch({ onSelect }: TickerSearchProps) {
         value={query}
         onChange={(e) => handleChange(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
-        placeholder="Search ticker (e.g. AAPL)"
+        placeholder={locale === 'de' ? 'Ticker suchen (z. B. AAPL)' : 'Search ticker (e.g. AAPL)'}
         required
         className="mt-1 block w-full rounded-md border border-white/[0.12] bg-[#1f1f1f] px-3 py-1.5 pr-8 text-sm text-white placeholder:text-white/[0.35] focus:border-white/[0.24] focus:ring-2 focus:ring-white/[0.2]"
       />

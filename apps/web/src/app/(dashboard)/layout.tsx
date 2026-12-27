@@ -22,7 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const locale = profile?.locale ?? 'en';
 
   return (
-    <div className="relative min-h-screen bg-[#0f0f0f]">
+    <div lang={locale} className="relative min-h-screen bg-[#0f0f0f]">
       {/* Grid overlay */}
       <div
         className="pointer-events-none fixed inset-0 z-0"

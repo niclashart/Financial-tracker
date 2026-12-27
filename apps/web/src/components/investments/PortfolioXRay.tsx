@@ -1,5 +1,6 @@
 import type { CompanyProfile, InvestmentHolding, StockQuote } from '@financeos/core';
 import { formatCurrency } from '@/lib/format';
+import { assetTypeLabel } from '@/lib/asset-type-label';
 
 interface PortfolioXRayProps {
   holdings: InvestmentHolding[];
@@ -33,7 +34,7 @@ function buildExposureRows(
   for (const holding of holdings) {
     const value = holdingValue(holding, quotes);
     if (value <= 0) continue;
-    const key = keyForHolding(holding) || 'Unknown';
+    const key = keyForHolding(holding) || '-';
     totals.set(key, (totals.get(key) ?? 0) + value);
     totalValue += value;
   }
@@ -137,12 +138,12 @@ export function PortfolioXRay({
   const sectors = buildExposureRows(
     holdings,
     quotes,
-    (holding) => profiles[holding.ticker]?.sector ?? holding.asset_type.replace('_', ' '),
+    (holding) => profiles[holding.ticker]?.sector ?? assetTypeLabel(holding.asset_type, locale),
   );
   const countries = buildExposureRows(
     holdings,
     quotes,
-    (holding) => profiles[holding.ticker]?.country ?? 'Unknown',
+    (holding) => profiles[holding.ticker]?.country ?? (locale === 'de' ? 'Unbekannt' : 'Unknown'),
   );
   const currencies = buildExposureRows(
     holdings,
@@ -181,11 +182,11 @@ export function PortfolioXRay({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-white/[0.9]">
-            {locale === 'de' ? 'Portfolio X-Ray' : 'Portfolio X-Ray'}
+            {locale === 'de' ? 'Portfolio-Analyse' : 'Portfolio X-Ray'}
           </h3>
           <p className="mt-1 text-xs text-white/[0.45]">
             {locale === 'de'
-              ? 'Exposures nach Branche, Land, Waehrung und Konzentration'
+              ? 'Exposures nach Branche, Land, Währung und Konzentration'
               : 'Exposure by sector, country, currency, and concentration'}
           </p>
         </div>
@@ -231,7 +232,7 @@ export function PortfolioXRay({
           <div className="mb-2 flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.16em] text-white/[0.35]">
             <span>{locale === 'de' ? 'Diversifikation' : 'Diversification'}</span>
             <span className="font-mono tracking-normal text-white/[0.55]">
-              {sectors.length} {locale === 'de' ? 'Bereiche' : 'areas'} · {countries.length} {locale === 'de' ? 'Laender' : 'countries'}
+              {sectors.length} {locale === 'de' ? 'Bereiche' : 'areas'} · {countries.length} {locale === 'de' ? 'Länder' : 'countries'}
             </span>
           </div>
           <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr]">
@@ -246,7 +247,7 @@ export function PortfolioXRay({
             </div>
             <div>
               <div className="mb-1 flex justify-between text-[11px] text-white/[0.45]">
-                <span>{locale === 'de' ? 'Laender' : 'Countries'}</span>
+                <span>{locale === 'de' ? 'Länder' : 'Countries'}</span>
                 <span>{Math.min(countries.length, 6)}/6</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
@@ -272,8 +273,8 @@ export function PortfolioXRay({
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <ExposureList title={locale === 'de' ? 'Branchen' : 'Sectors'} rows={sectors} currency={currency} locale={locale} />
-        <ExposureList title={locale === 'de' ? 'Laender' : 'Countries'} rows={countries} currency={currency} locale={locale} />
-        <ExposureList title={locale === 'de' ? 'Waehrungen' : 'Currencies'} rows={currencies} currency={currency} locale={locale} />
+        <ExposureList title={locale === 'de' ? 'Länder' : 'Countries'} rows={countries} currency={currency} locale={locale} />
+        <ExposureList title={locale === 'de' ? 'Währungen' : 'Currencies'} rows={currencies} currency={currency} locale={locale} />
       </div>
     </div>
   );

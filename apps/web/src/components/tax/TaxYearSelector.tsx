@@ -23,7 +23,7 @@ export function TaxYearSelector({ year, locale }: TaxYearSelectorProps) {
       <button
         onClick={() => router.push(`/tax?year=${year + 1}`)}
         className="text-white/[0.4] hover:text-white/[0.9] transition-colors text-lg px-1"
-        aria-label={locale === 'de' ? 'Naechstes Jahr' : 'Next year'}
+        aria-label={locale === 'de' ? 'Nächstes Jahr' : 'Next year'}
       >
         &rarr;
       </button>

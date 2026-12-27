@@ -26,6 +26,7 @@ import { GoalProgress } from '@/components/goals/GoalProgress';
 import { UpcomingBills } from '@/components/recurring/UpcomingBills';
 import { SpendingBreakdown } from '@/components/dashboard/SpendingBreakdown';
 import { CashFlowForecast } from '@/components/dashboard/CashFlowForecast';
+import { categoryLabel } from '@/lib/category-label';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,25 +67,25 @@ function buildDashboardInsights({
       ? `Dein 30-Tage-Cashflow ist positiv: ${formatCurrency(cashFlow, currency, locale)}.`
       : `Your 30-day cash flow is positive: ${formatCurrency(cashFlow, currency, locale)}.`,
     negativeCashFlow: locale === 'de'
-      ? `Dein 30-Tage-Cashflow ist negativ: ${formatCurrency(cashFlow, currency, locale)}. Pruefe groesste Ausgabentreiber.`
+      ? `Dein 30-Tage-Cashflow ist negativ: ${formatCurrency(cashFlow, currency, locale)}. Prüfe größte Ausgabentreiber.`
       : `Your 30-day cash flow is negative: ${formatCurrency(cashFlow, currency, locale)}. Review biggest spending drivers.`,
     noIncome: locale === 'de'
       ? 'Keine Einnahmen in den letzten 30 Tagen erkannt.'
       : 'No income detected in the last 30 days.',
     noBudget: locale === 'de'
-      ? 'Noch keine Budgets fuer diesen Monat. Lege Limits fuer deine groessten Kategorien fest.'
+      ? 'Noch keine Budgets für diesen Monat. Lege Limits für deine größten Kategorien fest.'
       : 'No budgets for this month yet. Add limits for your biggest categories.',
     overBudget: (category: string) => locale === 'de'
-      ? `${category} liegt ueber Budget. Reduziere Ausgaben oder erhoehe Limit bewusst.`
+      ? `${category} liegt über Budget. Reduziere Ausgaben oder erhöhe Limit bewusst.`
       : `${category} is over budget. Reduce spend or raise the limit intentionally.`,
     upcomingBills: locale === 'de'
       ? `${recurring.length} aktive wiederkehrende Zahlungen erkannt. Cashflow-Prognose bleibt dadurch planbarer.`
       : `${recurring.length} active recurring payments detected. Cash-flow forecast is more predictable.`,
     noGoals: locale === 'de'
-      ? 'Noch keine Sparziele. Ein Ziel macht ueberschuessigen Cashflow sichtbarer.'
+      ? 'Noch keine Sparziele. Ein Ziel macht überschüssigen Cashflow sichtbarer.'
       : 'No savings goals yet. A goal makes surplus cash flow easier to direct.',
     holdings: locale === 'de'
-      ? `${holdings.length} Investment-Positionen im Vermoegen beruecksichtigt.`
+      ? `${holdings.length} Investment-Positionen im Vermögen berücksichtigt.`
       : `${holdings.length} investment positions included in net worth.`,
   };
 
@@ -110,7 +111,7 @@ function buildDashboardInsights({
   if (overBudget) {
     generated.push({
       id: 'generated-budget-over',
-      insight_text: t.overBudget(overBudget.category),
+      insight_text: t.overBudget(categoryLabel(overBudget.category, locale)),
       type: 'budget',
       severity: 'warning',
       created_at: now,
@@ -273,10 +274,10 @@ function DashboardHealthStrip({
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/[0.35]">
-            {locale === 'de' ? 'Finanz-Health' : 'Financial Health'}
+            {locale === 'de' ? 'Finanz-Check' : 'Financial Health'}
           </p>
           <p className="mt-1 text-sm text-white/[0.55]">
-            {locale === 'de' ? 'Fruehwarnung fuer Cashflow, Budgets und Risiko' : 'Early signal for cash flow, budgets, and risk'}
+            {locale === 'de' ? 'Frühwarnung für Cashflow, Budgets und Risiko' : 'Early signal for cash flow, budgets, and risk'}
           </p>
         </div>
         <div className="text-right">

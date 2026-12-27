@@ -8,6 +8,7 @@ import { convertTransactions } from '@/lib/currency';
 import { DEFAULT_CURRENCY } from '@/lib/format';
 import { loadConverter } from '@/lib/yahoo-finance';
 import type { Category } from '@financeos/core';
+import { categoryLabel } from '@/lib/category-label';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +98,7 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
       </h1>
       {(categoryFilter || monthFilter) && (
         <p className="text-sm text-white/[0.5]">
-          {locale === 'de' ? 'Filter' : 'Filter'}: {[categoryFilter, monthFilter?.slice(0, 7)].filter(Boolean).join(' · ')}
+          {locale === 'de' ? 'Filter' : 'Filter'}: {[categoryFilter && categoryLabel(categoryFilter, locale), monthFilter?.slice(0, 7)].filter(Boolean).join(' · ')}
         </p>
       )}
 

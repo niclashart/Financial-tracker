@@ -43,14 +43,8 @@ export default async function TaxPage({
   const currentYear = new Date().getFullYear();
   const year = yearParam ? parseInt(yearParam, 10) : currentYear;
 
-  if (!Number.isFinite(year)) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-xl font-bold text-white/[0.9]">Tax Center</h1>
-        <p className="text-sm text-[#ef4444]">Invalid year parameter.</p>
-      </div>
-    );
-  }
+  // Set as soon as the profile is read, so the error screen speaks the same language.
+  let locale = 'en';
 
   try {
     const supabase = await createClient();
@@ -64,7 +58,16 @@ export default async function TaxPage({
     ]);
 
     const currency = profileRes.data?.currency ?? DEFAULT_CURRENCY;
-    const locale = profileRes.data?.locale ?? 'en';
+    locale = profileRes.data?.locale ?? 'en';
+
+    if (!Number.isFinite(year)) {
+      return (
+        <div className="space-y-6">
+          <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Steuer-Center' : 'Tax Center'}</h1>
+          <p className="text-sm text-[#ef4444]">{locale === 'de' ? 'Ungültiges Jahr.' : 'Invalid year parameter.'}</p>
+        </div>
+      );
+    }
     const accounts = accountsRes.data ?? [];
     const accountIds = accounts.map((a: { id: string }) => a.id);
 
@@ -76,7 +79,7 @@ export default async function TaxPage({
           </h1>
           <p className="text-sm text-white/[0.35]">
             {locale === 'de'
-              ? 'Keine Konten gefunden. Bitte zuerst ein Konto hinzufuegen.'
+              ? 'Keine Konten gefunden. Bitte zuerst ein Konto hinzufügen.'
               : 'No accounts found. Please add an account first.'}
           </p>
         </div>
@@ -286,8 +289,8 @@ export default async function TaxPage({
     console.error('Tax page error:', e);
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold text-white/[0.9]">Tax Center</h1>
-        <p className="text-sm text-[#ef4444]">Failed to load tax data.</p>
+        <h1 className="text-xl font-bold text-white/[0.9]">{locale === 'de' ? 'Steuer-Center' : 'Tax Center'}</h1>
+        <p className="text-sm text-[#ef4444]">{locale === 'de' ? 'Steuerdaten konnten nicht geladen werden.' : 'Failed to load tax data.'}</p>
       </div>
     );
   }

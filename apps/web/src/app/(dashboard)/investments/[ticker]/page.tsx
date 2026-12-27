@@ -51,7 +51,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
           .ilike('ticker', ticker);
         return data ?? [];
       })(),
-      supabase.from('profiles').select('currency').eq('id', user.id).single(),
+      supabase.from('profiles').select('currency, locale').eq('id', user.id).single(),
     ]);
 
   const rawQuote = quoteResult.status === 'fulfilled' ? quoteResult.value : null;
@@ -65,6 +65,8 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
 
   const profileCurrency: string =
     (userProfileResult.status === 'fulfilled' ? userProfileResult.value.data?.currency : null) ?? DEFAULT_CURRENCY;
+  const locale: string =
+    (userProfileResult.status === 'fulfilled' ? userProfileResult.value.data?.locale : null) ?? 'en';
   // Everything on this page is shown in the currency the stock trades in (pounds, not pence).
   const quoteCurrency = rawQuote?.currency ?? profile?.currency ?? DEFAULT_CURRENCY;
   const { currency, factor } = normalizeQuoteCurrency(quoteCurrency);
@@ -93,7 +95,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
       <div>
         <Link href="/investments" className="mb-2 inline-flex items-center gap-1 text-xs text-white/[0.4] hover:text-white/[0.7]">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          Back to Portfolio
+          {locale === 'de' ? 'Zurück zum Portfolio' : 'Back to Portfolio'}
         </Link>
         <div className="flex items-center gap-4">
           <CompanyLogo src={profile?.logo} ticker={ticker} alt={profile?.name ?? ticker} size="lg" />
@@ -104,7 +106,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
             </h1>
             {quote && (
               <div className="flex items-center gap-2 text-sm">
-                <span className="font-semibold text-white/[0.9]">{formatCurrency(price, currency)}</span>
+                <span className="font-semibold text-white/[0.9]">{formatCurrency(price, currency, locale)}</span>
                 <span className={`font-medium ${change >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
                   {change >= 0 ? '+' : ''}{change.toFixed(2)} ({changePercent >= 0 ? '+' : ''}{changePercent.toFixed(2)}%)
                 </span>
@@ -114,30 +116,30 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
         </div>
       </div>
 
-      <MissingRatesNotice currencies={missing} />
+      <MissingRatesNotice currencies={missing} locale={locale} />
 
       {/* User position */}
       {totalShares > 0 && (
         <div className="rounded-[20px] border border-[#DA5427]/20 bg-[#DA5427]/10 p-4 backdrop-blur-xl">
-          <h3 className="mb-2 text-xs font-semibold text-[#DA5427]">Your Position</h3>
+          <h3 className="mb-2 text-xs font-semibold text-[#DA5427]">{locale === 'de' ? 'Deine Position' : 'Your Position'}</h3>
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
             <div>
-              <p className="text-[#DA5427]/80">Shares</p>
+              <p className="text-[#DA5427]/80">{locale === 'de' ? 'Anteile' : 'Shares'}</p>
               <p className="text-sm font-semibold text-white/[0.9]">{totalShares}</p>
             </div>
             <div>
-              <p className="text-[#DA5427]/80">Avg Cost</p>
-              <p className="text-sm font-semibold text-white/[0.9]">{avgCost > 0 ? formatCurrency(avgCost, currency) : '—'}</p>
+              <p className="text-[#DA5427]/80">{locale === 'de' ? 'Ø Kosten' : 'Avg Cost'}</p>
+              <p className="text-sm font-semibold text-white/[0.9]">{avgCost > 0 ? formatCurrency(avgCost, currency, locale) : '-'}</p>
             </div>
             <div>
-              <p className="text-[#DA5427]/80">Value</p>
-              <p className="text-sm font-semibold text-white/[0.9]">{formatCurrency(positionValue, currency)}</p>
+              <p className="text-[#DA5427]/80">{locale === 'de' ? 'Wert' : 'Value'}</p>
+              <p className="text-sm font-semibold text-white/[0.9]">{formatCurrency(positionValue, currency, locale)}</p>
             </div>
             {positionPL !== null && (
               <div>
-                <p className="text-[#DA5427]/80">P/L</p>
+                <p className="text-[#DA5427]/80">{locale === 'de' ? 'G/V' : 'P/L'}</p>
                 <p className={`text-sm font-semibold ${positionPL >= 0 ? 'text-[#4ADE80]' : 'text-[#ef4444]'}`}>
-                  {positionPL >= 0 ? '+' : ''}{formatCurrency(positionPL, currency)}
+                  {positionPL >= 0 ? '+' : ''}{formatCurrency(positionPL, currency, locale)}
                 </p>
               </div>
             )}
@@ -146,20 +148,20 @@ export default async function StockDetailPage({ params }: { params: Promise<{ ti
       )}
 
       {/* Price chart (client component) */}
-      <StockPriceChart ticker={ticker} currency={currency} priceFactor={factor} />
+      <StockPriceChart ticker={ticker} currency={currency} priceFactor={factor} locale={locale} />
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {profile && <CompanyOverview profile={profile} />}
-        {quote && <KeyStatistics quote={quote} />}
+        {profile && <CompanyOverview profile={profile} locale={locale} />}
+        {quote && <KeyStatistics quote={quote} locale={locale} />}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <DividendInfo data={dividends} currency={currency} />
-        <UpcomingEvents events={events} />
+        <DividendInfo data={dividends} currency={currency} locale={locale} />
+        <UpcomingEvents events={events} locale={locale} />
       </div>
 
-      <PortfolioNews articles={newsArticles} title={`${ticker} News`} showTicker={false} />
+      <PortfolioNews articles={newsArticles} title={`${ticker} News`} showTicker={false} locale={locale} />
     </div>
   );
 }

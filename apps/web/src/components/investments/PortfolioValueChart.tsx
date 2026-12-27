@@ -406,7 +406,7 @@ export function PortfolioValueChart({ holdings, transactions = [], currency = 'U
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#DA5427] border-t-transparent" />
         </div>
       ) : error ? (
-        <div className="flex h-64 items-center justify-center text-sm text-[#ef4444]">{error}</div>
+        <div className="flex h-64 items-center justify-center text-sm text-[#ef4444]">{locale === 'de' ? 'Kursdaten konnten nicht geladen werden.' : error}</div>
       ) : data.length === 0 ? (
         <div className="flex h-64 items-center justify-center text-sm text-white/[0.4]">
           {locale === 'de' ? 'Keine Daten verfügbar' : 'No chart data available'}
