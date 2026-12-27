@@ -85,6 +85,10 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm test:db   # wendet alle Migrationen auf ein Wegwerf-Postgres an (benötigt Docker)
+
+# Browser-Tests für Login, Registrierung und Zugriffsschutz (ohne echtes Supabase)
+pnpm --filter @financeos/web exec playwright install chromium   # einmalig
+pnpm --filter @financeos/web test:e2e
 ```
 
 ## Bekannte Einschränkungen
